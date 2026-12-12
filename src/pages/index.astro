@@ -40,7 +40,7 @@ const avatarLines = [
         </div>
       </figure>
       <div class="hero-cta">
-        <button class="btn btn--ghost play-btn" type="button" data-play="album:journey"><span class="pb-ic"><span class="ic-play"><Icon name="play" size={12} /></span><span class="ic-pause"><Icon name="pause" size={12} /></span></span><T en="Listen" zh="听听歌" /></button>
+        <button class="btn btn--ghost play-btn" type="button" data-play="all"><span class="pb-ic"><span class="ic-play"><Icon name="play" size={12} /></span><span class="ic-pause"><Icon name="pause" size={12} /></span></span><T en="Listen" zh="听听歌" /></button>
       </div>
       <div class="hero-meta">
         <span><Icon name="pin" size={16} /> <T t={profile.location} /></span>
@@ -110,7 +110,7 @@ const avatarLines = [
                 <h2><T en="Listen" zh="听听歌" /></h2>
         <p><T en={`Two albums and a single, ${allTracks.length} tracks in all.`} zh={`两张专辑和一首单曲，共 ${allTracks.length} 首。`} /></p>
         <div class="mb-cta">
-          <button class="btn" type="button" data-play="album:journey"><Icon name="play" size={14} /> <T en="Play" zh="播放" /></button>
+          <button class="btn" type="button" data-play="all"><Icon name="play" size={14} /> <T en="Play" zh="播放" /></button>
           <a class="btn btn--ghost" href="/music/"><T en="Track list" zh="曲目" /> →</a>
         </div>
       </div>

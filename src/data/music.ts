@@ -22,10 +22,10 @@ export const albums: Album[] = [
     cover: 'journey',
     tracks: [
       { id: 'groove', title: '3:30 PM Groove', file: '/music/330pm-groove.m4a' },
+      { id: 'dusk', title: 'DUSK', file: '/music/dusk.m4a' },
       { id: 'nocturne', title: 'Nocturne in Stillness', file: '/music/nocturne-in-stillness.m4a' },
       { id: 'ripple', title: 'Ripple', file: '/music/ripple.m4a' },
       { id: 'sunny', title: 'Sunny Day Sketch', file: '/music/sunny-day-sketch.m4a' },
-      { id: 'bazaar', title: 'The Golden Bazaar', file: '/music/golden-bazaar.m4a' },
     ],
   },
   {
@@ -34,11 +34,16 @@ export const albums: Album[] = [
     kicker: { en: '2nd album', zh: '第二张专辑' },
     year: 2026,
     cover: 'world',
+    // Seven nations, then Celestia: Mondstadt, Liyue, Inazuma, Sumeru, Fontaine, Natlan, Snezhnaya, Celestia.
     tracks: [
-      { id: 'ardens', title: 'Ardens Caelum', file: '/music/ardens-caelum.m4a' },
-      { id: 'narukami', title: 'Eternal Night of Narukami', file: '/music/eternal-night-of-narukami.m4a' },
-      { id: 'rondeau', title: 'Rondeau avant le Final', file: '/music/rondeau-avant-le-final.m4a' },
       { id: 'bard', title: "The Bard's Caprice", file: '/music/bards-caprice.m4a' },
+      { id: 'pavilion', title: 'Pavilion in the Mist', file: '/music/pavilion-in-the-mist.m4a' },
+      { id: 'narukami', title: 'Eternal Night of Narukami', file: '/music/eternal-night-of-narukami.m4a' },
+      { id: 'bazaar', title: 'The Golden Bazaar', file: '/music/golden-bazaar.m4a' },
+      { id: 'rondeau', title: 'Rondeau avant le Final', file: '/music/rondeau-avant-le-final.m4a' },
+      { id: 'fiesta', title: 'Fiesta de Palomas', file: '/music/fiesta-de-palomas.m4a' },
+      { id: 'valse', title: 'Valse de Neige', file: '/music/valse-de-neige.m4a' },
+      { id: 'ardens', title: 'Ardens Caelum', file: '/music/ardens-caelum.m4a' },
     ],
   },
   {

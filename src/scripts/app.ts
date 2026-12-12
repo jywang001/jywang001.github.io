@@ -51,6 +51,9 @@ const P = {
   analyser: null as AnalyserNode | null,
   data: null as Uint8Array<ArrayBuffer> | null,
   raf: 0,
+  order: [] as number[], // play queue (indices into tracks)
+  pos: -1, // position in order
+  shuffle: localStorage.getItem('jy-shuffle') !== '0', // on by default
 };
 function pEl() { return $('#player'); }
 function initPlayer() {
@@ -110,26 +113,60 @@ function play(i?: number) {
   const pl = pEl(); if (pl?.dataset.state === 'min') pl.dataset.state = 'paused';
   P.audio!.play().catch(() => {});
 }
-function toggle() { initPlayer(); if (P.idx < 0 || P.audio!.paused) play(); else P.audio!.pause(); }
+// Queue: in shuffle mode, `first` plays, then everything else in random order;
+// otherwise tracks continue in list order from `first`.
+function buildOrder(first: number) {
+  const n = P.tracks.length;
+  let rest = Array.from({ length: n - 1 }, (_, k) => (first + 1 + k) % n);
+  if (P.shuffle) {
+    for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  }
+  P.order = [first, ...rest]; P.pos = 0;
+}
+function pick(albumId?: string, avoid = -1): number {
+  const c = P.tracks.map((t, i) => i).filter((i) => (!albumId || P.tracks[i].albumId === albumId) && i !== avoid);
+  if (!c.length) return Math.max(0, avoid);
+  return P.shuffle ? c[Math.floor(Math.random() * c.length)] : c[0];
+}
+function start(i: number) { initPlayer(); if (i < 0) return; buildOrder(i); play(i); }
+function toggle() { initPlayer(); if (P.idx < 0) return start(pick()); if (P.audio!.paused) play(); else P.audio!.pause(); }
 function next(auto = false) {
-  if (P.idx < 0) return play(0);
-  if (auto && P.idx === P.tracks.length - 1) { P.audio!.pause(); return; }
-  play((P.idx + 1) % P.tracks.length);
+  initPlayer();
+  if (P.idx < 0) return start(pick());
+  if (P.pos < P.order.length - 1) { P.pos++; return play(P.order[P.pos]); }
+  // end of the queue
+  if (P.shuffle) return start(pick(undefined, P.idx));
+  if (auto) { P.audio!.pause(); return; }
+  start(0);
 }
 function prev() {
   if (P.audio && P.audio.currentTime > 3) { P.audio.currentTime = 0; return; }
-  play((P.idx - 1 + P.tracks.length) % P.tracks.length);
+  if (P.pos > 0) { P.pos--; return play(P.order[P.pos]); }
+  if (P.audio) P.audio.currentTime = 0;
+}
+function toggleShuffle() {
+  P.shuffle = !P.shuffle;
+  localStorage.setItem('jy-shuffle', P.shuffle ? '1' : '0');
+  if (P.idx >= 0) buildOrder(P.idx);
+  syncShuffle();
+  toast(P.shuffle ? 'Shuffle on' : 'Shuffle off', P.shuffle ? '随机播放' : '顺序播放');
+}
+function syncShuffle() {
+  $$('[data-action="shuffle"]').forEach((b) => { b.classList.toggle('is-on', P.shuffle); b.setAttribute('aria-pressed', String(P.shuffle)); });
 }
 function playRef(ref: string) {
   initPlayer();
   const [kind, id] = ref.split(':');
   const cur = P.tracks[P.idx];
-  if (kind === 'track') {
+  if (kind === 'all') {
+    if (cur) return toggle();
+    start(pick());
+  } else if (kind === 'track') {
     if (cur?.id === id) return toggle();
-    play(P.tracks.findIndex((t) => t.id === id));
+    start(P.tracks.findIndex((t) => t.id === id));
   } else if (kind === 'album') {
     if (cur?.albumId === id) return toggle();
-    play(P.tracks.findIndex((t) => t.albumId === id));
+    start(pick(id));
   }
 }
 const fmt = (s: number) => (isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00');
@@ -150,7 +187,7 @@ function syncPlayer() {
   root.dataset.playing = playing ? cur?.albumId : '';
   $$('[data-play]').forEach((b) => {
     const ref = b.dataset.play!;
-    const on = playing && cur && (ref === `track:${cur.id}` || ref === `album:${cur.albumId}`);
+    const on = playing && cur && (ref === 'all' || ref === `track:${cur.id}` || ref === `album:${cur.albumId}`);
     b.classList.toggle('is-on', !!on);
     const cur2 = cur && (ref === `track:${cur.id}`);
     b.closest('[data-track-row]')?.classList.toggle('is-current', !!cur2);
@@ -232,6 +269,7 @@ function runAction(a: string, el?: HTMLElement) {
     case 'palette': return openPalette();
     case 'palette-close': return closePalette();
     case 'toggle': return toggle();
+    case 'shuffle': return toggleShuffle();
     case 'next': return next();
     case 'prev': return prev();
     case 'minimize': { const pl = pEl(); if (pl) pl.dataset.state = 'min'; return; }
@@ -408,6 +446,7 @@ document.addEventListener('astro:page-load', () => {
   initPlayer();
   closePalette();
   const m = $('#mobile-menu'); if (m) m.hidden = true;
+  syncShuffle();
   initReveal(); initTagline(); initAvatar(); initStickers(); initParallax(); initCounters(); initPaperFilter(); initTilt();
   syncPlayer();
 });
