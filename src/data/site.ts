@@ -249,12 +249,12 @@ export const education = {
 
 export const community = {
   org: 'PLib',
-  role: { en: 'Core Organizer', zh: '核心组织者' },
+  role: { en: 'One of the core organizers', zh: '核心组织者之一' },
   period: 'Aug 2025 — Present',
   paras: [
     {
-      en: 'I’m a core organizer of <strong>PLib</strong>, the largest AI student club at Peking University. We host talks on frontier AI from time to time.',
-      zh: '我是 <strong>PLib</strong> 的核心组织者。PLib 是北大最大的 AI 学生社团，会不定期组织 AI 前沿讲座。',
+      en: 'I’m one of the core organizers of <strong>PLib</strong>, the largest AI student club at Peking University. We host talks on frontier AI from time to time.',
+      zh: '我是 <strong>PLib</strong> 的核心组织者之一。PLib 是北大最大的 AI 学生社团，会不定期组织 AI 前沿讲座。',
     },
     {
       en: 'PLib also runs <strong>PKUHub</strong>, a note-sharing platform for PKU students with more than <strong>7,000 users</strong>.',
