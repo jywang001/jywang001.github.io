@@ -33,12 +33,12 @@ export const about: L[] = [
 // Short, non-academic intro for the home page (the full research intro lives on /research/).
 export const homeIntro: L[] = [
   {
-    en: 'I’m an undergraduate in Computer Science at <a href="https://www.pku.edu.cn/">Peking University</a>, graduating in 2028. I’m currently interested in recursive self-improvement (RSI). My earlier work focused on multimodal and embodied AI, including vision-language-action models and navigation.',
-    zh: '我是<a href="https://www.pku.edu.cn/">北京大学</a>计算机专业的本科生，2028 年毕业。目前关注递归自我改进（RSI），之前的工作集中在多模态与具身智能，包括视觉-语言-动作模型和导航。',
+    en: 'I’m an undergraduate in Computer Science at <a href="https://www.pku.edu.cn/">Peking University</a>, graduating in 2028. My research interests are embodied AI and RSI, and I’m also working on an AI application startup.',
+    zh: '我是<a href="https://www.pku.edu.cn/">北京大学</a>计算机专业的本科生，2028 年毕业。研究兴趣是 Embodied AI 与 RSI，也正在致力于 AI 应用创业。',
   },
   {
-    en: 'Outside research, I like building apps and small games, and I write my own music.',
-    zh: '研究之外，我喜欢做一些应用和小游戏，也会自己写歌。',
+    en: 'Outside work, I also write blog posts and songs. Anyway, feel free to come say hi and be friends!',
+    zh: '工作之外我也会写些博客和歌，总之欢迎大家来找我交朋友！',
   },
 ];
 
