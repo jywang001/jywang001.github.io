@@ -8,8 +8,9 @@ export default defineConfig({
   build: { format: 'directory' },
   redirects: {
     '/about': '/',
-    '/resume': '/cv/',
-    '/cv-json': '/cv/',
+    '/cv': '/research/',
+    '/resume': '/research/',
+    '/cv-json': '/research/',
     ...Object.fromEntries(projectSlugs.map((s) => [`/portfolio/${s}`, `/projects/${s}/`])),
     '/portfolio/readme-ai': '/projects/readme/',
     '/portfolio/critpt-rl': '/projects/',

@@ -140,7 +140,6 @@ export const papers: Paper[] = [
       { label: 'arXiv', url: 'https://arxiv.org/abs/2610.23839' },
       { label: 'PDF', url: 'https://arxiv.org/pdf/2610.23839' },
       { label: 'Code', url: 'https://github.com/Gen-Verse/DiscoveryRSI' },
-      { label: 'Lab', url: '/steerrsi/' },
     ],
   },
   {

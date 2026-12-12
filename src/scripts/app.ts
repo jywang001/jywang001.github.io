@@ -403,12 +403,11 @@ function initTilt() {
   });
 }
 
-function initCvPrint() { $$('[data-print]').forEach((b) => b.addEventListener('click', () => window.print())); }
 
 document.addEventListener('astro:page-load', () => {
   initPlayer();
   closePalette();
   const m = $('#mobile-menu'); if (m) m.hidden = true;
-  initReveal(); initTagline(); initAvatar(); initStickers(); initParallax(); initCounters(); initPaperFilter(); initTilt(); initCvPrint();
+  initReveal(); initTagline(); initAvatar(); initStickers(); initParallax(); initCounters(); initPaperFilter(); initTilt();
   syncPlayer();
 });
