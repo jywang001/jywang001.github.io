@@ -1,0 +1,54 @@
+---
+import T from './T.astro';
+import Icon from './Icon.astro';
+import { profile } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="foot">
+  <div class="wrap">
+    <div class="cta card">
+      <div class="cta-copy">
+        <p class="eyebrow"><T en="Contact" zh="联系" /></p>
+        <h2 class="cta-title"><T en="Get in touch" zh="联系我" /></h2>
+        <p class="cta-sub"><T en="Email works best." zh="发邮件就能找到我。" /></p>
+      </div>
+      <div class="cta-actions">
+        <button class="btn btn--coral" type="button" data-action="copy-email" data-email={profile.email}>
+          <Icon name="mail" size={16} /> <span class="mono">{profile.email}</span>
+        </button>
+        <div class="cta-row">
+          <a class="btn btn--ghost btn--sm" href={`mailto:${profile.email}`}><T en="Open mail app" zh="用邮件打开" /> ↗</a>
+          <a class="btn btn--ghost btn--sm" href={profile.github} rel="me">GitHub ↗</a>
+        </div>
+      </div>
+      <svg class="cta-star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0c4 30 16 42 50 50-34 8-46 20-50 50-4-30-16-42-50-50C34 42 46 30 50 0z"/></svg>
+    </div>
+    <div class="foot-row">
+      <span>© {year} {profile.name}</span>
+      <span class="foot-hint"><T en="Built with Astro · press" zh="用 Astro 搭建 · 按" /> <kbd>⌘K</kbd> <T en="for shortcuts" zh="打开快捷菜单" /></span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot { padding: 40px 0 130px; }
+  .cta {
+    position: relative; overflow: hidden;
+    display: grid; grid-template-columns: 1.3fr 1fr; gap: 30px; align-items: center;
+    padding: clamp(28px, 5vw, 56px);
+    background: var(--ink); color: var(--bg); border-color: var(--ink);
+  }
+  :root[data-theme='dark'] .cta { background: var(--paper); color: var(--ink); border-color: var(--edge); }
+  .cta .eyebrow { color: var(--sun); }
+  .cta-title { font-size: clamp(28px, 4.2vw, 46px); font-weight: 800; margin-top: 12px; }
+  .cta-sub { opacity: .75; margin: 12px 0 0; }
+  .cta-actions { display: grid; gap: 12px; justify-items: start; position: relative; z-index: 1; }
+  .cta-actions .btn--coral { font-size: 15px; max-width: 100%; }
+  .mono { font-family: var(--mono); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; }
+  .cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .cta-star { position: absolute; right: -30px; top: -30px; width: 150px; fill: var(--sun); opacity: .9; animation: rot 16s linear infinite; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .foot-row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 26px; color: var(--muted); font-size: 14px; }
+  kbd { font: 600 12px/1 var(--mono); padding: 3px 6px; border: 1.5px solid var(--edge); border-radius: 6px; background: var(--paper); color: var(--ink); }
+  @media (max-width: 760px) { .cta { grid-template-columns: 1fr; } .cta-star { width: 100px; } }
+</style>

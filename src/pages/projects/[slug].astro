@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import T from '../../components/T.astro';
+import Icon from '../../components/Icon.astro';
+import { projects } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({ params: { slug: p.slug }, props: { i } }));
+}
+const { i } = Astro.props;
+const p = projects[i];
+const prev = projects[(i - 1 + projects.length) % projects.length];
+const next = projects[(i + 1) % projects.length];
+---
+<Base title={p.title} description={p.summary.en} image={p.image.endsWith('.svg') ? undefined : p.image}>
+  <article class="wrap proj">
+    <a class="back pill" href="/projects/">← <T en="All projects" zh="全部项目" /></a>
+    <header class="ph">
+      <p class="eyebrow"><T t={p.category} />{p.period && <> · <T t={p.period} /></>}</p>
+      <h1>{p.title}</h1>
+      <p class="lede"><T t={p.summary} /></p>
+      <div class="ph-meta">
+        {p.stack && p.stack.split(' · ').map((s) => <span class="pill">{s}</span>)}
+        {p.repo && <a class="btn btn--sm" href={p.repo} target="_blank" rel="noopener"><Icon name="github" size={15} /> <T en="View code" zh="查看代码" /> ↗</a>}
+        {p.links?.map((l) => <a class="btn btn--sm btn--ghost" href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}
+      </div>
+    </header>
+
+    <figure class:list={['hero-fig card', `bg-${p.color}`, `v-${p.visual}`]}>
+      {p.visual === 'phones' ? (
+        <div class="phones"><img src={p.image} alt={p.imageAlt} /><img src={p.image2} alt="" /></div>
+      ) : (
+        <img src={p.image} alt={p.imageAlt} />
+      )}
+      {p.caption && <figcaption><T t={p.caption} /></figcaption>}
+    </figure>
+
+    <div class="body">
+      {p.sections.map((s, k) => (
+        <section class="reveal">
+          <h2><span class="n">{String(k + 1).padStart(2, '0')}</span><T t={s.h} /></h2>
+          {s.p.map((para) => <p><T t={para} html /></p>)}
+          {s.code && <pre class="code card"><code>{s.code.text}</code></pre>}
+        </section>
+      ))}
+    </div>
+
+    <nav class="pn" aria-label="More projects">
+      <a class="card lift" href={`/projects/${prev.slug}/`}><span class="eyebrow">← <T en="Previous" zh="上一个" /></span><strong>{prev.title}</strong></a>
+      <a class="card lift right" href={`/projects/${next.slug}/`}><span class="eyebrow"><T en="Next" zh="下一个" /> →</span><strong>{next.title}</strong></a>
+    </nav>
+  </article>
+</Base>
+<style>
+  .proj { padding-top: 120px; max-width: 880px; }
+  .back { box-shadow: 2px 2px 0 var(--shadow); }
+  .ph { position: relative; margin: 36px 0 34px; }
+  h1 { font-size: clamp(44px, 8vw, 84px); font-weight: 800; letter-spacing: -.04em; margin: 12px 0 14px; }
+  .lede { font-size: 21px; color: var(--muted); margin: 0; max-width: 700px; }
+  .ph-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 22px; }
+  .hero-fig { margin: 0; padding: 22px; overflow: hidden; }
+  .hero-fig img { width: 100%; border: 2px solid var(--edge); border-radius: 12px; background: #fff; }
+  .v-terminal img { background: #000; }
+  .phones { display: flex; gap: 18px; justify-content: center; }
+  .phones img { width: 42%; }
+  figcaption { margin-top: 14px; font-size: 14px; color: #1d1a2b; font-weight: 500; }
+  .body { margin-top: 50px; }
+  .body section { margin-bottom: 40px; }
+  .body h2 { font-size: 30px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: baseline; gap: 12px; }
+  .n { font: 700 14px/1 var(--mono); color: var(--coral); }
+  .body p { font-size: 18px; margin: 0 0 14px; }
+  .code { padding: 18px 20px; overflow-x: auto; background: #1d1a2b; color: #f7efe3; font: 500 14px/1.6 var(--mono); border-color: var(--edge); }
+  .code code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+  .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 60px; }
+  .pn a { padding: 18px 22px; text-decoration: none; display: grid; gap: 6px; }
+  .pn .right { text-align: right; }
+  .pn strong { font-size: 20px; }
+  @media (max-width: 600px) { .pn { grid-template-columns: 1fr; } .lede { font-size: 18px; } }
+</style>

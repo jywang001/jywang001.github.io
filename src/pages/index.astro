@@ -1,0 +1,229 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import Icon from '../components/Icon.astro';
+import Squiggle from '../components/Squiggle.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Cover from '../components/Cover.astro';
+import { profile, homeIntro, homePapers, quotes, papers, experience } from '../data/site';
+import { projects } from '../data/projects';
+import { albums, allTracks } from '../data/music';
+
+const featured = projects.filter((p) => p.featured);
+const selPapers = homePapers.map((id) => papers.find((p) => p.id === id)!).filter(Boolean);
+const avatarLines = [
+  { en: 'Hi!', zh: '嗨！' },
+  { en: 'Try ⌘K.', zh: '试试 ⌘K。' },
+  { en: 'There’s music on this site.', zh: '这个网站上有我写的歌。' },
+]
+---
+<Base>
+  <!-- ============================================================ HERO -->
+  <section class="hero wrap" data-parallax>
+    <div class="blobs" aria-hidden="true">
+      <svg class="shape s1" data-depth="30" viewBox="0 0 100 100"><path d="M50 0c4 30 16 42 50 50-34 8-46 20-50 50-4-30-16-42-50-50C34 42 46 30 50 0z"/></svg>
+      <svg class="shape s2" data-depth="-24" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/></svg>
+      <svg class="shape s3" data-depth="40" viewBox="0 0 120 40"><path d="M4 24c12-16 22-16 32 0s22 16 32 0 22-16 32 0" fill="none" stroke-width="8" stroke-linecap="round"/></svg>
+      <svg class="shape s4" data-depth="-36" viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="18"/></svg>
+    </div>
+
+    <div class="hero-copy">
+      <p class="hello pill"><span class="live" aria-hidden="true"></span><T en="Hello there!" zh="你好呀！" /></p>
+      <h1 class="hero-title">
+        <span class="pre"><T en="I'm" zh="我是" /></span><span class="name">Junyang<svg class="underline" viewBox="0 0 300 24" aria-hidden="true"><path d="M4 16C60 4 140 2 296 12" fill="none" stroke-width="8" stroke-linecap="round"/></svg></span><span class="dot">.</span>
+      </h1>
+      <p class="hero-sub"><T en="CS student at Peking University." zh="北大计算机学生。" /></p>
+      <figure class="quote" data-tagline={JSON.stringify(quotes)}>
+        <div class="q-inner">
+          <blockquote lang="en"><span data-tagline-text>{quotes[0].text}</span></blockquote>
+          <figcaption>— <span data-tagline-by>{quotes[0].by}</span></figcaption>
+        </div>
+      </figure>
+      <div class="hero-cta">
+        <button class="btn btn--ghost play-btn" type="button" data-play="album:journey"><span class="pb-ic"><span class="ic-play"><Icon name="play" size={12} /></span><span class="ic-pause"><Icon name="pause" size={12} /></span></span><T en="Listen" zh="听听歌" /></button>
+      </div>
+      <div class="hero-meta">
+        <span><Icon name="pin" size={16} /> <T t={profile.location} /></span>
+        <a href={profile.github} target="_blank" rel="me noopener"><Icon name="github" size={16} /> GitHub</a>
+        <button type="button" class="linkish" data-action="copy-email" data-email={profile.email}><Icon name="mail" size={16} /> <T en="Copy email" zh="复制邮箱" /></button>
+      </div>
+    </div>
+
+    <div class="hero-art">
+      <div class="avatar-wrap">
+        <button class="avatar card" type="button" data-avatar data-lines={JSON.stringify(avatarLines)} aria-label="Say hi to Junyang">
+          <img src={profile.avatar} alt="Junyang Wang" width="1080" height="1080" />
+        </button>
+        <div class="bubble" data-bubble role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ ABOUT -->
+  <section class="sec wrap" id="about">
+    <div class="sec-head reveal"><div><h2 class="sec-title"><T en="About" zh="关于" /></h2><Squiggle /></div></div>
+    <div class="b-about card reveal">
+      {homeIntro.map((p) => <p><T t={p} html /></p>)}
+    </div>
+    <div class="cv-grid">
+      <div class="mini card reveal">
+        <div class="mini-head"><h3><T en="Experience" zh="经历" /></h3><a class="more-link" href="/research/#experience"><T en="Details" zh="详细" /> →</a></div>
+        <ul class="exp-list">
+          {experience.map((x) => (
+            <li>
+              <span class:list={['bullet', `bg-${x.color}`]} aria-hidden="true"></span>
+              <div class="exp-main"><strong><T t={x.org} /></strong>{x.role && <span class="exp-role"><T t={x.role} /></span>}</div>
+              <span class="exp-when">{x.period.replace(' — ', '–')}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="mini card reveal">
+        <div class="mini-head"><h3><T en="Selected papers" zh="代表论文" /></h3><a class="more-link" href="/research/#papers"><T en={`All ${papers.length}`} zh={`全部 ${papers.length} 篇`} /> →</a></div>
+        <ul class="pap-list">
+          {selPapers.map((p) => (
+            <li>
+              <span class:list={['venue-tag', { hot: p.accepted }]}>{p.venue}{p.status && <span class="pst"> · <T t={p.status} /></span>}</span>
+              {p.links[0] ? <a class="pap-title" href={p.links[0].url} target="_blank" rel="noopener">{p.title}</a> : <span class="pap-title">{p.title}</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ PROJECTS -->
+  <section class="sec wrap" id="projects">
+    <div class="sec-head reveal">
+      <div><h2 class="sec-title"><T en="Projects" zh="项目" /></h2><Squiggle color="var(--pink)" /></div>
+      <a class="btn btn--ghost btn--sm" href="/projects/"><T en="All projects" zh="全部项目" /> ↗</a>
+    </div>
+    <div class="proj-grid">
+      {featured.map((p, i) => <ProjectCard p={p} i={i} />)}
+    </div>
+  </section>
+
+  <!-- ============================================================ MUSIC -->
+  <section class="sec wrap" id="music">
+    <div class="music-band card reveal">
+      <div class="mb-copy">
+                <h2><T en="Listen" zh="听听歌" /></h2>
+        <p><T en={`Two albums and a single, ${allTracks.length} tracks in all.`} zh={`两张专辑和一首单曲，共 ${allTracks.length} 首。`} /></p>
+        <div class="mb-cta">
+          <button class="btn" type="button" data-play="album:journey"><Icon name="play" size={14} /> <T en="Play" zh="播放" /></button>
+          <a class="btn btn--ghost" href="/music/"><T en="Track list" zh="曲目" /> →</a>
+        </div>
+      </div>
+      <div class="mb-covers">
+        {albums.map((a, i) => (
+          <button type="button" class:list={['mb-cover', `c${i}`]} data-play={`album:${a.id}`} data-album-block={a.id} aria-label={`Play ${a.title}`}>
+            <Cover kind={a.cover} title={a.title} />
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------------- hero */
+  .hero { position: relative; min-height: min(92vh, 860px); display: grid; grid-template-columns: 1.2fr .9fr; align-items: center; gap: 40px; padding-top: 120px; }
+  .blobs { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+  .shape { position: absolute; transition: transform .4s ease-out; }
+  .s1 { width: 64px; top: 18%; left: 46%; fill: var(--sun); animation: float 6s ease-in-out infinite; }
+  .s2 { width: 120px; top: 8%; left: -70px; fill: var(--sky); opacity: .35; }
+  .s3 { width: 110px; top: 16%; right: 2%; stroke: var(--coral); }
+  .s4 { width: 54px; bottom: 16%; right: 40%; fill: var(--mint); opacity: .8; animation: float 7s ease-in-out infinite reverse; }
+  @keyframes float { 50% { translate: 0 -14px; rotate: 20deg; } }
+  .hello { font-size: 14px; padding: .6em 1em; box-shadow: 2px 2px 0 var(--shadow); gap: .55em; }
+  .live { width: 9px; height: 9px; border-radius: 50%; background: var(--mint); animation: ping 1.8s ease-out infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 var(--mint); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+  .hero-title { font-size: clamp(56px, 10vw, 128px); font-weight: 800; letter-spacing: -.05em; line-height: .95; margin: 22px 0 18px; }
+  .pre { display: block; font-size: .42em; letter-spacing: -.02em; margin-bottom: .08em; }
+  .name { position: relative; display: inline-block; }
+  .underline { position: absolute; left: 0; bottom: -.12em; width: 100%; height: .22em; stroke: var(--coral); }
+  .underline path { stroke-dasharray: 320; stroke-dashoffset: 320; animation: draw 1s .4s ease forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .dot { color: var(--coral); }
+  .hero-sub { font-size: clamp(20px, 2.4vw, 26px); font-weight: 600; margin: 0; line-height: 1.5; }
+  .quote { margin: 26px 0 0; max-width: 500px; min-height: 84px; }
+  .q-inner { padding: 2px 0 2px 22px; border-left: 4px solid var(--hue, var(--coral)); transition: border-color .5s; }
+  .quote blockquote { margin: 0; font-size: clamp(17px, 1.7vw, 19px); font-weight: 600; font-style: italic; line-height: 1.45; color: var(--ink); }
+  .quote figcaption { margin-top: 6px; font: 600 13px/1.2 var(--mono); color: var(--muted); }
+  :global(.pop) { display: inline-block; animation: popin .5s var(--ease-pop); }
+  @keyframes popin { from { opacity: 0; transform: translateY(10px) scale(.9); } }
+  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+  .play-btn { gap: .6em; }
+  .pb-ic { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--coral); color: #1d1a2b; margin-left: -4px; }
+  .ic-pause, .play-btn:global(.is-on) .ic-play { display: none; }
+  .ic-play, .play-btn:global(.is-on) .ic-pause { display: inline-flex; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 26px; color: var(--muted); font-size: 15px; font-weight: 600; }
+  .hero-meta > * { display: inline-flex; align-items: center; gap: 6px; }
+  .hero-meta a { text-decoration: none; } .hero-meta a:hover { color: var(--ink); }
+  .linkish { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .linkish:hover { color: var(--ink); }
+
+  .hero-art { position: relative; justify-self: center; width: min(400px, 100%); }
+  .avatar-wrap { position: relative; }
+  .avatar { display: block; width: 100%; padding: 0; overflow: hidden; cursor: pointer; transform: rotate(3deg); border-width: 3px; box-shadow: 10px 10px 0 var(--shadow); border-radius: 30px; transition: transform .4s var(--ease-pop); background: var(--sky); }
+  .avatar:hover { transform: rotate(0) scale(1.02); }
+  .avatar img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+  .avatar:global(.wiggle) { animation: wiggle .6s var(--ease-pop); }
+  @keyframes wiggle { 20% { transform: rotate(-6deg) scale(1.04); } 50% { transform: rotate(7deg); } 80% { transform: rotate(-2deg); } }
+  .bubble { position: absolute; left: -10%; top: -46px; max-width: 80%; padding: 10px 14px; background: var(--paper); border: 2px solid var(--edge); border-radius: 16px 16px 16px 4px; font-weight: 700; font-size: 14.5px; box-shadow: 3px 3px 0 var(--shadow); opacity: 0; transform: translateY(8px) scale(.9); transition: .3s var(--ease-pop); pointer-events: none; z-index: 3; }
+  .bubble:global(.show) { opacity: 1; transform: none; }
+
+  /* ---------------- about */
+  .b-about { padding: 26px 30px; font-size: 19px; }
+  .b-about p { margin: 0 0 12px; } .b-about p:last-child { margin: 0; }
+  .cv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  .mini { padding: 22px 26px; }
+  .mini-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  .mini-head h3 { font-size: 22px; font-weight: 800; }
+  .more-link { font-weight: 700; font-size: 14px; text-decoration: none; color: var(--muted); }
+  .more-link:hover { color: var(--ink); }
+  .exp-list, .pap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .exp-list li { display: grid; grid-template-columns: 12px 1fr auto; gap: 12px; align-items: start; }
+  .bullet { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--edge); margin-top: 6px; }
+  .exp-main { display: grid; line-height: 1.35; }
+  .exp-main strong { font-size: 15.5px; }
+  .exp-role { font-size: 14px; color: var(--muted); }
+  .exp-when { font: 600 12px/1.6 var(--mono); color: var(--muted); white-space: nowrap; }
+  .pap-list li { display: grid; gap: 4px; padding-bottom: 14px; border-bottom: 1.5px dashed var(--bg-dot); }
+  .pap-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .venue-tag { font: 700 12px/1.4 var(--mono); color: var(--muted); }
+  .venue-tag.hot { color: var(--coral); }
+  .pap-title { font-weight: 700; font-size: 15.5px; line-height: 1.35; text-decoration: none; }
+  a.pap-title:hover { text-decoration: underline; text-decoration-color: var(--link-deco); }
+  .pst { font: 600 12px/1.4 var(--mono); color: var(--muted); }
+  .arrow { position: absolute; right: 22px; top: 16px; font-size: 32px; font-weight: 800; transition: transform .3s var(--ease-pop); }
+
+  /* ---------------- projects */
+  .proj-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+
+  /* ---------------- music band */
+  .music-band { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; padding: clamp(28px, 5vw, 52px); background: #241d4a; color: #fff6e6; border-color: var(--edge); overflow: hidden; }
+  .eyebrow.light { color: var(--pink); }
+  .music-band h2 { font-size: clamp(32px, 5vw, 54px); font-weight: 800; margin: 10px 0 12px; }
+  .music-band p { opacity: .85; }
+  .mb-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .mb-cta .btn--ghost { background: transparent; color: #fff6e6; border-color: #fff6e6; }
+  .mb-covers { position: relative; height: 300px; }
+  .mb-cover { position: absolute; width: 210px; padding: 0; border: 3px solid #0d0b1c; border-radius: 18px; overflow: hidden; cursor: pointer; box-shadow: 6px 6px 0 #0d0b1c; transition: transform .45s var(--ease-pop); background: none; }
+  .c0 { left: 0; top: 40px; transform: rotate(-10deg); z-index: 1; }
+  .c1 { left: 25%; top: 0; transform: rotate(4deg); z-index: 2; }
+  .c2 { left: 52%; top: 60px; transform: rotate(12deg); z-index: 1; width: 170px; }
+  .mb-cover:hover { transform: rotate(0) translateY(-12px) scale(1.06); z-index: 3; }
+
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; padding-top: 110px; min-height: 0; gap: 60px; }
+    .hero-art { width: min(320px, 78%); }
+    .proj-grid { grid-template-columns: 1fr 1fr; }
+    .music-band { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    .proj-grid, .cv-grid { grid-template-columns: 1fr; }
+    .mb-covers { height: 230px; }
+    .mb-cover { width: 150px; } .c2 { width: 130px; }
+    }
+</style>

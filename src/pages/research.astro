@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import Squiggle from '../components/Squiggle.astro';
+import PaperList from '../components/PaperList.astro';
+import Timeline from '../components/Timeline.astro';
+import { about, community } from '../data/site';
+---
+<Base title="Research" description="Papers and research experience of Junyang Wang, Peking University.">
+  <section class="wrap">
+    <header class="page-intro">
+      <p class="eyebrow"><T en="Papers & experience" zh="论文与经历" /></p>
+      <h1><T en="Research" zh="研究" /></h1>
+      <div class="intro-paras">{about.slice(1).map((p) => <p><T t={p} html /></p>)}</div>
+    </header>
+
+    <section class="block" id="papers">
+      <div class="sec-head"><div><h2 class="sec-title"><T en="Papers" zh="论文" /></h2><Squiggle color="var(--sky)" /></div></div>
+      <PaperList />
+    </section>
+
+    <section class="block" id="experience">
+      <div class="sec-head">
+        <div><h2 class="sec-title"><T en="Experience" zh="经历" /></h2><Squiggle color="var(--mint)" /></div>
+      </div>
+      <Timeline />
+    </section>
+
+    <section class="block" id="community">
+      <div class="sec-head"><div><h2 class="sec-title"><T en="Community" zh="社区" /></h2><Squiggle color="var(--pink)" /></div></div>
+      <div class="comm card">
+        <span class="eyebrow">{community.org} · <T t={community.role} /> · {community.period}</span>
+        {community.paras.map((p) => <p><T t={p} html /></p>)}
+      </div>
+    </section>
+  </section>
+</Base>
+<style>
+  .intro-paras { max-width: 720px; }
+  .intro-paras p { font-size: 19px; }
+  .block { margin-top: 80px; }
+  .comm { padding: 24px 28px; }
+  .comm p { margin: 10px 0 0; }
+</style>

@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import T from '../../components/T.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { projects } from '../../data/projects';
+---
+<Base title="Projects" description="Selected systems, research tools, and personal projects by Junyang Wang.">
+  <section class="wrap">
+    <header class="page-intro">
+      <p class="eyebrow"><T en="Projects" zh="项目" /> · {projects.length}</p>
+      <h1><T en="Projects" zh="项目" /></h1>
+      <p><T en="An AI startup, research tools, agent systems, games, and a tiny programming language." zh="AI 创业项目、科研工具、智能体系统、游戏，还有一门迷你编程语言。" /></p>
+    </header>
+    <div class="grid">
+      {projects.map((p, i) => <ProjectCard p={p} i={i} />)}
+    </div>
+  </section>
+</Base>
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; }
+  @media (max-width: 400px) { .grid { grid-template-columns: 1fr; } }
+</style>

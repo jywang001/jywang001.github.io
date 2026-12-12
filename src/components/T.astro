@@ -1,0 +1,9 @@
+---
+// Bilingual text: renders an English and a Chinese span; CSS shows the active one.
+import type { L } from '../data/site';
+interface Props { t?: L; en?: string; zh?: string; html?: boolean }
+const { t, en, zh, html = false } = Astro.props;
+const e = t?.en ?? en ?? '';
+const z = t?.zh ?? zh ?? e;
+---
+{html ? <Fragment><span class="en" set:html={e} /><span class="zh" set:html={z} /></Fragment> : <Fragment><span class="en">{e}</span><span class="zh">{z}</span></Fragment>}

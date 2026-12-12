@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+---
+<Base title="Not found">
+  <section class="wrap nf">
+    <div class="big" aria-hidden="true"><span>4</span><span class="o">0</span><span>4</span></div>
+    <h1><T en="This page wandered off." zh="这个页面走丢了。" /></h1>
+    <p><T en="Maybe it's off making music. Try one of these instead:" zh="可能跑去写歌了。去这些地方看看吧：" /></p>
+    <div class="row">
+      <a class="btn" href="/"><T en="Home" zh="首页" /></a>
+      <a class="btn btn--ghost" href="/projects/"><T en="Projects" zh="项目" /></a>
+      <button class="btn btn--ghost" type="button" data-action="palette">⌘K <T en="Search" zh="搜索" /></button>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { padding-top: 160px; text-align: center; }
+  .big { display: flex; justify-content: center; gap: 10px; font-size: clamp(100px, 22vw, 220px); font-weight: 800; line-height: 1; }
+  .big span { display: inline-block; animation: hop 1.6s ease-in-out infinite; }
+  .big span:nth-child(2) { animation-delay: .15s; color: var(--coral); } .big span:nth-child(3) { animation-delay: .3s; }
+  @keyframes hop { 50% { transform: translateY(-18px) rotate(-4deg); } }
+  h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 800; margin-top: 20px; }
+  p { color: var(--muted); font-size: 18px; }
+  .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+</style>

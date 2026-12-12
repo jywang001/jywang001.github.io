@@ -1,0 +1,58 @@
+---
+import T from './T.astro';
+import type { Project } from '../data/projects';
+interface Props { p: Project; i?: number; big?: boolean }
+const { p, i = 0, big = false } = Astro.props;
+const rot = [-1.2, 1, -0.6, 1.4, -1, 0.8][i % 6];
+---
+<article class:list={['pc card reveal', { big }]} data-tilt style={`--rot:${rot}deg;transition-delay:${(i % 3) * 80}ms`}>
+  <a href={`/projects/${p.slug}/`} class="pc-link" aria-label={`${p.title} — details`}></a>
+  <div class:list={['frame', `frame--${p.visual}`, p.fit && 'fit-contain', `bg-${p.color}`]}>
+    {(p.visual === 'screenshot' || p.visual === 'reader') && <div class="chrome" aria-hidden="true"><i></i><i></i><i></i></div>}
+    {p.visual === 'phones' ? (
+      <div class="phones"><img src={p.image} alt={p.imageAlt} loading="lazy" /><img src={p.image2} alt="" loading="lazy" /></div>
+    ) : (
+      <img src={p.image} alt={p.imageAlt} loading="lazy" />
+    )}
+  </div>
+  <div class="pc-body">
+    <p class="eyebrow"><T t={p.category} /></p>
+    <h3>{p.title}</h3>
+    <p class="sum"><T t={p.summary} /></p>
+    <div class="pc-foot">
+      {p.stack && <span class="stack">{p.stack}</span>}
+      {p.repo && <a class="pill gh" href={p.repo} target="_blank" rel="noopener">Code ↗</a>}
+      {p.links?.map((l) => <a class="pill gh" href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}
+    </div>
+  </div>
+</article>
+
+<style>
+  .pc { position: relative; overflow: hidden; display: flex; flex-direction: column; transform: rotate(var(--rot)); transition: transform .35s var(--ease-pop), box-shadow .3s var(--ease-pop); }
+  .pc.reveal:not(.in) { transform: rotate(var(--rot)) translateY(26px); }
+  .pc:hover { box-shadow: 9px 9px 0 var(--shadow); }
+  .pc-link { position: absolute; inset: 0; z-index: 2; }
+  .frame { position: relative; aspect-ratio: 16 / 10; border-bottom: 2px solid var(--edge); padding: 18px 18px 0; display: flex; flex-direction: column; overflow: hidden; }
+  .frame > img, .phones { flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: top; border: 2px solid var(--edge); border-bottom: 0; border-radius: 10px 10px 0 0; background: #fff; transition: transform .5s var(--ease-pop); }
+  .pc:hover .frame > img { transform: translateY(-6px) scale(1.02); }
+  .frame--chart > img { object-fit: contain; padding: 6px; }
+  .frame--terminal > img { background: #000; object-fit: contain; }
+  .fit-contain > img { object-fit: contain; object-position: top; background: #fafafa; }
+  .frame--poster { padding: 0; }
+  .frame--poster > img { border: 0; border-radius: 0; object-fit: cover; object-position: center; }
+  .chrome { display: flex; gap: 5px; padding: 7px 9px; background: var(--paper); border: 2px solid var(--edge); border-bottom: 0; border-radius: 10px 10px 0 0; }
+  .chrome i { width: 9px; height: 9px; border-radius: 50%; background: var(--coral); border: 1.5px solid var(--edge); }
+  .chrome i:nth-child(2) { background: var(--sun); } .chrome i:nth-child(3) { background: var(--mint); }
+  .chrome + img { border-radius: 0; }
+  .phones { display: flex; gap: 12px; justify-content: center; border: 0; background: transparent; }
+  .phones img { height: 100%; width: auto; max-width: 46%; object-fit: cover; object-position: top; border: 2px solid var(--edge); border-bottom: 0; border-radius: 16px 16px 0 0; transition: transform .5s var(--ease-pop); }
+  .pc:hover .phones img:first-child { transform: rotate(-4deg) translateY(-4px); }
+  .pc:hover .phones img:last-child { transform: rotate(4deg) translateY(-8px); }
+  .pc-body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+  h3 { font-size: 24px; font-weight: 800; margin-top: 8px; }
+  .sum { color: var(--muted); font-size: 15px; margin: 8px 0 0; flex: 1; }
+  .pc-foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .stack { font: 600 12px/1.4 var(--mono); color: var(--muted); }
+  .gh { position: relative; z-index: 3; }
+  .stack + .gh { margin-left: auto; }
+</style>

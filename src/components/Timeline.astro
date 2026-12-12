@@ -1,0 +1,42 @@
+---
+import T from './T.astro';
+import { experience, education } from '../data/site';
+---
+<ol class="tl">
+  {experience.map((x, i) => (
+    <li class="tl-item reveal" style={`transition-delay:${i * 70}ms`}>
+      <span class:list={['dot', `bg-${x.color}`]} aria-hidden="true"></span>
+      <div class="tl-card card lift">
+        <div class="tl-top">
+          <span class:list={['pill', x.kind === 'research' ? 'bg-mint' : 'bg-sun']}>{x.kind === 'research' ? <T en="Research" zh="科研" /> : <T en="Industry" zh="实习" />}</span>
+          <span class="period">{x.period}</span>
+        </div>
+        <h3><T t={x.org} /></h3>
+        {(x.role || x.advisor) && <p class="role">{x.role && <T t={x.role} />}{x.advisor && <span class="adv">{x.role && ' · '}<T en="Advisor: " zh="导师：" /><T t={x.advisor} /></span>}</p>}
+        {x.desc && <p class="desc"><T t={x.desc} /></p>}
+      </div>
+    </li>
+  ))}
+  <li class="tl-item reveal">
+    <span class="dot bg-coral" aria-hidden="true"></span>
+    <div class="tl-card card lift">
+      <div class="tl-top"><span class="pill bg-coral"><T en="Education" zh="教育" /></span><span class="period">{education.period}</span></div>
+      <h3><T t={education.org} /></h3>
+      <p class="role"><T t={education.role} /></p>
+    </div>
+  </li>
+</ol>
+
+<style>
+  .tl { list-style: none; margin: 0; padding: 0 0 0 34px; position: relative; display: grid; gap: 20px; }
+  .tl::before { content: ''; position: absolute; left: 16px; top: 10px; bottom: 10px; width: 3px; background: repeating-linear-gradient(var(--edge) 0 8px, transparent 8px 14px); border-radius: 3px; }
+  .tl-item { position: relative; }
+  .dot { position: absolute; left: -27px; top: 24px; width: 20px; height: 20px; border: 2px solid var(--edge); border-radius: 50%; z-index: 1; }
+  .tl-card { padding: 20px 22px; margin-left: 14px; }
+  .tl-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .period { font: 600 12.5px/1 var(--mono); color: var(--muted); }
+  h3 { font-size: 20px; font-weight: 750; }
+  .role { margin: 4px 0 0; font-weight: 600; font-size: 15px; }
+  .adv { font-weight: 500; color: var(--muted); }
+  .desc { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+</style>

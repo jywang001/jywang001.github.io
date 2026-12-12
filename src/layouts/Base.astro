@@ -1,0 +1,73 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Player from '../components/Player.astro';
+import Palette from '../components/Palette.astro';
+import { profile } from '../data/site';
+
+interface Props { title?: string; description?: string; image?: string }
+const { title, description = profile.description, image = '/images/og.png' } = Astro.props;
+const fullTitle = title ? `${title} · ${profile.name}` : profile.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en" data-lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#fff5e6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15131f" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/images/favicon-32x32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon-180x180.png" />
+    <link rel="manifest" href="/images/manifest.json" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: profile.name, url: 'https://wjysite.com', email: `mailto:${profile.email}`, affiliation: { '@type': 'CollegeOrUniversity', name: 'Peking University' }, sameAs: [profile.github] })} />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        function apply() {
+          var t = null, l = null;
+          try {
+            var q = new URLSearchParams(location.search);
+            if (/^(light|dark)$/.test(q.get('theme') || '')) localStorage.setItem('theme', q.get('theme'));
+            if (/^(en|zh)$/.test(q.get('lang') || '')) localStorage.setItem('lang', q.get('lang'));
+            t = localStorage.getItem('theme'); l = localStorage.getItem('lang');
+            if (q.has('static')) d.classList.add('static');
+          } catch (e) {}
+          if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          if (!l) l = (navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+          d.dataset.theme = t; d.dataset.lang = l; d.lang = l === 'zh' ? 'zh-CN' : 'en';
+          d.classList.remove('no-js');
+        }
+        apply();
+        document.addEventListener('astro:after-swap', apply);
+      })();
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="sr-only" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <Player />
+    <Palette />
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>

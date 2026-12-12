@@ -1,0 +1,78 @@
+---
+import T from './T.astro';
+import { papers, paperFilters, me } from '../data/site';
+interface Props { filters?: boolean; compact?: boolean }
+const { filters = true, compact = false } = Astro.props;
+const areaColor: Record<string, string> = { rsi: 'sun', vla: 'mint', nav: 'sky', video: 'lilac' };
+const counts = Object.fromEntries(paperFilters.map((f) => [f.key, f.key === 'all' ? papers.length : papers.filter((p) => p.areaKey === f.key).length]));
+function render(a: string) {
+  const eq = a.endsWith('*'); const name = a.replace('*', '');
+  return { name, eq, mine: name === me };
+}
+---
+{filters && (
+  <div class="filters" data-paper-filter role="group" aria-label="Filter papers">
+    {paperFilters.map((f, i) => (
+      <button type="button" class="chip" data-f={f.key} aria-pressed={i === 0 ? 'true' : 'false'}><T t={f.label} /> <span class="cnt">{counts[f.key]}</span></button>
+    ))}
+  </div>
+)}
+<ol class:list={['papers', { compact }]}>
+  {papers.map((p, i) => {
+    const myIdx = p.authors.findIndex((a) => a.replace('*', '') === me);
+    const cut = p.authors.length > 10 ? Math.max(myIdx + 1, 6) : p.authors.length;
+    return (
+      <li class="paper card lift reveal" data-paper={p.areaKey} style={`transition-delay:${i * 60}ms`}>
+        <div class="p-top">
+          <span class:list={['venue', `bg-${p.accepted ? 'coral' : areaColor[p.areaKey]}`]}>{p.venue}{p.accepted && ' ✓'}</span>
+          {p.status && <span class="status"><T t={p.status} /></span>}
+          {p.accepted && <span class="status accepted"><T en="Accepted" zh="已接收" /></span>}
+          <span class="area"><T t={p.area} /></span>
+        </div>
+        <h3 class="p-title">{p.title}</h3>
+        <p class="authors">
+          {p.authors.map((a, j) => {
+            const r = render(a);
+            return (
+              <span class:list={['au', { extra: j >= cut, mine: r.mine }]}>
+                {r.mine ? <mark>{r.name}</mark> : r.name}{r.eq && <sup>*</sup>}{p.corresponding.includes(r.name) && <sup>†</sup>}{j < p.authors.length - 1 && ', '}
+              </span>
+            );
+          })}
+          {cut < p.authors.length && <button type="button" class="more" data-authors-more>+{p.authors.length - cut} <T en="more" zh="位作者" /></button>}
+        </p>
+        {p.links.length > 0 && (
+          <div class="p-links">
+            {p.links.map((l) => <a class="pill" href={l.url} target={l.url.startsWith('/') ? undefined : '_blank'} rel={l.url.startsWith('/') ? undefined : 'noopener'}>{l.label} ↗</a>)}
+          </div>
+        )}
+      </li>
+    );
+  })}
+</ol>
+<p class="legend"><sup>*</sup> <T en="Equal contribution" zh="共同一作" /> · <sup>†</sup> <T en="Corresponding author" zh="通讯作者" /></p>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .chip { font: 700 14px/1 var(--font); padding: 9px 14px; border-radius: 999px; border: 2px solid var(--edge); background: var(--paper); color: var(--ink); cursor: pointer; transition: transform .2s var(--ease-pop), background .2s; }
+  .chip:hover { transform: translateY(-2px) rotate(-2deg); }
+  .chip[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+  .cnt { font: 700 11px/1 var(--mono); opacity: .6; margin-left: 2px; }
+  .papers { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+  .paper { padding: 22px 24px; }
+  .paper.is-hidden { display: none; }
+  .p-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .venue { font: 800 12.5px/1 var(--mono); padding: 6px 10px; border: 2px solid var(--edge); border-radius: 8px; transform: rotate(-2deg); display: inline-block; }
+  .status { font: 600 12px/1 var(--mono); color: var(--muted); }
+  .status.accepted { color: var(--ink); }
+  .area { margin-left: auto; font: 600 12px/1 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .p-title { font-size: clamp(18px, 2.2vw, 21px); font-weight: 750; line-height: 1.3; }
+  .authors { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); line-height: 1.6; }
+  .authors .mine mark { color: var(--ink); font-weight: 700; }
+  .authors:not(.expanded) .extra { display: none; }
+  .more { font: 700 12px/1 var(--mono); border: 1.5px dashed var(--edge); background: transparent; color: var(--ink); border-radius: 999px; padding: 4px 9px; margin-left: 4px; cursor: pointer; }
+  .more:hover { background: var(--sun); color: #1d1a2b; }
+  .p-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .legend { font-size: 13px; color: var(--muted); margin-top: 16px; }
+  @media (max-width: 560px) { .area { margin-left: 0; width: 100%; } .paper { padding: 18px; } }
+</style>

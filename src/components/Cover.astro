@@ -1,0 +1,80 @@
+---
+// Generative album covers, drawn in SVG. Deterministic: same art every build.
+interface Props { kind: 'journey' | 'world' | 'summer'; title: string; class?: string }
+const { kind, title, class: cls = '' } = Astro.props;
+function rng(seed: number) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; }
+const r = rng(kind === 'world' ? 7 : kind === 'summer' ? 23 : 3);
+const stars = Array.from({ length: kind === 'world' ? 46 : 26 }, () => ({ x: r() * 300, y: r() * (kind === 'world' ? 300 : 170), s: 0.6 + r() * 1.8, d: (r() * 4).toFixed(2) }));
+const flies = Array.from({ length: 14 }, () => ({ x: 20 + r() * 260, y: 150 + r() * 110, s: 2 + r() * 2.5, d: (r() * 3).toFixed(2) }));
+const id = `c-${kind}-${Math.random().toString(36).slice(2, 8)}`;
+---
+<svg class={`cover cover--${kind} ${cls}`} viewBox="0 0 300 300" role="img" aria-label={`${title} cover art`}>
+  <defs>
+    <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+      {kind === 'journey' && <><stop offset="0" stop-color="#ffd36e"/><stop offset=".55" stop-color="#ff9a62"/><stop offset="1" stop-color="#ff6b6b"/></>}
+      {kind === 'world' && <><stop offset="0" stop-color="#1b1446"/><stop offset=".6" stop-color="#4b2c8f"/><stop offset="1" stop-color="#b06ad9"/></>}
+      {kind === 'summer' && <><stop offset="0" stop-color="#0d1b3d"/><stop offset=".7" stop-color="#18487a"/><stop offset="1" stop-color="#2b7a8c"/></>}
+    </linearGradient>
+    <radialGradient id={`${id}-glow`}><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="300" height="300" fill={`url(#${id}-sky)`}/>
+
+  {kind === 'journey' && (
+    <g>
+      <g class="cv-sun" style="transform-origin:150px 128px">
+        {Array.from({ length: 12 }, (_, i) => <rect x="147" y="44" width="6" height="22" rx="3" fill="#fff1b8" transform={`rotate(${i * 30} 150 128)`} />)}
+        <circle cx="150" cy="128" r="46" fill="#fff1b8"/>
+        <circle cx="150" cy="128" r="34" fill="#ffe17a"/>
+      </g>
+      <path d="M0 200 C60 160 110 176 160 190 S260 170 300 182 V300 H0Z" fill="#ffb36b"/>
+      <path d="M0 226 C70 196 130 220 190 214 S270 196 300 210 V300 H0Z" fill="#3ec79a"/>
+      <path d="M0 252 C80 232 150 256 220 244 S280 236 300 240 V300 H0Z" fill="#1f9a77"/>
+      <path class="cv-path" d="M150 300 C150 280 112 272 128 254 S176 238 160 222" stroke="#fff6dc" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" fill="none"/>
+      <g fill="#1d1a2b" opacity=".85"><path d="M64 96l5 3-5 3 3-3z"/><path d="M78 82l7 4-7 4 3-4z"/><path d="M228 76l6 3-6 3 2-3z"/></g>
+    </g>
+  )}
+
+  {kind === 'world' && (
+    <g>
+      {stars.map((s) => <circle class="cv-star" cx={s.x} cy={s.y} r={s.s} fill="#fff" style={`animation-delay:-${s.d}s`} />)}
+      <g class="cv-orbit" style="transform-origin:150px 150px">
+        <ellipse cx="150" cy="150" rx="128" ry="128" fill="none" stroke="#c9b6ff" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 7"/>
+        <ellipse cx="150" cy="150" rx="96" ry="96" fill="none" stroke="#c9b6ff" stroke-opacity=".45" stroke-width="1.5"/>
+        <circle cx="246" cy="150" r="9" fill="#ffc53d"/>
+        <circle cx="72" cy="230" r="6" fill="#5aa9ff"/>
+      </g>
+      <circle cx="150" cy="150" r="56" fill="#ff8fc7"/>
+      <path d="M94 150a56 56 0 0 0 112 0c-18 14-92 14-112 0z" fill="#e3629f"/>
+      <ellipse cx="150" cy="152" rx="92" ry="18" fill="none" stroke="#ffe07a" stroke-width="7" transform="rotate(-14 150 152)"/>
+      <path d="M206 54l-14 26h12l-10 22" stroke="#ffe07a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  )}
+
+  {kind === 'summer' && (
+    <g>
+      {stars.map((s) => <circle class="cv-star" cx={s.x} cy={s.y} r={s.s * .8} fill="#dff3ff" style={`animation-delay:-${s.d}s`} />)}
+      <circle cx="212" cy="84" r="60" fill={`url(#${id}-glow)`} opacity=".5"/>
+      <path d="M232 60a34 34 0 1 0 6 54 28 28 0 1 1-6-54z" fill="#fff6c8"/>
+      <path d="M0 236 C40 222 70 240 110 230 S190 214 230 228 300 222 300 222 V300 H0Z" fill="#0d3a3f"/>
+      <g fill="#0a2a2e">{Array.from({ length: 30 }, (_, i) => <path d={`M${i * 10} 300 L${i * 10 + 4} ${250 - ((i * 37) % 26)} L${i * 10 + 8} 300Z`} />)}</g>
+      {flies.map((f) => <g class="cv-fly" style={`animation-delay:-${f.d}s`}><circle cx={f.x} cy={f.y} r={f.s * 3} fill="#fff3a0" opacity=".18"/><circle cx={f.x} cy={f.y} r={f.s} fill="#fff3a0"/></g>)}
+    </g>
+  )}
+
+  <text x="20" y="276" font-family="'Bricolage Grotesque Variable', sans-serif" font-weight="800" font-size={kind === 'summer' ? 30 : 32} letter-spacing="-1" fill={kind === 'journey' ? '#1d1a2b' : '#fff'}>{title}</text>
+  <text x="280" y="34" text-anchor="end" font-family="'JetBrains Mono Variable', monospace" font-weight="700" font-size="13" fill={kind === 'journey' ? '#1d1a2b' : '#fff'} opacity=".8">JY</text>
+</svg>
+
+<style>
+  .cover { width: 100%; height: auto; aspect-ratio: 1; border-radius: inherit; }
+  .cover :global(.cv-star) { animation: twinkle 3.2s ease-in-out infinite; }
+  .cover :global(.cv-fly) { animation: fly 4s ease-in-out infinite; }
+  .cover :global(.cv-sun) { transition: transform 1s; }
+  @keyframes twinkle { 50% { opacity: .25; } }
+  @keyframes fly { 0%, 100% { transform: translate(0, 0); opacity: 1; } 50% { transform: translate(6px, -8px); opacity: .45; } }
+  :global(.is-spinning) .cover :global(.cv-sun) { animation: spin 18s linear infinite; }
+  :global(.is-spinning) .cover :global(.cv-orbit) { animation: spin 14s linear infinite; }
+  :global(.is-spinning) .cover :global(.cv-path) { animation: dash 1.4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes dash { to { stroke-dashoffset: -24; } }
+</style>
