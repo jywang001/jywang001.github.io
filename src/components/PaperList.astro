@@ -2,7 +2,7 @@
 import T from './T.astro';
 import { papers, paperFilters, me } from '../data/site';
 interface Props { filters?: boolean; compact?: boolean }
-const { filters = true, compact = false } = Astro.props;
+const { filters = false, compact = false } = Astro.props;
 const areaColor: Record<string, string> = { rsi: 'sun', vla: 'mint', nav: 'sky', video: 'lilac' };
 const counts = Object.fromEntries(paperFilters.map((f) => [f.key, f.key === 'all' ? papers.length : papers.filter((p) => p.areaKey === f.key).length]));
 function render(a: string) {
@@ -27,7 +27,6 @@ function render(a: string) {
           <span class:list={['venue', `bg-${p.accepted ? 'coral' : areaColor[p.areaKey]}`]}>{p.venue}{p.accepted && ' ✓'}</span>
           {p.status && <span class="status"><T t={p.status} /></span>}
           {p.accepted && <span class="status accepted"><T en="Accepted" zh="已接收" /></span>}
-          <span class="area"><T t={p.area} /></span>
         </div>
         <h3 class="p-title">{p.title}</h3>
         <p class="authors">
