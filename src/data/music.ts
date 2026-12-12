@@ -22,10 +22,10 @@ export const albums: Album[] = [
     cover: 'journey',
     tracks: [
       { id: 'groove', title: '3:30 PM Groove', file: '/music/330pm-groove.m4a' },
-      { id: 'dusk', title: 'DUSK', file: '/music/dusk.m4a' },
-      { id: 'nocturne', title: 'Nocturne in Stillness', file: '/music/nocturne-in-stillness.m4a' },
       { id: 'ripple', title: 'Ripple', file: '/music/ripple.m4a' },
       { id: 'sunny', title: 'Sunny Day Sketch', file: '/music/sunny-day-sketch.m4a' },
+      { id: 'dusk', title: 'DUSK', file: '/music/dusk.m4a' },
+      { id: 'nocturne', title: 'Nocturne in Stillness', file: '/music/nocturne-in-stillness.m4a' },
     ],
   },
   {
