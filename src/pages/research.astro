@@ -11,7 +11,7 @@ import { about, community } from '../data/site';
     <header class="page-intro">
       <p class="eyebrow"><T en="Papers & experience" zh="论文与经历" /></p>
       <h1><T en="Research" zh="研究" /></h1>
-      <div class="intro-paras">{about.slice(1).map((p) => <p><T t={p} html /></p>)}</div>
+      <div class="intro-paras">{about.map((p) => <p><T t={p} html /></p>)}</div>
     </header>
 
     <section class="block" id="papers">

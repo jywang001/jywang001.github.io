@@ -15,18 +15,15 @@ export const profile = {
     'Junyang Wang is a Computer Science undergraduate at Peking University interested in recursive self-improvement (RSI), with experience in multimodal models, embodied AI, and agent systems.',
 };
 
+// Research page intro; keep it in step with `homeIntro`.
 export const about: L[] = [
   {
-    en: 'I am a Computer Science undergraduate at <a href="https://www.pku.edu.cn/">Peking University</a>, expected to graduate in 2028.',
-    zh: '我是<a href="https://www.pku.edu.cn/">北京大学</a>计算机专业的本科生，预计 2028 年毕业。',
+    en: 'I’m an undergraduate in Computer Science at <a href="https://www.pku.edu.cn/">Peking University</a>, graduating in 2028. My research interests are <mark>embodied AI</mark> and <mark>RSI</mark>, and I’m also working on an AI application startup.',
+    zh: '我是<a href="https://www.pku.edu.cn/">北京大学</a>计算机专业的本科生，2028 年毕业。研究兴趣是 <mark>Embodied AI</mark> 与 <mark>RSI</mark>，也正在致力于 AI 应用创业。',
   },
   {
-    en: 'My current research centers on <mark>recursive self-improvement (RSI)</mark>, which I explore with an open focus across agents and models.',
-    zh: '我现在的研究重心是<mark>递归自我改进（RSI）</mark>：让智能体和模型学会改进自己，方向上保持开放。',
-  },
-  {
-    en: 'Previously, I worked on multimodal models and embodied intelligence, particularly vision-language-action systems and navigation. My experience spans model post-training, data construction, evaluation, and AI agent development.',
-    zh: '在此之前，我做多模态模型和具身智能，主要是视觉-语言-动作（VLA）系统和导航。做过模型后训练、数据构建、评测，也开发过 AI 智能体。',
+    en: 'So far I’ve worked on multimodal models and embodied intelligence, especially vision-language-action systems and navigation, covering post-training, data construction and evaluation, as well as AI agent development.',
+    zh: '做过的工作主要在多模态与具身智能，特别是视觉-语言-动作（VLA）系统和导航，涉及模型后训练、数据构建和评测，也开发过 AI 智能体。',
   },
 ];
 

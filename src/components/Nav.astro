@@ -5,9 +5,9 @@ const path = Astro.url.pathname.replace(/\/+$/, '/') || '/';
 const links = [
   { href: '/', en: 'Home', zh: '首页', icon: 'home' },
   { href: '/projects/', en: 'Projects', zh: '项目', icon: 'box' },
-  { href: '/music/', en: 'Listen', zh: '听听歌', icon: 'music' },
   { href: '/research/', en: 'Research', zh: '研究', icon: 'flask' },
   { href: '/friends/', en: 'Friends', zh: '友链', icon: 'users' },
+  { href: '/music/', en: 'Listen', zh: '听听歌', icon: 'music' },
 ];
 const isActive = (h: string) => (h === '/' ? path === '/' : path.startsWith(h));
 ---
