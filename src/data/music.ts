@@ -46,14 +46,6 @@ export const albums: Album[] = [
       { id: 'ardens', title: 'Ardens Caelum', file: '/music/ardens-caelum.m4a' },
     ],
   },
-  {
-    id: 'summer',
-    title: 'Summer Night',
-    kicker: { en: 'Single', zh: '单曲' },
-    year: 2025,
-    cover: 'summer',
-    tracks: [{ id: 'summer-night', title: 'Summer Night', file: '/music/summer-night.m4a' }],
-  },
 ];
 
 export const allTracks = albums.flatMap((a) => a.tracks.map((t) => ({ ...t, album: a.title, albumId: a.id, cover: a.cover })));
