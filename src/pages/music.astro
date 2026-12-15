@@ -38,7 +38,7 @@ import { albums, allTracks } from '../data/music';
                     <span class="tr-n">{String(ti + 1).padStart(2, '0')}</span>
                     <span class="tr-bars" aria-hidden="true"><i></i><i></i><i></i></span>
                     <span class="tr-title">{t.title}</span>
-                    <span class="tr-dur" data-dur-for={t.file}></span>
+                    <span class="tr-dur">{t.dur ? `${Math.floor(t.dur / 60)}:${String(t.dur % 60).padStart(2, '0')}` : ''}</span>
                     <span class="tr-ic" aria-hidden="true"><span class="ic-play"><Icon name="play" size={12} /></span><span class="ic-pause"><Icon name="pause" size={12} /></span></span>
                   </button>
                 </li>
@@ -52,21 +52,6 @@ import { albums, allTracks } from '../data/music';
   </section>
 </Base>
 
-<script>
-  // Fill in durations lazily from audio metadata (cached per session).
-  function fill() {
-    const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
-    document.querySelectorAll<HTMLElement>('[data-dur-for]').forEach((el) => {
-      const f = el.dataset.durFor!;
-      const k = `dur:${f}`;
-      const c = sessionStorage.getItem(k);
-      if (c) { el.textContent = c; return; }
-      const a = new Audio(); a.preload = 'metadata'; a.src = f;
-      a.addEventListener('loadedmetadata', () => { if (isFinite(a.duration)) { el.textContent = fmt(a.duration); sessionStorage.setItem(k, el.textContent); } a.src = ''; }, { once: true });
-    });
-  }
-  document.addEventListener('astro:page-load', () => { if (document.querySelector('[data-dur-for]')) fill(); });
-</script>
 
 <style>
   .music-intro { position: relative; }
