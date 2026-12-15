@@ -5,6 +5,12 @@ import { initRealm } from './realm';
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s) as T | null;
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll<T>(s));
 const root = document.documentElement;
+// After a redeploy, navigating from an already open tab can load the new bundle next to the old one.
+// Only the first copy may bind listeners; later copies attach to a dummy target and stay inert.
+const FIRST = !(window as any).__jyBooted;
+(window as any).__jyBooted = true;
+const inert = new EventTarget();
+const bind = <T extends EventTarget>(t: T): EventTarget => (FIRST ? t : inert);
 const lang = () => (root.dataset.lang === 'zh' ? 'zh' : 'en');
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -32,7 +38,8 @@ function toggleLang() {
   try { localStorage.setItem('lang', l); } catch {}
   toast('Switched to English', '已切换到中文');
 }
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+bind(matchMedia('(prefers-color-scheme: dark)')).addEventListener('change', (e) => {
+  if (!(e instanceof MediaQueryListEvent)) return;
   let stored = null; try { stored = localStorage.getItem('theme'); } catch {}
   if (!stored) root.dataset.theme = e.matches ? 'dark' : 'light';
 });
@@ -216,7 +223,7 @@ function loudness(): number {
   let sum = 0; for (let i = 0; i < P.data.length; i++) sum += P.data[i];
   return Math.min(1, sum / P.data.length / 140);
 }
-initRealm(loudness);
+if (FIRST) initRealm(loudness);
 // palette colours for the visualisers; reading computed style every frame forces a style pass, so cache briefly
 let vizCols: { at: number; coral: string; all: string[] } = { at: -1e9, coral: '', all: [] };
 function palette() {
@@ -302,7 +309,7 @@ function runAction(a: string, el?: HTMLElement) {
 }
 
 // ------------------------------------------------------------------ global listeners (bound once)
-document.addEventListener('click', (e) => {
+bind(document).addEventListener('click', (e) => {
   const t = e.target as HTMLElement;
   const play = t.closest<HTMLElement>('[data-play]');
   if (play) {
@@ -317,11 +324,12 @@ document.addEventListener('click', (e) => {
   const m = $('#mobile-menu');
   if (m && !m.hidden && !t.closest('#mobile-menu')) runAction('menu');
 });
-document.addEventListener('input', (e) => { if ((e.target as HTMLElement).id === 'pal-input') filterPalette(); });
+bind(document).addEventListener('input', (e) => { if ((e.target as HTMLElement).id === 'pal-input') filterPalette(); });
 
 const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 let kpos = 0;
-document.addEventListener('keydown', (e) => {
+bind(document).addEventListener('keydown', (e) => {
+  if (!(e instanceof KeyboardEvent)) return;
   const pal = $('#palette'); const open = pal && !pal.hidden;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); return open ? closePalette() : openPalette(); }
   if (open) {
@@ -469,6 +477,4 @@ function setupPage() {
   initReveal(); initTagline(); initAvatar(); initStickers(); initParallax(); initCounters(); initPaperFilter(); initTilt();
   syncPlayer();
 }
-document.addEventListener('astro:page-load', setupPage);
-// loaded through boot.ts, so the first page-load may already have fired
-if ((window as any).__jyPageLoaded) setupPage();
+bind(document).addEventListener('astro:page-load', setupPage);
