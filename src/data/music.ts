@@ -15,6 +15,14 @@ export type Album = {
 
 export const albums: Album[] = [
   {
+    id: 'summer',
+    title: 'Summer Night',
+    kicker: { en: 'Single', zh: '单曲' },
+    year: 2025,
+    cover: 'summer',
+    tracks: [{ id: 'summer-night', title: 'Summer Night', file: '/music/summer-night.m4a' }],
+  },
+  {
     id: 'journey',
     title: 'THE JOURNEY',
     kicker: { en: '1st album', zh: '第一张专辑' },

@@ -5,13 +5,13 @@ import Icon from '../components/Icon.astro';
 import Cover from '../components/Cover.astro';
 import { albums, allTracks } from '../data/music';
 ---
-<Base title="Music" description="Music made by Junyang Wang: THE JOURNEY and THE WORLD.">
+<Base title="Music" description="Music made by Junyang Wang: Summer Night, THE JOURNEY and THE WORLD.">
   <section class="wrap">
     <header class="page-intro music-intro">
       <canvas class="viz" data-big-viz aria-hidden="true"></canvas>
       <p class="eyebrow"><T en="Listen" zh="听听歌" /> · {allTracks.length} <T en="tracks" zh="首" /></p>
       <h1><T en="Listen" zh="听听歌" /></h1>
-      <p><T en="Two albums. Playback continues when you switch pages." zh="两张专辑。切换页面时音乐不会停。" /></p>
+      <p><T en="A single and two albums. Playback continues when you switch pages." zh="一首单曲和两张专辑。切换页面时音乐不会停。" /></p>
       <div class="intro-cta">
         <button class="btn btn--coral" type="button" data-play="all"><Icon name="play" size={14} /> <T en="Play all" zh="全部播放" /></button>
       </div>
