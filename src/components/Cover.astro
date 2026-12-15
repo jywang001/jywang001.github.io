@@ -67,8 +67,9 @@ const id = `c-${kind}-${Math.random().toString(36).slice(2, 8)}`;
 
 <style>
   .cover { width: 100%; height: auto; aspect-ratio: 1; border-radius: inherit; }
-  .cover :global(.cv-star) { animation: twinkle 3.2s ease-in-out infinite; }
-  .cover :global(.cv-fly) { animation: fly 4s ease-in-out infinite; }
+  /* the loops repaint the whole SVG every frame, so they only run on the album that is playing */
+  :global(.is-spinning) .cover :global(.cv-star) { animation: twinkle 3.2s ease-in-out infinite; }
+  :global(.is-spinning) .cover :global(.cv-fly) { animation: fly 4s ease-in-out infinite; }
   .cover :global(.cv-sun) { transition: transform 1s; }
   @keyframes twinkle { 50% { opacity: .25; } }
   @keyframes fly { 0%, 100% { transform: translate(0, 0); opacity: 1; } 50% { transform: translate(6px, -8px); opacity: .45; } }

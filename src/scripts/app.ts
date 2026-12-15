@@ -217,12 +217,22 @@ function loudness(): number {
   return Math.min(1, sum / P.data.length / 140);
 }
 initRealm(loudness);
+// palette colours for the visualisers; reading computed style every frame forces a style pass, so cache briefly
+let vizCols: { at: number; coral: string; all: string[] } = { at: -1e9, coral: '', all: [] };
+function palette() {
+  const now = performance.now();
+  if (now - vizCols.at > 500) {
+    const css = getComputedStyle(root);
+    vizCols = { at: now, coral: css.getPropertyValue('--coral'), all: ['--coral', '--sun', '--mint', '--sky', '--lilac', '--pink'].map((k) => css.getPropertyValue(k)) };
+  }
+  return vizCols;
+}
 function drawViz() {
-  const css = getComputedStyle(root);
+  const pal = palette();
   const mini = $<HTMLCanvasElement>('[data-viz]', pEl() || document);
   if (mini) {
     const c = mini.getContext('2d')!; const v = bars(5);
-    c.clearRect(0, 0, mini.width, mini.height); c.fillStyle = css.getPropertyValue('--coral');
+    c.clearRect(0, 0, mini.width, mini.height); c.fillStyle = pal.coral;
     v.forEach((h, i) => { const bh = Math.max(4, h * mini.height); c.beginPath(); c.roundRect(i * 13 + 2, mini.height - bh, 8, bh, 4); c.fill(); });
   }
   const big = $<HTMLCanvasElement>('[data-big-viz]');
@@ -232,7 +242,7 @@ function drawViz() {
     if (big.width !== w * dpr) { big.width = w * dpr; big.height = h * dpr; }
     const c = big.getContext('2d')!; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
     const n = Math.max(24, Math.floor(w / 22)); const v = bars(n);
-    const cols = ['--coral', '--sun', '--mint', '--sky', '--lilac', '--pink'].map((k) => css.getPropertyValue(k));
+    const cols = pal.all;
     const bw = w / n;
     v.forEach((x, i) => {
       const bh = Math.max(8, x * h * 0.95);
@@ -240,8 +250,8 @@ function drawViz() {
       c.beginPath(); c.roundRect(i * bw + bw * 0.18, h - bh, bw * 0.64, bh, bw * 0.32); c.fill();
     });
   }
+  // only animate while music plays; when paused the bars stay still instead of redrawing every frame
   if (P.audio && !P.audio.paused) P.raf = requestAnimationFrame(drawViz);
-  else if (big && !reduced()) P.raf = requestAnimationFrame(drawViz);
 }
 
 // ------------------------------------------------------------------ command palette

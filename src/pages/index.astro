@@ -136,8 +136,9 @@ const avatarLines = [
   .s4 { width: 54px; bottom: 16%; right: 40%; fill: var(--mint); opacity: .8; animation: float 7s ease-in-out infinite reverse; }
   @keyframes float { 50% { translate: 0 -14px; rotate: 20deg; } }
   .hello { font-size: 14px; padding: .6em 1em; box-shadow: 2px 2px 0 var(--shadow); gap: .55em; }
-  .live { width: 9px; height: 9px; border-radius: 50%; background: var(--mint); animation: ping 1.8s ease-out infinite; }
-  @keyframes ping { 0% { box-shadow: 0 0 0 0 var(--mint); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+  .live { position: relative; width: 9px; height: 9px; border-radius: 50%; background: var(--mint); }
+  .live::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--mint); animation: ping 1.8s ease-out infinite; }
+  @keyframes ping { 0% { transform: scale(1); opacity: .8; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
   .hero-title { font-size: clamp(56px, 10vw, 128px); font-weight: 800; letter-spacing: -.05em; line-height: .95; margin: 22px 0 18px; }
   .pre { display: block; font-size: .42em; letter-spacing: -.02em; margin-bottom: .08em; }
   .name { position: relative; display: inline-block; }

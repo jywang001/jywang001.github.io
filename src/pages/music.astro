@@ -98,9 +98,9 @@ import { albums, allTracks } from '../data/music';
   .tr-dur { font: 600 13px/1 var(--mono); color: var(--muted); }
   .tr-ic { width: 30px; height: 30px; display: grid; place-items: center; font-size: 11px; border-radius: 50%; background: var(--paper-2); border: 1.5px solid var(--edge); }
   .tr-bars { display: none; align-items: end; gap: 2px; width: 22px; height: 16px; }
-  .tr-bars i { width: 4px; background: var(--coral); border-radius: 2px; animation: eq .9s ease-in-out infinite; }
+  .tr-bars i { width: 4px; height: 100%; background: var(--coral); border-radius: 2px; transform-origin: bottom; animation: eq .9s ease-in-out infinite; }
   .tr-bars i:nth-child(2) { animation-delay: -.3s; } .tr-bars i:nth-child(3) { animation-delay: -.6s; }
-  @keyframes eq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+  @keyframes eq { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
   .ic-pause, :global(.is-on) .ic-play { display: none; }
   :global(.is-on) .ic-pause { display: inline-flex; }
   .ic-play { display: inline-flex; }

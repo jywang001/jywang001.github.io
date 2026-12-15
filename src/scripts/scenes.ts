@@ -3,7 +3,9 @@
 // 'bl' is shifted ~38% off-screen, so its subject sits in the right part of the viewBox.
 import type { Realm } from './realm';
 
-export type Piece = { slot: 'bl' | 'r' | 'tr'; vb: string; svg: string };
+/** spinning parts live in their own element (centre x/y, radius r in viewBox units) so rotating them is a cheap composited transform */
+export type Spinner = { x: number; y: number; r: number; svg: string; rev?: boolean };
+export type Piece = { slot: 'bl' | 'r' | 'tr'; vb: string; svg: string; spin?: Spinner[] };
 
 const f1 = (n: number) => n.toFixed(1);
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -21,16 +23,16 @@ const blossom = (x: number, y: number, r: number, rot = 0, fill = 'url(#th-p)') 
 const bud = (x: number, y: number, rot: number) =>
   `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0C-5 -4 -4 -11 0 -13C4 -11 5 -4 0 0Z" fill="#f58db4"/><path d="M-3 -1Q0 -6 3 -1L0 3Z" fill="#8a5a5a"/></g>`;
 
-const gear = (cx: number, cy: number, r: number, teeth: number, rev = false) => {
+const gear = (cx: number, cy: number, r: number, teeth: number, rev = false): Spinner => {
   const st = 360 / teeth; let d = '';
   range(teeth).forEach((i) => {
     const a = i * st;
     [[a, r], [a + st * .12, r * 1.17], [a + st * .42, r * 1.17], [a + st * .54, r]].forEach(([q, s]) => { const [x, y] = pol(q, s); d += `${d ? 'L' : 'M'}${f1(x)} ${f1(y)}`; });
   });
-  return `<g transform="translate(${cx} ${cy})"><g class="spin${rev ? ' rev' : ''}"><path d="${d}Z" fill="url(#ti-g)" stroke="#7c93ad" stroke-width="1.5"/>
+  return { x: cx, y: cy, r: r * 1.2, rev, svg: `<path d="${d}Z" fill="url(#ti-g)" stroke="#7c93ad" stroke-width="1.5"/>
     <circle r="${f1(r * .78)}" fill="var(--bg)" stroke="#7c93ad" stroke-width="1.5"/>
     ${rep(range(6), (i) => `<path transform="rotate(${i * 60})" d="M${f1(-r * .07)} 0L${f1(-r * .05)} ${f1(-r * .8)}H${f1(r * .05)}L${f1(r * .07)} 0Z" fill="#b5c6d8"/>`)}
-    <circle r="${f1(r * .26)}" fill="#d9b567" stroke="#a98540" stroke-width="1.5"/><circle r="${f1(r * .1)}" fill="#8a6a30"/></g></g>`;
+    <circle r="${f1(r * .26)}" fill="#d9b567" stroke="#a98540" stroke-width="1.5"/><circle r="${f1(r * .1)}" fill="#8a6a30"/>` };
 };
 
 /** layered cloud with a lit top and a soft underside */
@@ -79,10 +81,9 @@ export const SCENES: Record<Realm, Piece[]> = {
       <path d="M238 150Q244 104 270 92Q296 104 302 150Z" fill="url(#br-r)"/><path d="M243 136Q270 144 297 136M249 120Q270 127 291 120M258 106Q270 110 282 106" stroke="#9c4634" stroke-width="1.6" fill="none"/>
       <path d="M260 296V270Q270 256 280 270V296Z" fill="#8a5f45"/><path d="M270 262V296" stroke="#6f4a35" stroke-width="1.5"/><circle cx="277" cy="282" r="1.6" fill="#f0cf7a"/>
       <path d="M262 206V192Q270 182 278 192V206Z" fill="#7fb6cf" stroke="#a5785a" stroke-width="2.5"/><path d="M270 186V206M262 197H278" stroke="#a5785a" stroke-width="1.5"/>
-      <g transform="translate(270 134)"><g class="spin">${rep([0, 90, 180, 270], (a) => `<g transform="rotate(${a})"><path d="M-3 0L-2 -122H2L3 0Z" fill="#8a5f45"/><path d="M4 -24L4 -118Q18 -122 31 -116L27 -24Z" fill="#fffdf6" stroke="#a5785a" stroke-width="2"/><path d="M4 -40H27M4 -56H28M4 -72H29M4 -88H29M4 -104H30M16 -24L18 -119" stroke="#cdb08c" stroke-width="1.3"/></g>`)}<circle r="10" fill="#b9573f"/><circle r="4.5" fill="#f0cf7a"/></g></g>
       <path d="M0 340V304Q130 268 260 294T420 290V340Z" fill="url(#br-h2)"/>
       ${rep([[196, 300], [222, 306], [330, 298], [352, 304], [380, 300], [174, 310]], ([x, y]) => `<path d="M${x} ${y}q-1 -9 -5 -13M${x} ${y}q0 -10 1 -17M${x} ${y}q2 -8 6 -11" stroke="#4d9c70" stroke-width="1.8" fill="none" stroke-linecap="round"/>`)}
-      ${rep([[208, 316], [320, 312], [344, 320], [300, 324], [366, 314]], ([x, y]) => `<g transform="translate(${x} ${y})">${rep(range(5), (i) => { const [a, b] = pol(i * 72, 3.4); return `<circle cx="${f1(a)}" cy="${f1(b)}" r="2.4" fill="#fff"/>`; })}<circle r="2" fill="#f6cf5e"/></g>`)}` },
+      ${rep([[208, 316], [320, 312], [344, 320], [300, 324], [366, 314]], ([x, y]) => `<g transform="translate(${x} ${y})">${rep(range(5), (i) => { const [a, b] = pol(i * 72, 3.4); return `<circle cx="${f1(a)}" cy="${f1(b)}" r="2.4" fill="#fff"/>`; })}<circle r="2" fill="#f6cf5e"/></g>`)}`, spin: [{ x: 270, y: 134, r: 126, svg: `${rep([0, 90, 180, 270], (a) => `<g transform="rotate(${a})"><path d="M-3 0L-2 -122H2L3 0Z" fill="#8a5f45"/><path d="M4 -24L4 -118Q18 -122 31 -116L27 -24Z" fill="#fffdf6" stroke="#a5785a" stroke-width="2"/><path d="M4 -40H27M4 -56H28M4 -72H29M4 -88H29M4 -104H30M16 -24L18 -119" stroke="#cdb08c" stroke-width="1.3"/></g>`)}<circle r="10" fill="#b9573f"/><circle r="4.5" fill="#f0cf7a"/>` }] },
     { slot: 'r', vb: '0 0 200 260', svg: `<defs>${rg('br-d', '#ffffff', '#c9ecd3', .35)}</defs>
       <path d="M40 260Q20 226 34 196Q50 224 48 260ZM92 260Q104 216 86 190Q76 226 82 260ZM150 260Q172 226 164 200Q144 226 142 260Z" fill="#8fcf9c"/>
       ${dandelion(62, 176, 12, 34)}${dandelion(112, 122, -8, 26)}${dandelion(150, 206, 10, 36)}${dandelion(26, 100, -6, 20)}` },
@@ -174,7 +175,7 @@ export const SCENES: Record<Realm, Piece[]> = {
       <ellipse cx="260" cy="268" rx="156" ry="17" fill="url(#ti-w)" stroke="#e8f1f8" stroke-width="5"/><path d="M190 268q14 -5 28 0M290 272q16 -6 32 0M226 277q12 -4 24 0M140 268q9 -4 18 0M350 266q10 -4 20 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
       <path d="M102 272Q110 318 150 322H370Q410 318 418 272Q380 290 260 290T102 272Z" fill="url(#ti-s)"/><path d="M106 286Q160 304 260 304T414 286" stroke="#d9b567" stroke-width="2.5" fill="none"/>${rep(range(9), (i) => `<circle cx="${148 + i * 28}" cy="${f1(311 - Math.abs(i - 4) * .9)}" r="4.5" fill="none" stroke="#8ea6c0" stroke-width="1.6"/>`)}
       <path d="M92 322H428V340H92Z" fill="#aec1d6"/><path d="M92 323H428M120 331H408" stroke="#eef5fb" stroke-width="1.6"/>` },
-    { slot: 'tr', vb: '0 0 220 180', svg: `${gear(82, 78, 56, 16)}${gear(170, 132, 32, 10, true)}` },
+    { slot: 'tr', vb: '0 0 220 180', svg: '', spin: [gear(82, 78, 56, 16), gear(170, 132, 32, 10, true)] },
     { slot: 'r', vb: '0 0 200 160', svg: `<defs>${lg('ti-v1', ['#a8dcfa', '#4a9fe0'])}${lg('ti-v2', ['#d3effe', '#86c8f2'])}</defs>
       <path d="M200 160H6C30 150 40 128 46 104C54 62 92 30 134 40C164 48 172 82 148 92C130 98 118 82 130 72C112 70 98 88 108 108C122 130 164 126 200 104Z" fill="url(#ti-v1)"/>
       <path d="M62 112C70 78 98 52 132 54M76 124C82 100 92 84 104 72M84 138C120 154 164 146 200 124" stroke="#e6f7ff" stroke-width="3" fill="none" stroke-linecap="round"/>

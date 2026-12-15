@@ -187,7 +187,7 @@ a.pill:hover { background: var(--sun); color: #1d1a2b; }
 @property --sun { syntax: '<color>'; inherits: true; initial-value: #ffc53d; }
 @property --mark { syntax: '<color>'; inherits: true; initial-value: #ffe07a; }
 @property --link-deco { syntax: '<color>'; inherits: true; initial-value: #ff6b4a; }
-:root.realm-fade { transition: --bg 1.4s ease, --bg-dot 1.4s ease, --coral 1.4s ease, --sun 1.4s ease, --mark 1.4s ease, --link-deco 1.4s ease; }
+:root.realm-fade { transition: --bg .8s ease, --bg-dot .8s ease, --coral .8s ease, --sun .8s ease, --mark .8s ease, --link-deco .8s ease; }
 :root.realm-fade body { transition: none; }
 
 :root[data-realm='breeze']  { --bg: #eef8ef; --bg-dot: #cde8d3; --coral: #4fd1a5; --sun: #c8ec7a; --mark: #c4f2dc; --link-deco: #3fbf93; }
@@ -222,10 +222,11 @@ a.pill:hover { background: var(--sun); color: #1d1a2b; }
 .on > .rs-bl { transform: translateX(-38%); opacity: calc(var(--rs-o) * .85); }
 .on > .rs-r { transform: translateX(30%); transition-delay: .15s; }
 .on > .rs-tr { transform: none; transition-delay: .3s; }
-.rs .spin { transform-box: fill-box; transform-origin: center; animation: rs-spin 16s linear infinite; }
-.rs .spin.rev { animation-direction: reverse; animation-duration: 10s; }
+.rs > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rs > .rs-spin { inset: auto; animation: rs-spin 16s linear infinite; will-change: transform; }
+.rs > .rs-spin.rev { animation-direction: reverse; animation-duration: 10s; }
 @keyframes rs-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .rs, .rs .spin { transition: opacity .6s ease; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rs, .rs > .rs-spin { transition: opacity .6s ease; animation: none; } }
 /* keep hero text crisp where scenery passes behind it; the wave sticker makes room for the top-right piece */
 :root[data-realm] .quote, :root[data-realm] .linkish { text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 6px var(--bg), 0 0 10px var(--bg), 0 0 14px var(--bg); }
 .shape.s3 path { transition: opacity .8s ease; }

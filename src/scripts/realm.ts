@@ -19,6 +19,20 @@ const root = document.documentElement;
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// ---------------------------------------------------------------- glow
+// a canvas shadow blur is a per-draw gaussian and very slow; a cached radial sprite looks the same.
+const glows = new Map<string, HTMLCanvasElement>();
+function glow(c: CanvasRenderingContext2D, col: string, r: number) {
+  let g = glows.get(col);
+  if (!g) {
+    g = document.createElement('canvas'); g.width = g.height = 64;
+    const x = g.getContext('2d')!, grd = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grd.addColorStop(0, col); grd.addColorStop(.35, col + '99'); grd.addColorStop(1, col + '00');
+    x.fillStyle = grd; x.fillRect(0, 0, 64, 64); glows.set(col, g);
+  }
+  c.drawImage(g, -r, -r, r * 2, r * 2);
+}
+
 // ---------------------------------------------------------------- shapes
 function leaf(c: CanvasRenderingContext2D, r: number) {
   c.beginPath(); c.moveTo(-r, 0); c.quadraticCurveTo(0, -r * 0.75, r, 0); c.quadraticCurveTo(0, r * 0.75, -r, 0); c.fill();
@@ -83,7 +97,7 @@ const R: Record<Realm, Spec> = {
     n: 16, cols: ['#f0a640', '#e8783a', '#f4c862'], icon: '#f0b54a',
     spawn: (p, w, h, init) => { fromBottom(p, w, h, init); p.vx = rnd(-0.08, 0.08); p.vy = -rnd(0.25, 0.55); p.r = rnd(7, 13); },
     step: (p, t, k) => { p.x += (p.vx + Math.sin(t / 1600 + p.ph) * 0.15) * k; p.y += p.vy * k; },
-    draw: (c, p, col, t) => { c.globalAlpha *= 0.75 + 0.25 * Math.sin(t / 500 + p.ph); c.fillStyle = col; c.shadowColor = col; c.shadowBlur = p.r * 1.6; lantern(c, p.r); },
+    draw: (c, p, col, t) => { c.globalAlpha *= 0.75 + 0.25 * Math.sin(t / 500 + p.ph); glow(c, col, p.r * 2.6); c.fillStyle = col; lantern(c, p.r); },
   },
   thunder: {
     n: 36, cols: ['#ff9cc8', '#f7b9d8', '#c9a8ff'], icon: '#a98bff',
@@ -95,7 +109,7 @@ const R: Record<Realm, Spec> = {
     n: 40, cols: ['#c4e36a', '#f2cf63', '#8fd06a'], icon: '#9fd65a',
     spawn: (p, w, h, init) => { fromBottom(p, w, h, init); p.vx = rnd(-0.15, 0.15); p.vy = -rnd(0.2, 0.5); p.r = rnd(1.8, 4); },
     step: (p, t, k) => { p.x += (p.vx + Math.sin(t / 800 + p.ph) * 0.35) * k; p.y += p.vy * k; },
-    draw: (c, p, col, t) => { c.globalAlpha *= 0.55 + 0.45 * Math.sin(t / 380 + p.ph); c.fillStyle = col; c.shadowColor = col; c.shadowBlur = 10; c.beginPath(); c.arc(0, 0, p.r, 0, 7); c.fill(); },
+    draw: (c, p, col, t) => { c.globalAlpha *= 0.55 + 0.45 * Math.sin(t / 380 + p.ph); glow(c, col, p.r * 3.2); c.fillStyle = col; c.beginPath(); c.arc(0, 0, p.r, 0, 7); c.fill(); },
   },
   tide: {
     n: 30, cols: ['#6bb8f0', '#8fd6e8', '#a9c8ff'], icon: '#6bb8f0',
@@ -110,7 +124,7 @@ const R: Record<Realm, Spec> = {
     n: 44, cols: ['#ff7a3d', '#ffb347', '#ff5a3c'], icon: '#ff8a4c',
     spawn: (p, w, h, init) => { fromBottom(p, w, h, init); p.vx = rnd(-0.2, 0.2); p.vy = -rnd(0.6, 1.4); p.r = rnd(1.5, 3.5); },
     step: (p, t, k) => { p.x += (p.vx + Math.sin(t / 300 + p.ph) * 0.3) * k; p.y += p.vy * k; },
-    draw: (c, p, col, t) => { c.globalAlpha *= 0.6 + 0.4 * Math.sin(t / 120 + p.ph * 3); c.fillStyle = col; c.shadowColor = col; c.shadowBlur = 8; c.beginPath(); c.arc(0, 0, p.r, 0, 7); c.fill(); },
+    draw: (c, p, col, t) => { c.globalAlpha *= 0.6 + 0.4 * Math.sin(t / 120 + p.ph * 3); glow(c, col, p.r * 3); c.fillStyle = col; c.beginPath(); c.arc(0, 0, p.r, 0, 7); c.fill(); },
   },
   frost: {
     n: 44, cols: ['#8fcdee', '#b9def5', '#9fb8e8'], icon: '#8fcdee',
@@ -122,7 +136,7 @@ const R: Record<Realm, Spec> = {
     n: 38, cols: ['#e2c062', '#f3e3a4', '#b9a6ff'], icon: '#e2c062',
     spawn: (p, w, h, init) => { p.x = rnd(0, w); p.y = init ? rnd(0, h) : rnd(h * 0.2, h); p.vx = rnd(-0.05, 0.05); p.vy = -rnd(0.03, 0.12); p.r = rnd(3, 8); p.sp = rnd(0.6, 1.6); },
     step: (p, t, k) => { p.x += p.vx * k; p.y += p.vy * k; },
-    draw: (c, p, col, t) => { const tw = Math.max(0, Math.sin(t / 700 * p.sp + p.ph)); c.globalAlpha *= 0.15 + 0.85 * tw; c.fillStyle = col; c.shadowColor = col; c.shadowBlur = 8; sparkle(c, p.r * (0.7 + 0.3 * tw)); },
+    draw: (c, p, col, t) => { const tw = Math.max(0, Math.sin(t / 700 * p.sp + p.ph)); c.globalAlpha *= 0.15 + 0.85 * tw; glow(c, col, p.r * 1.8); c.fillStyle = col; sparkle(c, p.r * (0.7 + 0.3 * tw)); },
   },
 };
 
@@ -156,7 +170,7 @@ function makeLayer(realm: Realm): Layer {
 }
 function frame(t: number) {
   const c = canvas(); const ctx = c.getContext('2d')!;
-  const dpr = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+  const dpr = 1, w = innerWidth, h = innerHeight; // soft particles don't need retina pixels
   if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
   const dt = Math.min(50, last ? t - last : 16); last = t;
   level += (getLevel() - level) * 0.08;
@@ -209,7 +223,11 @@ function showScene(realm: Realm | null) {
   const st = stageEl();
   if (realm && !built.has(realm)) {
     const g = document.createElement('div'); g.className = 'rs-set'; g.dataset.realm = realm;
-    g.innerHTML = SCENES[realm].map((p) => `<svg class="rs rs-${p.slot}" viewBox="${p.vb}" style="aspect-ratio:${p.vb.split(' ')[2]}/${p.vb.split(' ')[3]}">${p.svg}</svg>`).join('');
+    g.innerHTML = SCENES[realm].map((p) => {
+      const [, , vw, vh] = p.vb.split(' ').map(Number);
+      const spins = (p.spin || []).map((q) => `<svg class="rs-spin${q.rev ? ' rev' : ''}" viewBox="${-q.r} ${-q.r} ${q.r * 2} ${q.r * 2}" style="left:${(q.x - q.r) / vw * 100}%;top:${(q.y - q.r) / vh * 100}%;width:${q.r * 2 / vw * 100}%;height:${q.r * 2 / vh * 100}%">${q.svg}</svg>`).join('');
+      return `<div class="rs rs-${p.slot}" style="aspect-ratio:${vw}/${vh}"><svg viewBox="${p.vb}">${p.svg}</svg>${spins}</div>`;
+    }).join('');
     st.append(g); built.set(realm, g);
     void g.offsetWidth; // so the slide-in starts from the hidden state
   }
@@ -221,7 +239,7 @@ function apply(realm: Realm | null) {
   if (realm === current) return;
   current = realm;
   root.classList.add('realm-fade');
-  clearTimeout(fadeTimer); fadeTimer = window.setTimeout(() => root.classList.remove('realm-fade'), 1600);
+  clearTimeout(fadeTimer); fadeTimer = window.setTimeout(() => root.classList.remove('realm-fade'), 1000);
   if (realm) root.dataset.realm = realm; else delete root.dataset.realm;
   setIcon(realm);
   showScene(realm);
