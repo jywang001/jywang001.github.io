@@ -2,7 +2,10 @@ import type { L } from './site';
 
 // Track order follows the original folders; reorder freely.
 // `year` is taken from the file dates — fix it if a release date differs.
-export type Track = { id: string; title: string; file: string };
+// `realm` gives a track its own look while it plays (colours, background particles, tab icon).
+// The mapping is intentionally not written anywhere on the page.
+export type Realm = 'breeze' | 'jade' | 'thunder' | 'bazaar' | 'tide' | 'ember' | 'frost' | 'sky';
+export type Track = { id: string; title: string; file: string; realm?: Realm };
 export type Album = {
   id: string;
   title: string;
@@ -44,14 +47,14 @@ export const albums: Album[] = [
     cover: 'world',
     // Seven nations, then Celestia: Mondstadt, Liyue, Inazuma, Sumeru, Fontaine, Natlan, Snezhnaya, Celestia.
     tracks: [
-      { id: 'bard', title: "The Bard's Caprice", file: '/music/bards-caprice.m4a' },
-      { id: 'pavilion', title: 'Pavilion in the Mist', file: '/music/pavilion-in-the-mist.m4a' },
-      { id: 'narukami', title: 'Eternal Night of Narukami', file: '/music/eternal-night-of-narukami.m4a' },
-      { id: 'bazaar', title: 'The Golden Bazaar', file: '/music/golden-bazaar.m4a' },
-      { id: 'rondeau', title: 'Rondeau avant le Final', file: '/music/rondeau-avant-le-final.m4a' },
-      { id: 'fiesta', title: 'Fiesta de Palomas', file: '/music/fiesta-de-palomas.m4a' },
-      { id: 'valse', title: 'Valse de Neige', file: '/music/valse-de-neige.m4a' },
-      { id: 'ardens', title: 'Ardens Caelum', file: '/music/ardens-caelum.m4a' },
+      { id: 'bard', title: "The Bard's Caprice", file: '/music/bards-caprice.m4a', realm: 'breeze' },
+      { id: 'pavilion', title: 'Pavilion in the Mist', file: '/music/pavilion-in-the-mist.m4a', realm: 'jade' },
+      { id: 'narukami', title: 'Eternal Night of Narukami', file: '/music/eternal-night-of-narukami.m4a', realm: 'thunder' },
+      { id: 'bazaar', title: 'The Golden Bazaar', file: '/music/golden-bazaar.m4a', realm: 'bazaar' },
+      { id: 'rondeau', title: 'Rondeau avant le Final', file: '/music/rondeau-avant-le-final.m4a', realm: 'tide' },
+      { id: 'fiesta', title: 'Fiesta de Palomas', file: '/music/fiesta-de-palomas.m4a', realm: 'ember' },
+      { id: 'valse', title: 'Valse de Neige', file: '/music/valse-de-neige.m4a', realm: 'frost' },
+      { id: 'ardens', title: 'Ardens Caelum', file: '/music/ardens-caelum.m4a', realm: 'sky' },
     ],
   },
 ];

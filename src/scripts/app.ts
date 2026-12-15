@@ -1,5 +1,6 @@
 // Global client behaviour. Runs once; page-specific setup re-runs on every `astro:page-load`.
 import { navigate } from 'astro:transitions/client';
+import { initRealm } from './realm';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s) as T | null;
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll<T>(s));
@@ -42,7 +43,7 @@ async function copyEmail(email = 'junyangwang@stu.pku.edu.cn') {
 }
 
 // ------------------------------------------------------------------ player
-type Track = { id: string; title: string; file: string; album: string; albumId: string; cover: string };
+type Track = { id: string; title: string; file: string; album: string; albumId: string; cover: string; realm?: string };
 const P = {
   tracks: [] as Track[],
   idx: -1,
@@ -208,6 +209,14 @@ function bars(n: number): number[] {
   const t = performance.now() / 600;
   return Array.from({ length: n }, (_, i) => 0.12 + 0.08 * Math.sin(t + i * 0.6));
 }
+// overall loudness 0..1, used by the realm particles
+function loudness(): number {
+  if (!P.analyser || !P.data || !P.audio || P.audio.paused) return 0;
+  P.analyser.getByteFrequencyData(P.data);
+  let sum = 0; for (let i = 0; i < P.data.length; i++) sum += P.data[i];
+  return Math.min(1, sum / P.data.length / 140);
+}
+initRealm(loudness);
 function drawViz() {
   const css = getComputedStyle(root);
   const mini = $<HTMLCanvasElement>('[data-viz]', pEl() || document);
@@ -442,11 +451,14 @@ function initTilt() {
 }
 
 
-document.addEventListener('astro:page-load', () => {
+function setupPage() {
   initPlayer();
   closePalette();
   const m = $('#mobile-menu'); if (m) m.hidden = true;
   syncShuffle();
   initReveal(); initTagline(); initAvatar(); initStickers(); initParallax(); initCounters(); initPaperFilter(); initTilt();
   syncPlayer();
-});
+}
+document.addEventListener('astro:page-load', setupPage);
+// loaded through boot.ts, so the first page-load may already have fired
+if ((window as any).__jyPageLoaded) setupPage();

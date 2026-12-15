@@ -177,3 +177,56 @@ a.pill:hover { background: var(--sun); color: #1d1a2b; }
   :root, :root[data-theme='dark'] { --bg: #fff; --paper: #fff; --paper-2: #fff; --ink: #000; --muted: #333; --edge: #000; --shadow: transparent; color-scheme: light; }
   body { background-image: none; }
 }
+
+/* ------------------------------------------------------------ realms
+   While a THE WORLD track plays, <html data-realm> retints the page. The colour
+   tokens are registered so they cross-fade instead of snapping. */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #fff5e6; }
+@property --bg-dot { syntax: '<color>'; inherits: true; initial-value: #f0dcc0; }
+@property --coral { syntax: '<color>'; inherits: true; initial-value: #ff6b4a; }
+@property --sun { syntax: '<color>'; inherits: true; initial-value: #ffc53d; }
+@property --mark { syntax: '<color>'; inherits: true; initial-value: #ffe07a; }
+@property --link-deco { syntax: '<color>'; inherits: true; initial-value: #ff6b4a; }
+:root.realm-fade { transition: --bg 1.4s ease, --bg-dot 1.4s ease, --coral 1.4s ease, --sun 1.4s ease, --mark 1.4s ease, --link-deco 1.4s ease; }
+:root.realm-fade body { transition: none; }
+
+:root[data-realm='breeze']  { --bg: #eef8ef; --bg-dot: #cde8d3; --coral: #4fd1a5; --sun: #c8ec7a; --mark: #c4f2dc; --link-deco: #3fbf93; }
+:root[data-realm='jade']    { --bg: #fbf4e2; --bg-dot: #ead8ab; --coral: #f0b54a; --sun: #f6d77a; --mark: #ffe4a6; --link-deco: #d99a2b; }
+:root[data-realm='thunder'] { --bg: #f4effc; --bg-dot: #ddd0f4; --coral: #a98bff; --sun: #ffb3d6; --mark: #ddcffd; --link-deco: #8c6cf0; }
+:root[data-realm='bazaar']  { --bg: #f6f7e6; --bg-dot: #dfe3b4; --coral: #9fd65a; --sun: #f2cf63; --mark: #e4f3a6; --link-deco: #7fb83a; }
+:root[data-realm='tide']    { --bg: #ebf5fc; --bg-dot: #c8e1f3; --coral: #6bb8f0; --sun: #9fe3e0; --mark: #c6e6ff; --link-deco: #3f97dc; }
+:root[data-realm='ember']   { --bg: #fff1e8; --bg-dot: #f5cfb6; --coral: #ff8a4c; --sun: #ffc24a; --mark: #ffd0ad; --link-deco: #f06a2c; }
+:root[data-realm='frost']   { --bg: #f1f6fb; --bg-dot: #d4e2ee; --coral: #8fcdee; --sun: #cfe6f7; --mark: #d6ecfa; --link-deco: #5aaed8; }
+:root[data-realm='sky']     { --bg: #ffffff; --bg-dot: #ebe7f3; --coral: #e2c062; --sun: #f3e3a4; --mark: #f5e8b6; --link-deco: #c9a23e; }
+
+:root[data-theme='dark'][data-realm='breeze']  { --bg: #0f1f1b; --bg-dot: #1f3a32; --mark: #1f7a5c; --link-deco: #5fe0b4; }
+:root[data-theme='dark'][data-realm='jade']    { --bg: #1d1910; --bg-dot: #3a3121; --mark: #8a6420; --link-deco: #f4c262; }
+:root[data-theme='dark'][data-realm='thunder'] { --bg: #16122a; --bg-dot: #2d2449; --mark: #5a3fc0; --link-deco: #b9a0ff; }
+:root[data-theme='dark'][data-realm='bazaar']  { --bg: #151a10; --bg-dot: #2b331c; --mark: #557a1f; --link-deco: #b2e070; }
+:root[data-theme='dark'][data-realm='tide']    { --bg: #0d1926; --bg-dot: #1b3147; --mark: #1f5f96; --link-deco: #85c8f6; }
+:root[data-theme='dark'][data-realm='ember']   { --bg: #21130d; --bg-dot: #3f2519; --mark: #a8461c; --link-deco: #ff9e66; }
+:root[data-theme='dark'][data-realm='frost']   { --bg: #10171f; --bg-dot: #22303f; --mark: #2f6487; --link-deco: #a6dbf5; }
+:root[data-theme='dark'][data-realm='sky']     { --bg: #141325; --bg-dot: #2a2843; --mark: #7a6428; --link-deco: #ecd182; }
+
+#realm-fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+/* scenery that slides in from the page edges */
+#realm-scene { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; --rs-o: .85; }
+:root[data-theme='dark'] #realm-scene { --rs-o: .6; }
+.rs { position: absolute; width: auto; opacity: 0; transition: opacity 1s ease, transform 1.3s cubic-bezier(.2, .8, .2, 1); }
+/* sized by viewport height, so short laptop windows don't get buried */
+.rs-bl { left: 0; bottom: 0; -webkit-mask-image: linear-gradient(to right, #000 86%, transparent); mask-image: linear-gradient(to right, #000 86%, transparent); height: min(40vh, 34vw, 340px); transform: translate(-70%, 10%); }
+.rs-r { right: 0; top: 46vh; height: min(28vh, 20vw, 240px); transform: translateX(80%); }
+.rs-tr { right: 2vw; top: max(84px, 12vh); height: min(17vh, 14vw, 150px); transform: translateY(-50%); }
+.on > .rs { opacity: var(--rs-o); }
+.on > .rs-bl { transform: translateX(-38%); opacity: calc(var(--rs-o) * .85); }
+.on > .rs-r { transform: translateX(30%); transition-delay: .15s; }
+.on > .rs-tr { transform: none; transition-delay: .3s; }
+.rs .spin { transform-box: fill-box; transform-origin: center; animation: rs-spin 16s linear infinite; }
+.rs .spin.rev { animation-direction: reverse; animation-duration: 10s; }
+@keyframes rs-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .rs, .rs .spin { transition: opacity .6s ease; animation: none; } }
+/* keep hero text crisp where scenery passes behind it; the wave sticker makes room for the top-right piece */
+:root[data-realm] .quote, :root[data-realm] .linkish { text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 6px var(--bg), 0 0 10px var(--bg), 0 0 14px var(--bg); }
+.shape.s3 path { transition: opacity .8s ease; }
+:root[data-realm] .shape.s3 path { opacity: 0; }
