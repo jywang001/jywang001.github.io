@@ -261,14 +261,13 @@ function hint() {
 }
 // 第一天边玩边教，一次讲一件事，直接体验高热区×2和10度×5
 function teach() {
-  const sc = Core.scoreOf(S);
-  if (S.attempt > 1) return S.drawn.length ? null : ['#lives', `丢了 1 条命，还剩 ${S.fuses} 条。今天重来，袋子和钱都还在！`];
+  if (S.attempt > 1) return S.drawn.length ? null : ['#lives', `还剩 ${S.fuses} 条命，今天重来，袋子和钱都在！`];
   return [
-    ['#draw', '大雪天替镇上烧锅炉！点<b>「丢一个」</b>，从右边袋子里随机抽个煤球丢进炉子。'],
-    ['#goal', '抽到大煤球！炉温 +3 度，攒了 35 基础分。今天只要 60 分就能过关，再丢一个！'],
-    ['#bag', `攒到 ${sc} 分，只差 5 分达标！右边是袋里剩下的球，标红会炸、标黄到顶。继续丢！`],
-    ['#jar', '够 60 分了，现在就能收工！但看温度计：<b>烧到 8 度总分直接 ×2，正好 10 度直接 ×5</b>！敢不敢再赌一个？'],
-    ['#jar', `进了「高热区」！总分瞬间 ×2 变成 ${sc} 分！红线 10 度过线就炸。见好就收，还是再搏一把 10 度 ×5？`],
+    ['#draw', '点<b>「丢一个」</b>，盲抽煤球烧锅炉！'],
+    ['#goal', '炉温 <b>+3度</b>，攒了 <b>35分</b>！够 60分 过关，继续丢。'],
+    ['#bag', '差 5分 达标！右边是剩下的球，继续丢。'],
+    ['#jar', '分够了！但 <b>8度总分×2、10度×5</b>，再赌一个？'],
+    ['#jar', '<b>8度总分 ×2！</b>过 10度红线就炸，还敢再丢吗？'],
   ][S.drawn.length];
 }
 function halo(sel) {
@@ -445,15 +444,15 @@ function shop(keep) {
   const price = p => `<div class="price hy">${c < p ? `差${p - c}块` : p + '块'}</div>`;
   const showTip = !store.get('shopTip', false);
   show(`<div class="row" style="flex:none"><h2>杂货铺</h2><h2>你有 ${c}块</h2></div>
-  ${showTip ? '<div class="shop-tip"><span><b>逛店秘诀：</b>① 买强力道具放进袋子；② 花钱<b>「扔掉一个」</b>删掉不好用的基础煤球，好东西才更容易抽到！</span><button data-act="shopTip">懂了</button></div>' : ''}
-  <div class="lab">买新道具（放进袋子，以后每天都能抽到）</div>
-  <div class="shelf">${S.offers.balls.map((id, i) => id ? `<button class="card ${c < BALLS[id].p ? 'poor' : ''}" data-act="ball" data-i="${i}"><span class="tag">${BALLS[id].tag}</span>${Art.svg(id, 46)}<b>${BALLS[id].n}</b><span class="v">${baseLine(id)}</span><small>${BALLS[id].d}</small>${price(BALLS[id].p)}</button>` : '<span class="card sold">已放进袋子</span>').join('')}</div>
-  ${m ? `<div class="lab">锅炉配件（装上就永久生效，最多装 3 个）</div><button class="wide ${c < MODS[m].p ? 'poor' : ''}" data-act="mod">${Art.svg(m, 38)}<div><b>${MODS[m].n}</b><small>${MODS[m].d}</small></div>${price(MODS[m].p)}</button>` : ''}
-  <div class="two" style="flex:none"><button class="wide ${burning ? 'on' : ''} ${c < pc || !can ? 'poor' : ''}" data-act="burn"><div><b>${burning ? '点下方删掉' : '扔掉一个'}</b><small>${burning ? '再点此取消' : can ? '精简袋子更好抽' : '至少留 5 个'}</small></div><div class="price hy" style="min-width:62px">${pc}块</div></button><button class="wide ${c < rc ? 'poor' : ''}" data-act="roll"><div><b>换一批</b><small>刷新货架</small></div><div class="price hy" style="min-width:62px">${rc}块</div></button></div>
-  <div class="lab">${burning ? '点一个煤球，永久从袋子里扔掉：' : `你的袋子（共 ${S.master.length} 个，点图标看说明）`}</div>
+  ${showTip ? '<div class="shop-tip"><span><b>秘诀：</b>买道具进袋，或花钱删废煤球更好抽！</span><button data-act="shopTip">懂了</button></div>' : ''}
+  <div class="lab">买道具进袋</div>
+  <div class="shelf">${S.offers.balls.map((id, i) => id ? `<button class="card ${c < BALLS[id].p ? 'poor' : ''}" data-act="ball" data-i="${i}"><span class="tag">${BALLS[id].tag}</span>${Art.svg(id, 46)}<b>${BALLS[id].n}</b><span class="v">${baseLine(id)}</span><small>${BALLS[id].d}</small>${price(BALLS[id].p)}</button>` : '<span class="card sold">已入袋</span>').join('')}</div>
+  ${m ? `<div class="lab">锅炉配件（永久生效）</div><button class="wide ${c < MODS[m].p ? 'poor' : ''}" data-act="mod">${Art.svg(m, 38)}<div><b>${MODS[m].n}</b><small>${MODS[m].d}</small></div>${price(MODS[m].p)}</button>` : ''}
+  <div class="two" style="flex:none"><button class="wide ${burning ? 'on' : ''} ${c < pc || !can ? 'poor' : ''}" data-act="burn"><div><b>${burning ? '点下方删掉' : '扔掉一个'}</b><small>${burning ? '再点取消' : can ? '删废球' : '至少留5个'}</small></div><div class="price hy" style="min-width:62px">${pc}块</div></button><button class="wide ${c < rc ? 'poor' : ''}" data-act="roll"><div><b>换一批</b><small>刷新货架</small></div><div class="price hy" style="min-width:62px">${rc}块</div></button></div>
+  <div class="lab">${burning ? '点一个煤球永久扔掉：' : `袋子 · ${S.master.length} 个`}</div>
   <div id="inv">${group(S.master).map(([id, n]) => `<button data-act="inv" data-id="${id}" data-tip="${about(id)}">${Art.svg(id, 28)}×${n}</button>`).join('')}</div>
   <div class="mods"><span class="lab">${pickMod ? '点一个换掉：' : '已装配件'}</span>${[0, 1, 2].map(i => S.mods[i] ? `<button class="${pickMod ? 'pick' : ''}" data-act="rep" data-i="${i}" data-tip="${MODS[S.mods[i]].n}：${MODS[S.mods[i]].d}">${Art.svg(S.mods[i], 28)}</button>` : '<i></i>').join('')}</div>
-  <span class="sp"></span><div class="lab" style="text-align:center">明天目标 ${cn(Core.targetOf(S.stage + 1))} 分 · ${nd.n}${nd.start || nd.cap || nd.add ? '：' + nd.d : ''}</div><button class="go" data-act="next">去第 ${S.stage + 1} 天</button>`, burning ? 'burning' : '');
+  <span class="sp"></span><div class="lab" style="text-align:center">明天目标 ${cn(Core.targetOf(S.stage + 1))} 分${nd.start || nd.cap || nd.add ? ` · ${nd.n}` : ''}</div><button class="go" data-act="next">去第 ${S.stage + 1} 天</button>`, burning ? 'burning' : '');
   if (keep) $('ov').scrollTop = y;
 }
 function buy(n, sound = 'buy', el, why = '钱不够') { if (!n) { snd.no(); buzz(30); tip(why); return false } S = n; snd[sound](); buzz(15); if (el) { const r = el.getBoundingClientRect(), a = $('app').getBoundingClientRect(); burst(r.left - a.left + r.width / 2, r.top - a.top + r.height / 2, 30, 420, sound === 'burn' ? ['#d8392b', '#f0812b', INK] : ['#f7c948', '#fff', '#4b9a6f']) } return true }
