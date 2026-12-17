@@ -299,7 +299,12 @@ function render() {
   $('oS').textContent = !o.n ? '袋子空了' : o.bust + o.perfect > 76 ? '' : S.shields.length ? '灭火器护体' : o.bust + o.perfect ? '安全' : '100% 安全';
   $('draw').disabled = play && !o.n; $('draw').className = play ? (z === 3 ? 'beat2' : z === 2 ? 'beat1' : '') : '';
   $('cash').textContent = ok ? `收工过关 · 赚 ${Core.gainOf(sc, S.target, S.stage)} 块` : !S.drawn.length ? `先丢煤球（目标 ${cn(S.target)} 分）` : `分不够（还差 ${cn(S.target - sc)} 分）`; $('cash').classList.toggle('ok', ok && play);
-  $('mods-hud').innerHTML = screen === 'play' ? S.mods.map(m => `<button data-mod="${m}" data-tip="【锅炉配件】${MODS[m].n}：${MODS[m].d}">${Art.svg(m, 24)}</button>`).join('') : '';
+  $('mods-hud').innerHTML = screen === 'play' ? S.mods.map(m => {
+    const left = m === 'cold' ? Math.max(0, 2 - S.drawn.length) : m === 'thermo' ? (S.thermoUsed ? 0 : 1) : null;
+    const cls = left === 0 ? 'used' : '';
+    const badge = left > 0 ? `<b>${left}</b>` : '';
+    return `<button class="${cls}" data-mod="${m}" data-tip="【锅炉配件】${MODS[m].n}：${MODS[m].d}">${Art.svg(m, 24)}${badge}</button>`;
+  }).join('') : '';
   const left = Object.fromEntries(group(S.pile)), all = group(S.master.concat(S.pile.filter(b => b.temp))), types = all.length; all.sort((a, b) => !left[a[0]] - !left[b[0]]);
   $('bag').innerHTML = `<div class="cap"><span>袋里还剩</span><span>${S.pile.length}个</span></div><div class="sub">随机盲抽 · 点看说明</div>` + all.map(([id]) => {
     const n = left[id] || 0, br = Core.branches(S, id), c = !n ? 'gone' : !play ? '' : br.some(r => r.bust) ? 'bust' : br.some(r => r.perfect) ? 'perf' : '', r = br[0];
@@ -345,7 +350,10 @@ async function doDraw(slot) {
   } else if (ev.bust) return meltdown(ev);
   else {
     snd.plop(n); shake(2 + n * .5); render();
-    if (ev.mods && ev.mods.length) pulseMods(ev.mods);
+    if (ev.mods && ev.mods.length) {
+      pulseMods(ev.mods);
+      if (ev.mods.includes('cold')) pop(x0, y - 50, '小风门 −1度', '#cfeaf2', 24);
+    }
     if (ev.thermo) { snd.shield(); pop(J.x + J.w / 2, y - 78, '稳压表强行压住！', '#ffd76a', 28) }
     pop(x0, y - 22, `+${Math.round(ev.y)}分`, ev.y >= 80 ? '#ffd76a' : '#fff', clamp(24 + ev.y / 6, 26, 50));
     if (ev.g) pop(J.x + J.w / 2, y - 62, `倍率 +${ev.g}`, '#ffd76a', 30);
