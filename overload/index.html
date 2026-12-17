@@ -5,8 +5,8 @@
 <meta name="theme-color" content="#efe6cf">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
-@font-face{font-family:HY;src:url(font.woff2?v=1797523948) format("woff2");font-display:swap}
-@font-face{font-family:LG;src:url(logo.woff2?v=1797523948) format("woff2");font-display:swap}
+@font-face{font-family:HY;src:url(font.woff2?v=1797524833) format("woff2");font-display:swap}
+@font-face{font-family:LG;src:url(logo.woff2?v=1797524833) format("woff2");font-display:swap}
 :root{--k:#1d1a16;--wall:#efe6cf;--dado:#2f6b55;--white:#fbf7ea;--red:#d8392b;--yel:#f0b429;--mut:#6d6353;--blue:#2a5d8c}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#24483b;color:var(--k);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -43,7 +43,9 @@ main{flex:1;min-height:0;display:flex}
 .br.gone{opacity:.3}
 #bag .sub{font-size:11px;color:var(--mut);padding:0 4px 2px;font-weight:600}
 #mods-hud{position:absolute;top:6px;left:8px;z-index:5;display:flex;gap:5px;flex-wrap:wrap}
-#mods-hud button{width:34px;height:34px;border-radius:9px;border:2px solid var(--k);background:var(--white);display:grid;place-items:center;box-shadow:0 2px 0 rgba(29,26,22,.2);transition:background .2s}
+#mods-hud button{position:relative;width:34px;height:34px;border-radius:9px;border:2px solid var(--k);background:var(--white);display:grid;place-items:center;box-shadow:0 2px 0 rgba(29,26,22,.2);transition:background .2s,opacity .2s}
+#mods-hud button.used{opacity:.45}
+#mods-hud button b{position:absolute;right:-5px;top:-6px;min-width:16px;height:16px;padding:0 3px;border-radius:99px;background:var(--red);color:#fff;border:1.5px solid var(--k);font-size:11px;line-height:13px;font-weight:800;text-align:center}
 #mods-hud button.pulse{background:var(--yel);animation:bump .4s}
 .br span{white-space:nowrap}.br em{font-style:normal;font-size:12px;font-weight:800}.tight .br em{display:none}.tight .br span b{display:inline}.tight .br .ic{width:22px;height:22px}.tight .br{padding:0 6px 0 2px}.tight .br span{font-size:12px}.tight .br span b{font-size:12px}
 #slot{border:2.5px solid var(--k);border-radius:10px;background:#cfeaf2;padding:3px 7px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;text-align:left}
@@ -173,5 +175,5 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-weight:600;backgro
  </footer>
  <div id="mid"></div><div id="ov"></div><div id="halo"></div><div id="tip"></div><div id="ach-toast"></div><canvas id="fx"></canvas>
 </div>
-<script src="core.js?v=1797523948"></script><script src="art.js?v=1797523948"></script><script src="game.js?v=1797523948"></script>
+<script src="core.js?v=1797524833"></script><script src="art.js?v=1797524833"></script><script src="game.js?v=1797524833"></script>
 </body></html>
