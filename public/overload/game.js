@@ -4,6 +4,44 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('ovl_' + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem('ovl_' + k, JSON.stringify(v)) } catch {} } };
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+/* ---------- 埋点分析（PostHog 轻量直连 + ?debug=1 实时调试面板） ---------- */
+const ANALYTICS = {
+  posthogKey: 'phc_vQgjMyJnUfFyvySsZ5LYrfdyQ73gw8qHo43tP3dVXA7b',
+  posthogHost: 'https://us.i.posthog.com',
+};
+const track = (() => {
+  let uid = store.get('uid', '');
+  if (!uid) { uid = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); store.set('uid', uid) }
+  const sid = 's_' + Math.random().toString(36).slice(2, 9);
+  const debug = new URLSearchParams(location.search).has('debug');
+  const log = [];
+  let boxEl = null;
+  function ensureDebug() {
+    if (!debug || boxEl) return;
+    boxEl = document.createElement('div');
+    boxEl.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:9999;width:min(320px,92vw);max-height:42vh;overflow:auto;background:rgba(29,26,22,.92);color:#fbf7ea;border:2px solid #f0b429;border-radius:10px;padding:8px 10px;font:12px/1.4 monospace;box-shadow:0 4px 16px rgba(0,0,0,.35)';
+    boxEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;color:#ffd76a;font-weight:700"><span>📊 埋点实时流 (${ANALYTICS.posthogKey ? 'PostHog已连' : '本地预览'})</span><button style="color:#fff;font-size:12px;text-decoration:underline" onclick="this.parentNode.parentNode.remove()">关</button></div><div id="dbg-list"></div>`;
+    document.body.append(boxEl);
+  }
+  return function send(event, props = {}) {
+    const payload = { ...props, session_id: sid, app_ver: 'v4', vw: Math.round(innerWidth), vh: Math.round(innerHeight) };
+    log.unshift({ t: new Date().toTimeString().slice(0, 8), event, props });
+    if (log.length > 40) log.pop();
+    if (debug) {
+      ensureDebug();
+      const l = document.getElementById('dbg-list');
+      if (l) l.innerHTML = log.map(x => `<div style="border-top:1px solid rgba(255,255,255,.15);padding:3px 0"><b style="color:#ffd76a">${x.t} ${x.event}</b> <span style="opacity:.85">${JSON.stringify(x.props)}</span></div>`).join('');
+    }
+    if (!ANALYTICS.posthogKey) return;
+    const body = JSON.stringify({ api_key: ANALYTICS.posthogKey, event, distinct_id: uid, properties: payload, timestamp: new Date().toISOString() });
+    const url = ANALYTICS.posthogHost.replace(/\/$/, '') + '/capture/';
+    try {
+      if (navigator.sendBeacon) navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }));
+      else fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body, keepalive: true }).catch(() => {});
+    } catch {}
+  };
+})();
+
 /* ---------- 局外成长：图鉴、成就、锅炉解锁 ---------- */
 const ACH = [
   { id: 'first_perf', n: '临界大师', d: '首次「正好烧到顶」×5 过关' },
@@ -45,6 +83,7 @@ function checkAch(m, ctx = {}) {
   const grant = (id, cond) => {
     if (cond && !m.ach.includes(id)) {
       m.ach.push(id);
+      track('ach_unlock', { ach_id: id });
       const a = ACH.find(x => x.id === id);
       if (a) showBanner(`🏆 成就解锁：${a.n}`);
     }
@@ -237,7 +276,7 @@ function paint() {
 }
 
 /* ---------- 界面 ---------- */
-let S = null, busy = false, queued = false, skipFn = null, canSkip = false, burning = false, pickMod = false, lockUntil = 0, screen = 'title', lesson = false, back = null, selectedStove = store.get('stove', 'iron');
+let S = null, busy = false, queued = false, skipFn = null, canSkip = false, burning = false, pickMod = false, lockUntil = 0, screen = 'title', lesson = false, back = null, runStartAt = 0, selectedStove = store.get('stove', 'iron');
 if (!STOVES[selectedStove] || !isStoveUnlocked(selectedStove)) selectedStove = 'iron';
 const order = Object.keys(BALLS), group = a => order.map(id => [id, a.filter(b => b.id === id).length]).filter(x => x[1]);
 const deg = h => h > 0 ? `+${h}度` : h < 0 ? `−${-h}度` : '0度', cn = n => n.toLocaleString();
@@ -319,11 +358,12 @@ function clearJar() { V.balls = []; V.cracks = null; V.dead = V.boom = 0; V.heat
 
 /* ---------- 流程 ---------- */
 function start(daily, learn) {
-  lesson = !!learn; const day = today();
+  lesson = !!learn; const day = today(); runStartAt = Date.now();
   const stv = daily ? 'iron' : selectedStove;
   S = Core.newGame(daily ? Core.hash('daily', day) : (Math.random() * 2 ** 32) >>> 0, daily, lesson, stv); S.day = day; wasLives = S.fuses;
   const m = getMeta(); m.runs++; saveMeta(m);
   S.master.forEach(b => discover('ball', b.id)); S.mods.forEach(id => discover('mod', id));
+  track('game_start', { stove: stv, daily: !!daily, is_lesson: lesson, run_count: m.runs });
   if (learn) begin(); else dayPage();
 }
 function begin() { $('ov').className = ''; screen = 'play'; lockUntil = 0; clearJar(); busy = false; queued = false; canSkip = false; render(); layout(); guide(); if (S.heat) V.heat = S.heat }
@@ -350,6 +390,7 @@ async function doDraw(slot) {
   } else if (ev.bust) return meltdown(ev);
   else {
     snd.plop(n); shake(2 + n * .5); render();
+    if (lesson && S.stage === 1 && S.attempt === 1) track('lesson_step', { step: S.drawn.length, heat: S.heat, score: Core.scoreOf(S) });
     if (ev.mods && ev.mods.length) {
       pulseMods(ev.mods);
       if (ev.mods.includes('cold')) pop(x0, y - 50, '小风门 −1度', '#cfeaf2', 24);
@@ -407,11 +448,14 @@ async function tally() {
     for (let i = 0; i < nC; i++) V.coins.push({ x: cx + rnd(-70, 70), y: cy + 40 + rnd(-30, 30), x1: cr.left - a.left + 14, y1: cr.top - a.top + 14, o: rnd(-90, 90), t: -i * .07 - .4, d: .5, hit() { snd.coin(i); const e = $('money'); e.textContent = Math.round(c0 + ev.gain * (i + 1) / nC) + '块'; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = 'bump .18s' } });
     await wait(650); await wait(S.heat >= S.maxHeat - 2 && !ev.perfect ? 1900 : 1250, true);
     V.coins = []; S = N; record(); checkAch(getMeta(), { day: S.stage + 1, score: ev.score, perfect: ev.perfect, streak: S.perfectStreak, win: ev.victory }); canSkip = false;
+    track('round_end', { day: S.stage, attempt: S.attempt, result: 'pass', heat: S.heat, max_heat: S.maxHeat, score: ev.score, target: ev.target, ratio: +(ev.score / ev.target).toFixed(2), perfect: ev.perfect, streak: S.perfectStreak, draws: S.drawn.length, fuses_left: S.fuses, credits: S.credits, stove: S.stove, daily: S.daily, is_lesson: lesson });
     if (ev.victory) return endPage(true);
     shop();
   } else {
     snd.fail(); mid('h red', `还差 ${cn(ev.target - ev.score)} 分`); mid('p', `<span>没完成，丢 1 条命${N.fuses ? `，还剩 ${N.fuses} 条` : ''}</span>`); S = { ...snap, fuses: N.fuses, phase: 'SETTLE' }; render();
-    await wait(500); await wait(1600, true); S = N; canSkip = false; retry('low', ev);
+    await wait(500); await wait(1600, true); S = N; canSkip = false;
+    track('round_end', { day: S.stage, attempt: S.attempt, result: 'low', heat: S.heat, max_heat: S.maxHeat, score: ev.score, target: ev.target, ratio: +(ev.score / ev.target).toFixed(2), perfect: false, draws: S.drawn.length, fuses_left: S.fuses, credits: S.credits, stove: S.stove, daily: S.daily, is_lesson: lesson });
+    retry('low', ev);
   }
 }
 async function meltdown(ev) {
@@ -422,6 +466,7 @@ async function meltdown(ev) {
   await wait(850); V.ts = 1; V.dead = 1; canSkip = true;
   if (ev.mods && ev.mods.length) pulseMods(ev.mods);
   checkAch(getMeta(), { day: S.stage, boom: true });
+  track('round_end', { day: S.stage, attempt: S.attempt, result: 'boom', heat: S.heat, max_heat: S.maxHeat, over: ev.over, score: 0, before_score: ev.before, target: S.target, draws: S.drawn.length, fuses_left: S.fuses, credits: S.credits, stove: S.stove, daily: S.daily, is_lesson: lesson });
   const boomTitle = ev.onlyBust ? '天选倒霉蛋！就这1个会炸！' : ev.over === 1 ? '就差 1 度！差点 ×5 封神！' : `炸了，超了 ${ev.over} 度`;
   mid('h red', boomTitle);
   mid('p', `<span>${ev.before ? `这 ${cn(ev.before)} 分没了` : '这次白干'}，丢 1 条命${S.fuses ? `，还剩 ${S.fuses} 条` : ''}${ev.salvage ? `<br>废铁回收卖了 ${ev.salvage} 块` : ''}</span>`);
@@ -466,6 +511,7 @@ function shop(keep) {
 function buy(n, sound = 'buy', el, why = '钱不够') { if (!n) { snd.no(); buzz(30); tip(why); return false } S = n; snd[sound](); buzz(15); if (el) { const r = el.getBoundingClientRect(), a = $('app').getBoundingClientRect(); burst(r.left - a.left + r.width / 2, r.top - a.top + r.height / 2, 30, 420, sound === 'burn' ? ['#d8392b', '#f0812b', INK] : ['#f7c948', '#fff', '#4b9a6f']) } return true }
 function endPage(win, why, ev) {
   screen = win ? 'win' : 'over'; endPage.args = [win, why, ev]; lockUntil = performance.now() + 400; if (lesson) endLesson();
+  track('run_end', { win: !!win, end_day: S.stage, reason: win ? 'win' : (why || 'over'), best_score: S.best, perfects: S.perfects, duration_sec: runStartAt ? Math.round((Date.now() - runStartAt) / 1000) : 0, stove: S.stove, daily: S.daily, bag_size: S.master.length, mods: S.mods.join(',') });
   if (win) { snd.perfect(); for (let i = 0; i < 7; i++) setTimeout(() => burst(rnd(40, W - 40), rnd(80, H * .5), 45, 600, ['#f7c948', '#d8392b', '#4b9a6f', '#fff'], { r: 7 }), i * 260) } else snd.fail();
   show(`<h2>${win ? '十天都撑过来了！' : `停在第 ${S.stage} 天`}</h2>
   <p>${win ? '全镇暖和了一冬天，多亏你。' : `${why === 'boom' ? `最后一次烧到 ${ev.heat} 度，炸了。` : `最后一次还差 ${cn(ev.target - ev.score)} 分。`}3 条命用完了。${S.endless ? '' : S.stage === LAST ? '就差这最后一天！' : `再撑 ${LAST - S.stage + 1} 天就赢了。`}`}</p>
@@ -540,7 +586,7 @@ function shareCard() {
 function act(a, el) {
   const i = +el?.dataset.i;
   if (a === 'slot') return doDraw(true);
-  if (a === 'skip') { endLesson(); return guide() }
+  if (a === 'skip') { track('lesson_skip', { step: S.drawn.length }); endLesson(); return guide() }
   if (a === 'shopTip') { store.set('shopTip', true); return shop(true) }
   if (performance.now() < lockUntil) return;
   if (a === 'play') { snd.slam(3); start(false, !store.get('taught2', false)) }
@@ -548,24 +594,25 @@ function act(a, el) {
   else if (a === 'daily') { snd.slam(3); start(true) }
   else if (a === 'day') { snd.slam(1); dayPage() }
   else if (a === 'work') { snd.slam(2); lockUntil = performance.now() + 900; $('cal').classList.add('tear'); setTimeout(begin, calm ? 0 : 260) }
-  else if (a === 'help') { if (screen === 'play' && busy) return; helpPage() }
-  else if (a === 'meta') { snd.slam(1); metaPage() }
+  else if (a === 'help') { if (screen === 'play' && busy) return; track('help_open', { from: screen, day: S?.stage || 0 }); helpPage() }
+  else if (a === 'meta') { snd.slam(1); const m = getMeta(); track('meta_open', { best_day: m.bestDay, wins: m.wins, ach_count: m.ach.length }); metaPage() }
   else if (a === 'stove') {
-    const id = el.dataset.id, m = getMeta();
-    if (!isStoveUnlocked(id, m)) { snd.no(); return tip(`${STOVES[id].n}：${STOVES[id].unlock}`) }
+    const id = el.dataset.id, m = getMeta(), ok = isStoveUnlocked(id, m);
+    track('stove_select', { stove: id, unlocked: ok });
+    if (!ok) { snd.no(); return tip(`${STOVES[id].n}：${STOVES[id].unlock}`) }
     selectedStove = id; store.set('stove', id); snd.buy(); title();
   }
   else if (a === 'close') closeHelp();
-  else if (a === 'again') { snd.slam(3); start(S.daily) } else if (a === 'title') title(); else if (a === 'share') shareCard();
+  else if (a === 'again') { snd.slam(3); track('again_click', { from: screen, prev_day: S.stage, daily: S.daily }); start(S.daily) } else if (a === 'title') title(); else if (a === 'share') { track('share_card', { win: screen === 'win', day: S.stage, best_score: S.best, daily: S.daily }); shareCard() }
   else if (a === 'back') endPage(...endPage.args);
   else if (a === 'endless') { S.endless = true; shop() }
-  else if (a === 'next') { if (lesson) endLesson(); snd.slam(2); S = Core.nextStage(S); dayPage() }
-  else if (a === 'ball') { const id = S.offers.balls[i]; if (id && buy(Core.buyBall(S, i), 'buy', el)) { discover('ball', id); shop(true) } }
-  else if (a === 'mod') { const m = S.offers.mod; if (!m) return; if (S.mods.length >= 3 && S.credits >= MODS[m].p) { pickMod = !pickMod; shop(true); if (pickMod) tip('只能装 3 个，点一个换掉') } else if (buy(Core.buyMod(S), 'buy', el)) { discover('mod', m); shop(true) } }
-  else if (a === 'rep') { const m = S.offers.mod; if (pickMod) { if (buy(Core.buyMod(S, i), 'buy', el)) { discover('mod', m); pickMod = false; shop(true) } } else tip(el.dataset.tip, 3000) }
+  else if (a === 'next') { if (lesson) endLesson(); track('shop_action', { action: 'next_day', day: S.stage, credits_left: S.credits, bag_size: S.master.length, mods_count: S.mods.length }); snd.slam(2); S = Core.nextStage(S); dayPage() }
+  else if (a === 'ball') { const id = S.offers.balls[i]; if (id && buy(Core.buyBall(S, i), 'buy', el)) { discover('ball', id); track('shop_action', { action: 'buy_ball', item_id: id, day: S.stage, credits_left: S.credits, bag_size: S.master.length }); shop(true) } }
+  else if (a === 'mod') { const m = S.offers.mod; if (!m) return; if (S.mods.length >= 3 && S.credits >= MODS[m].p) { pickMod = !pickMod; shop(true); if (pickMod) tip('只能装 3 个，点一个换掉') } else if (buy(Core.buyMod(S), 'buy', el)) { discover('mod', m); track('shop_action', { action: 'buy_mod', item_id: m, day: S.stage, credits_left: S.credits, mods_count: S.mods.length }); shop(true) } }
+  else if (a === 'rep') { const m = S.offers.mod; if (pickMod) { if (buy(Core.buyMod(S, i), 'buy', el)) { discover('mod', m); track('shop_action', { action: 'buy_mod', item_id: m, day: S.stage, credits_left: S.credits, mods_count: S.mods.length }); pickMod = false; shop(true) } } else tip(el.dataset.tip, 3000) }
   else if (a === 'burn') { if (S.master.length <= Core.MIN_BAG) return buy(null, '', null, '袋子里至少留 5 个'); if (S.credits < Core.purgeCost(S)) return buy(null); burning = !burning; shop(true) }
-  else if (a === 'inv') { if (!burning) return tip(el.dataset.tip, 3000); if (buy(Core.purge(S, el.dataset.id), 'burn', el)) { burning = false; shop(true) } }
-  else if (a === 'roll') { if (buy(Core.reroll(S), 'tick')) { snd.coin(3); shop(true) } }
+  else if (a === 'inv') { if (!burning) return tip(el.dataset.tip, 3000); const pid = el.dataset.id; if (buy(Core.purge(S, pid), 'burn', el)) { track('shop_action', { action: 'purge', item_id: pid, day: S.stage, credits_left: S.credits, bag_size: S.master.length }); burning = false; shop(true) } }
+  else if (a === 'roll') { if (buy(Core.reroll(S), 'tick')) { snd.coin(3); track('shop_action', { action: 'reroll', day: S.stage, credits_left: S.credits }); shop(true) } }
 }
 document.addEventListener('pointerdown', e => {
   snd.init(); if (e.button) return; const b = e.target.closest('button');
@@ -585,4 +632,5 @@ document.addEventListener('keydown', e => {
   else if (screen === 'shop') { if ('123'.includes(k)) click(`[data-act=ball][data-i="${k - 1}"]`); else if (k === '4') click('[data-act=mod]'); else if (k === '5') click('[data-act=burn]'); else if (k === 'r') click('[data-act=roll]') }
 });
 $('mute').textContent = snd.muted ? '×' : '♪';
+const _m0 = getMeta(); track('app_open', { is_new_user: _m0.runs === 0, best_day: _m0.bestDay, wins: _m0.wins });
 title(); requestAnimationFrame(frame); document.fonts?.load('20px HY', '炉').catch(() => {});
