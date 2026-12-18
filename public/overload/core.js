@@ -64,8 +64,8 @@ const Core = (() => {
   function hash(...xs) { let h = 2166136261; for (const x of xs) for (const ch of String(x) + '|') { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
   function shuffle(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-  const targetOf = st => st <= LAST ? TARGETS[st - 1] : Math.round(TARGETS[LAST - 1] * Math.pow(1.55, st - LAST) / 10) * 10;
-  const dayOf = st => st <= LAST ? DAYS[st - 1] : DAYS[1 + (st - 2) % (LAST - 1)];
+  const targetOf = st => st === 0 ? 60 : st <= LAST ? TARGETS[st - 1] : Math.round(TARGETS[LAST - 1] * Math.pow(1.55, st - LAST) / 10) * 10;
+  const dayOf = st => st === 0 ? { n: '新手试炉', d: '第 0 天教学局：1 分钟摸透锅炉、道具与杂货铺！' } : st <= LAST ? DAYS[st - 1] : DAYS[1 + (st - 2) % (LAST - 1)];
   const zone = (heat, max) => heat > max ? 0 : heat === max ? 5 : heat === max - 1 ? 3 : heat === max - 2 ? 2 : 1;
   const scoreOf = s => Math.floor(s.base * zone(s.heat, s.maxHeat) * s.gm + 1e-6);
 
@@ -80,7 +80,7 @@ const Core = (() => {
     const bagIds = START.concat(stv.startBalls || []);
     const s = {
       seed, daily: !!daily, lesson: !!lesson, endless: false, stove: stoveId,
-      stage: 1, attempt: 0, fuses: stv.fuses, maxFuses: stv.fuses, credits: stv.startCredits || 0, uid: 0,
+      stage: lesson ? 0 : 1, attempt: 0, fuses: stv.fuses, maxFuses: stv.fuses, credits: stv.startCredits || 0, uid: 0,
       master: bagIds.map(id => ({ u: ++uid, id })), mods: (stv.startMods || []).slice(),
       purges: 0, rerolls: 0, best: 0, bestMult: 0, topHeat: 0, perfects: 0, perfectStreak: 0, prevPerfect: false,
     };
@@ -98,7 +98,7 @@ const Core = (() => {
     s.thermoUsed = false;
     s.nextMult = 1; s.lastEff = null; s.drawn = []; s.shields = []; s.slot = null;
     s.pile = shuffle(s.master.concat((day.add || []).map((id, i) => ({ u: -1 - i, id, temp: true }))), rng(hash(s.seed, s.stage, s.attempt)));
-    if (s.lesson && s.stage === 1 && s.attempt === 1) { const m = s.master.slice(); s.pile = LESSON.map(id => m.splice(m.findIndex(b => b.id === id), 1)[0]); }
+    if (s.lesson && s.stage === 0 && s.attempt === 1) { const m = s.master.slice(); s.pile = LESSON.map(id => m.splice(m.findIndex(b => b.id === id), 1)[0]); }
     if (s.mods.includes('magnet')) {
       let bi = 0; s.pile.forEach((b, i) => { if (coldness(b.id) < coldness(s.pile[bi].id)) bi = i; });
       s.slot = s.pile.splice(bi, 1)[0];
@@ -185,7 +185,7 @@ const Core = (() => {
     s.best = Math.max(s.best, score); s.bestMult = Math.max(s.bestMult, Math.round(z * s.gm * 10) / 10);
     if (perfect && ev.pass && s.mods.includes('perfect') && s.fuses < (s.maxFuses || 3)) { s.fuses++; ev.fuse = true; }
     if (ev.pass) {
-      ev.gain = gainOf(score, s.target, s.stage);
+      ev.gain = s.stage === 0 ? 160 : gainOf(score, s.target, s.stage);
       if (perfect) {
         s.perfectStreak = (s.perfectStreak || 0) + 1;
         s.prevPerfect = true;
@@ -205,6 +205,7 @@ const Core = (() => {
     return { s, ev };
   }
   function rollOffers(s) {
+    if (s.stage === 0) return { balls: ['ice', 'cata', 'gold'], mod: 'valve' };
     const r = rng(hash(s.seed, 'shop', s.stage, s.rerolls));
     return { balls: shuffle(SHOP_BALLS, r).slice(0, 3), mod: shuffle(Object.keys(MODS), r).find(m => !s.mods.includes(m)) || null };
   }
