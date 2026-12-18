@@ -1,5 +1,5 @@
 /* 画面、手感、音效、流程。规则全部在 core.js */
-const $ = id => document.getElementById(id), { BALLS, MODS, STOVES, LAST } = Core;
+const $ = id => document.getElementById(id), { BALLS, MODS, STOVES, STAKES, LAST } = Core;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('ovl_' + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem('ovl_' + k, JSON.stringify(v)) } catch {} } };
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -13,7 +13,12 @@ const track = (() => {
   let uid = store.get('uid', '');
   if (!uid) { uid = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); store.set('uid', uid) }
   const sid = 's_' + Math.random().toString(36).slice(2, 9);
-  const debug = new URLSearchParams(location.search).has('debug');
+  const qs = new URLSearchParams(location.search);
+  const debug = qs.has('debug');
+  const srcParam = qs.get('from') || qs.get('utm_source') || '';
+  const refHost = (() => { try { return document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '' } catch { return '' } })();
+  const source = srcParam || (refHost && refHost !== location.hostname ? refHost : 'direct');
+  const device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || innerWidth <= 540 ? 'mobile' : 'desktop';
   const log = [];
   let boxEl = null;
   function ensureDebug() {
@@ -24,7 +29,7 @@ const track = (() => {
     document.body.append(boxEl);
   }
   return function send(event, props = {}) {
-    const payload = { ...props, session_id: sid, app_ver: 'v4', vw: Math.round(innerWidth), vh: Math.round(innerHeight) };
+    const payload = { ...props, source, device, session_id: sid, app_ver: 'v5', vw: Math.round(innerWidth), vh: Math.round(innerHeight) };
     log.unshift({ t: new Date().toTimeString().slice(0, 8), event, props });
     if (log.length > 40) log.pop();
     if (debug) {
@@ -49,12 +54,23 @@ const ACH = [
   { id: 'streak_2', n: '手感发烫', d: '连续 2 天「正好烧到顶」过关' },
   { id: 'day_5', n: '老练司炉', d: '到达第 5 天 · 解锁「稳压铜炉」' },
   { id: 'boom_5', n: '爆破专家', d: '累计炸炉 5 次，越炸越稳' },
-  { id: 'win_1', n: '暖冬英雄', d: '撑过 10 天通关 · 解锁「高压钢炉」' },
+  { id: 'frost_3', n: '控温达人', d: '集齐 3 种降温道具 · 解锁「冰霜冷炉」' },
+  { id: 'rich_250', n: '腰缠万贯', d: '单局钱包达到 ¥250 · 解锁「黄金金炉」' },
+  { id: 'win_1', n: '暖冬英雄', d: '通关 10 天 · 解锁「极简精炉」与大雪难度' },
+  { id: 'stake_1', n: '暴雪征服者', d: '在大雪或更高难度下成功通关' },
 ];
-const metaDef = () => ({ runs: 0, wins: 0, totalPerfects: 0, totalBooms: 0, bestDay: store.get('day2', 0), bestScore: store.get('best', 0), seenBalls: ['s1', 's2', 's3', 's4'], seenMods: [], ach: [] });
-const getMeta = () => Object.assign(metaDef(), store.get('meta', {}));
+const metaDef = () => ({ runs: 0, wins: 0, totalPerfects: 0, totalBooms: 0, bestDay: store.get('day2', 0), bestScore: store.get('best', 0), maxCredits: 0, maxStake: 0, stickers: {}, seenBalls: ['s1', 's2', 's3', 's4'], seenMods: [], ach: [] });
+const getMeta = () => { const m = Object.assign(metaDef(), store.get('meta', {})); m.stickers = m.stickers || {}; return m; };
 const saveMeta = m => store.set('meta', m);
-const isStoveUnlocked = (id, m = getMeta()) => id === 'iron' ? true : id === 'copper' ? m.bestDay >= 5 : m.totalPerfects >= 3 || m.wins >= 1;
+const isStoveUnlocked = (id, m = getMeta()) => {
+  if (id === 'iron') return true;
+  if (id === 'copper') return m.bestDay >= 5;
+  if (id === 'steel') return m.totalPerfects >= 3 || m.wins >= 1;
+  if (id === 'frost') return ['ice', 'temper', 'snow'].every(x => m.seenBalls.includes(x));
+  if (id === 'gold_stv') return (m.maxCredits || 0) >= 250;
+  if (id === 'slim') return m.wins >= 1;
+  return false;
+};
 let bannerQ = [], bannerBusy = false;
 function showBanner(text) {
   bannerQ.push(text);
@@ -74,12 +90,18 @@ function discover(kind, id) {
   if (!arr.includes(id)) { arr.push(id); saveMeta(m) }
 }
 function checkAch(m, ctx = {}) {
-  const prevCopper = isStoveUnlocked('copper', m), prevSteel = isStoveUnlocked('steel', m);
+  const prevUnlocks = Object.fromEntries(Object.keys(STOVES).map(k => [k, isStoveUnlocked(k, m)]));
   if (ctx.day) m.bestDay = Math.max(m.bestDay, ctx.day);
   if (ctx.score) m.bestScore = Math.max(m.bestScore, ctx.score);
+  if (ctx.credits) m.maxCredits = Math.max(m.maxCredits || 0, ctx.credits);
   if (ctx.perfect) m.totalPerfects++;
   if (ctx.boom) m.totalBooms++;
-  if (ctx.win) m.wins++;
+  if (ctx.win) {
+    m.wins++;
+    const st = ctx.stake || 0, stv = ctx.stove || 'iron';
+    if (m.stickers[stv] == null || st > m.stickers[stv]) m.stickers[stv] = st;
+    if (st >= m.maxStake && m.maxStake < STAKES.length - 1) { m.maxStake = st + 1; showBanner(`❄️ 解锁新难度：${STAKES[m.maxStake].b} ${STAKES[m.maxStake].n}！`) }
+  }
   const grant = (id, cond) => {
     if (cond && !m.ach.includes(id)) {
       m.ach.push(id);
@@ -93,10 +115,14 @@ function checkAch(m, ctx = {}) {
   grant('streak_2', (ctx.streak || 0) >= 2);
   grant('day_5', m.bestDay >= 5);
   grant('boom_5', m.totalBooms >= 5);
+  grant('frost_3', ['ice', 'temper', 'snow'].every(x => m.seenBalls.includes(x)));
+  grant('rich_250', (m.maxCredits || 0) >= 250);
   grant('win_1', m.wins >= 1);
+  grant('stake_1', ctx.win && (ctx.stake || 0) >= 1);
   saveMeta(m);
-  if (!prevCopper && isStoveUnlocked('copper', m)) showBanner('🔓 解锁新锅炉：稳压铜炉！');
-  if (!prevSteel && isStoveUnlocked('steel', m)) showBanner('🔓 解锁新锅炉：高压钢炉！');
+  for (const k of Object.keys(STOVES)) {
+    if (!prevUnlocks[k] && isStoveUnlocked(k, m)) showBanner(`🔓 解锁新锅炉：${STOVES[k].n}！`);
+  }
 }
 function pulseMods(ids) {
   if (!ids || !ids.length) return;
@@ -235,7 +261,8 @@ function paint() {
   box(g, J.x - 6, J.y - 54, 20, 46, 2, '#6b6257'); box(g, J.x - 10, J.y - 60, 28, 10, 3, '#4a443d');
   const mx = J.x + J.w * .56; g.beginPath(); g.moveTo(mx - 44, J.y - 46); g.lineTo(mx + 44, J.y - 46); g.lineTo(mx + 27, top + 2); g.lineTo(mx - 27, top + 2); g.closePath(); g.fillStyle = '#8d8375'; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
   box(g, bx + 12, J.b + 8, 18, 14, 2, INK, 0); box(g, bx + bw - 30, J.b + 8, 18, 14, 2, INK, 0);
-  const stoveCol = S.stove === 'copper' ? '#9c5a33' : S.stove === 'steel' ? '#435666' : '#5a5249';
+  const stoveCols = { iron: '#5a5249', copper: '#9c5a33', steel: '#435666', frost: '#5487a8', gold_stv: '#b8881f', slim: '#36322e' };
+  const stoveCol = stoveCols[S.stove] || '#5a5249';
   box(g, bx, top, bw, J.b - top + 13, 16, V.dead ? '#332e29' : stoveCol, 3.5);
   g.fillStyle = '#2a2622'; for (const [x, y] of [[bx + 8, top + 8], [bx + bw - 8, top + 8], [bx + 8, J.b + 5], [bx + bw - 8, J.b + 5]]) { g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill() }
   // 炉膛
@@ -276,8 +303,9 @@ function paint() {
 }
 
 /* ---------- 界面 ---------- */
-let S = null, busy = false, queued = false, skipFn = null, canSkip = false, burning = false, pickMod = false, lockUntil = 0, screen = 'title', lesson = false, shopStep = 0, lastBought = '', back = null, runStartAt = 0, openAt = Date.now(), selectedStove = store.get('stove', 'iron');
+let S = null, busy = false, queued = false, skipFn = null, canSkip = false, burning = false, pickMod = false, lockUntil = 0, screen = 'title', lesson = false, shopStep = 0, lastBought = '', back = null, runStartAt = 0, openAt = Date.now(), selectedStove = store.get('stove', 'iron'), selectedStake = store.get('stake', 0);
 if (!STOVES[selectedStove] || !isStoveUnlocked(selectedStove)) selectedStove = 'iron';
+if (selectedStake > (getMeta().maxStake || 0)) selectedStake = 0;
 const order = Object.keys(BALLS), group = a => order.map(id => [id, a.filter(b => b.id === id).length]).filter(x => x[1]);
 const deg = h => h > 0 ? `+${h}度` : h < 0 ? `−${-h}度` : '0度', cn = n => n.toLocaleString();
 // 每样东西写清楚：升几度、产多少暖气
@@ -372,11 +400,11 @@ function clearJar() { V.balls = []; V.cracks = null; V.dead = V.boom = 0; V.heat
 /* ---------- 流程 ---------- */
 function start(daily, learn) {
   lesson = !!learn; shopStep = 0; const day = today(); runStartAt = Date.now();
-  const stv = daily || learn ? 'iron' : selectedStove;
-  S = Core.newGame(daily ? Core.hash('daily', day) : (Math.random() * 2 ** 32) >>> 0, daily, lesson, stv); S.day = day; wasLives = S.fuses;
+  const stv = daily || learn ? 'iron' : selectedStove, stk = daily || learn ? 0 : selectedStake;
+  S = Core.newGame(daily ? Core.hash('daily', day) : (Math.random() * 2 ** 32) >>> 0, daily, lesson, stv, stk); S.day = day; wasLives = S.fuses;
   const m = getMeta(); if (!learn) { m.runs++; saveMeta(m) }
   S.master.forEach(b => discover('ball', b.id)); S.mods.forEach(id => discover('mod', id));
-  track('game_start', { stove: stv, daily: !!daily, is_lesson: lesson, run_count: m.runs });
+  track('game_start', { stove: stv, stake: stk, daily: !!daily, is_lesson: lesson, run_count: m.runs });
   if (learn) storyPage(); else dayPage();
 }
 function begin() { $('ov').className = ''; screen = 'play'; lockUntil = 0; clearJar(); busy = false; queued = false; canSkip = false; render(); layout(); guide(); if (S.heat) V.heat = S.heat }
@@ -463,7 +491,7 @@ async function tally() {
     const cr = $('money').getBoundingClientRect(), a = $('app').getBoundingClientRect(), nC = Math.min(22, 6 + ev.gain / 18 | 0), c0 = snap.credits;
     for (let i = 0; i < nC; i++) V.coins.push({ x: cx + rnd(-70, 70), y: cy + 40 + rnd(-30, 30), x1: cr.left - a.left + 14, y1: cr.top - a.top + 14, o: rnd(-90, 90), t: -i * .07 - .4, d: .5, hit() { snd.coin(i); const e = $('money'); e.textContent = '💰 ¥' + cn(Math.round(c0 + ev.gain * (i + 1) / nC)); e.style.animation = 'none'; void e.offsetWidth; e.style.animation = 'bump .18s' } });
     await wait(650); await wait(S.heat >= S.maxHeat - 2 && !ev.perfect ? 1900 : 1250, true);
-    V.coins = []; S = N; if (S.stage > 0) { record(); checkAch(getMeta(), { day: S.stage + 1, score: ev.score, perfect: ev.perfect, streak: S.perfectStreak, win: ev.victory }) } canSkip = false;
+    V.coins = []; S = N; if (S.stage > 0) { record(); checkAch(getMeta(), { day: S.stage + 1, score: ev.score, credits: S.credits, perfect: ev.perfect, streak: S.perfectStreak, win: ev.victory, stove: S.stove, stake: S.stake }) } canSkip = false;
     track('round_end', { day: S.stage, attempt: S.attempt, result: 'pass', heat: S.heat, max_heat: S.maxHeat, score: ev.score, target: ev.target, ratio: +(ev.score / ev.target).toFixed(2), perfect: ev.perfect, streak: S.perfectStreak, draws: S.drawn.length, fuses_left: S.fuses, credits: S.credits, stove: S.stove, daily: S.daily, is_lesson: lesson });
     if (ev.victory) return endPage(true);
     shop();
@@ -545,17 +573,22 @@ function endPage(win, why, ev) {
   <div class="two"><button class="alt" data-act="share">成绩图</button><button class="alt" data-act="title">回首页</button></div>`, 'center');
 }
 function title() {
-  screen = 'title'; lesson = false; S = Core.newGame(1, false, false, selectedStove); S.heat = 7; S.phase = 'TITLE'; clearJar(); render(); layout();
+  screen = 'title'; lesson = false; S = Core.newGame(1, false, false, selectedStove, selectedStake); S.heat = 7; S.phase = 'TITLE'; clearJar(); render(); layout();
   ['s1', 'ice', 's3', 'heavy', 's2', 's4', 'quantum'].forEach((id, i) => V.balls.push({ id, x: J.x + 24 + i * 22, y: J.y + 20 + i * 6, vx: 0, vy: 0 }));
   const m = getMeta(), b = Math.max(store.get('day2', 0), m.bestDay), d = store.get('daily2', {});
   const isFresh = m.runs === 0 && !store.get('taught6', false);
   const stoveCards = Object.keys(STOVES).map(id => {
-    const stv = STOVES[id], ok = isStoveUnlocked(id, m), on = selectedStove === id;
-    return `<button class="stv ${on ? 'on' : ''} ${ok ? '' : 'lock'}" data-act="stove" data-id="${id}">${Art.svg(id, 30)}<span>${stv.n}</span><small>${ok ? (on ? '已选' : '点此切换') : '🔒 ' + stv.unlock}</small></button>`;
+    const stv = STOVES[id], ok = isStoveUnlocked(id, m), on = selectedStove === id, stk = m.stickers?.[id];
+    const sticker = stk != null ? `<span class="stk" title="已通关${STAKES[stk].n}">${STAKES[stk].b}</span>` : '';
+    return `<button class="stv ${on ? 'on' : ''} ${ok ? '' : 'lock'}" data-act="stove" data-id="${id}">${sticker}${Art.svg(id, 26)}<span>${stv.n}</span><small>${ok ? (on ? '已选' : '切换') : '🔒'}</small></button>`;
   }).join('');
-  show(`<div class="plate"><h1>炉心临界</h1><p>大雪天替镇上烧锅炉。<br>烧得越热赚越多，烧过红线就炸。${b ? `<br><b>最远第 ${b} 天${m.wins ? ` · 已通关 ${m.wins} 次` : ''}</b>` : ''}</p></div>
-  ${isFresh ? '' : `<div class="stoves">${stoveCards}</div><p style="text-align:center;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 0 var(--k);margin:-4px 0 -2px">${STOVES[selectedStove].n}：${STOVES[selectedStove].d}</p>`}
-  <button class="go" data-act="play">开始烧炉</button>
+  const stakeBar = (m.maxStake || 0) > 0 ? `<div class="stakes">${STAKES.map(st => {
+    const ok = st.id <= (m.maxStake || 0), on = selectedStake === st.id;
+    return `<button class="stk-btn ${on ? 'on' : ''} ${ok ? '' : 'lock'}" data-act="stake" data-i="${st.id}">${st.b} ${st.n}${ok ? '' : '🔒'}</button>`;
+  }).join('')}</div>` : '';
+  show(`<div class="plate"><h1>炉心临界</h1><p>大雪天替镇上烧锅炉。<br>烧得越热暖气越翻倍，烧过红线就炸。${b ? `<br><b>最远第 ${b} 天${m.wins ? ` · 已通关 ${m.wins} 次` : ''}</b>` : ''}</p></div>
+  ${isFresh ? '' : `<div class="stoves">${stoveCards}</div>${stakeBar}<p style="text-align:center;font-size:12.5px;font-weight:700;color:#fff;text-shadow:0 1px 0 var(--k);margin:-4px 0 -2px">${STOVES[selectedStove].n}：${STOVES[selectedStove].d}${selectedStake ? ` · ${STAKES[selectedStake].b}${STAKES[selectedStake].d}` : ''}</p>`}
+  <button class="go" data-act="play">开始烧炉${selectedStake ? `（${STAKES[selectedStake].b}${STAKES[selectedStake].n}）` : ''}</button>
   ${isFresh ? '<button class="alt" data-act="help">怎么玩</button>' : `<div class="three"><button class="alt" data-act="daily">今日挑战${d.day === today() ? `·${d.stage}天` : ''}</button><button class="alt" data-act="meta">图鉴成就</button><button class="alt" data-act="help">怎么玩</button></div>`}`, 'title');
 }
 function metaPage() {
@@ -628,6 +661,11 @@ function act(a, el) {
     if (!ok) { snd.no(); return tip(`${STOVES[id].n}：${STOVES[id].unlock}`) }
     selectedStove = id; store.set('stove', id); snd.buy(); title();
   }
+  else if (a === 'stake') {
+    const m = getMeta();
+    if (i > (m.maxStake || 0)) { snd.no(); return tip(`通关「${STAKES[i - 1].n}」难度后解锁！`) }
+    selectedStake = i; store.set('stake', i); snd.buy(); title();
+  }
   else if (a === 'close') closeHelp();
   else if (a === 'again') { snd.slam(3); track('again_click', { from: screen, prev_day: S.stage, daily: S.daily }); start(S.daily) } else if (a === 'title') title(); else if (a === 'share') { track('share_card', { win: screen === 'win', day: S.stage, best_score: S.best, daily: S.daily }); shareCard() }
   else if (a === 'back') endPage(...endPage.args);
@@ -636,7 +674,7 @@ function act(a, el) {
     if (S.stage === 0) { endLesson(); track('lesson_done', { shop_step: shopStep }); snd.slam(2); return start(false, false) }
     if (lesson) endLesson(); track('shop_action', { action: 'next_day', day: S.stage, credits_left: S.credits, bag_size: S.master.length, mods_count: S.mods.length }); snd.slam(2); S = Core.nextStage(S); dayPage();
   }
-  else if (a === 'ball') { const id = S.offers.balls[i]; if (id && buy(Core.buyBall(S, i), 'buy', el)) { discover('ball', id); lastBought = id; if (S.stage === 0 && shopStep === 0) shopStep = 1; track('shop_action', { action: 'buy_ball', item_id: id, day: S.stage, credits_left: S.credits, bag_size: S.master.length }); shop(true); tip(`✅ 「${BALLS[id].n}」已放进下方袋子！以后每天都能抽到`, 2400); lastBought = '' } }
+  else if (a === 'ball') { const id = S.offers.balls[i]; if (id && buy(Core.buyBall(S, i), 'buy', el)) { discover('ball', id); if (S.stage > 0) checkAch(getMeta(), { credits: S.credits }); lastBought = id; if (S.stage === 0 && shopStep === 0) shopStep = 1; track('shop_action', { action: 'buy_ball', item_id: id, day: S.stage, credits_left: S.credits, bag_size: S.master.length }); shop(true); tip(`✅ 「${BALLS[id].n}」已放进下方袋子！以后每天都能抽到`, 2400); lastBought = '' } }
   else if (a === 'mod') { const m = S.offers.mod; if (!m) return; if (S.mods.length >= 3 && S.credits >= MODS[m].p) { pickMod = !pickMod; shop(true); if (pickMod) tip('只能装 3 个，点一个换掉') } else if (buy(Core.buyMod(S), 'buy', el)) { discover('mod', m); if (S.stage === 0 && shopStep === 0) shopStep = 1; track('shop_action', { action: 'buy_mod', item_id: m, day: S.stage, credits_left: S.credits, mods_count: S.mods.length }); shop(true); tip(`🔧 已装上「${MODS[m].n}」！以后每天自动生效`, 2400) } }
   else if (a === 'rep') { const m = S.offers.mod; if (pickMod) { if (buy(Core.buyMod(S, i), 'buy', el)) { discover('mod', m); track('shop_action', { action: 'buy_mod', item_id: m, day: S.stage, credits_left: S.credits, mods_count: S.mods.length }); pickMod = false; shop(true) } } else tip(el.dataset.tip, 3000) }
   else if (a === 'burn') { if (S.master.length <= Core.MIN_BAG) return buy(null, '', null, '袋子里至少留 5 个'); if (S.credits < Core.purgeCost(S)) return buy(null); burning = !burning; shop(true) }

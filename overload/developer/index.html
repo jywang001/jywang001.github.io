@@ -67,7 +67,7 @@ const NAMES = {
   s1:'小煤球', s2:'中煤球', s3:'大煤球', s4:'旺煤球', ice:'冰块', zero:'慢煤球', temper:'湿毛巾', heavy:'汽油桶',
   core:'鼓风机', twin:'镜子', cata:'火柴', reso:'后劲煤', quantum:'骰子', insure:'灭火器', steam:'蒸汽阀', gold:'金矿石', snow:'雪球', nitro:'助燃剂',
   valve:'加厚炉壁', salvage:'废铁回收', cold:'小风门', perfect:'急救包', magnet:'火钳', chain:'连环扣', thermo:'稳压表', piggy:'存钱罐', combo:'余热炉', icebox:'保温箱',
-  iron:'老式铁炉', copper:'稳压铜炉', steel:'高压钢炉'
+  iron:'老式铁炉', copper:'稳压铜炉', steel:'高压钢炉', frost:'冰霜冷炉', gold_stv:'黄金金炉', slim:'极简精炉'
 };
 const EV_CN = {
   app_open:'打开首页', game_start:'开始游戏', lesson_step:'第0天教学步', lesson_skip:'跳过教学', lesson_done:'完成第0天',
@@ -148,7 +148,7 @@ async function loadDashboard() {
   app.innerHTML = `<div class="top"><h1>🔥 炉心临界 · 开发者后台 <span>加载中...</span></h1></div><div class="card"><div class="muted">正在从 PostHog 拉取实时数据...</div></div>`;
   const where = days > 0 ? `timestamp >= now() - INTERVAL ${days} DAY` : `timestamp >= '2025-01-01'`;
   try {
-    const [kpiRes, trendRes, retRes, funnelRes, dayBoomRes, shopRes, recentRes] = await Promise.all([
+    const [kpiRes, trendRes, retRes, funnelRes, dayBoomRes, shopRes, recentRes, srcRes, endDayRes] = await Promise.all([
       // 1. Core KPIs
       hogql(`SELECT
         uniqIf(distinct_id, event = 'app_open') AS uv,
@@ -159,7 +159,9 @@ async function loadDashboard() {
         round(avgIf(toFloat64OrZero(toString(properties.duration_sec)), event = 'run_end' AND toFloat64OrZero(toString(properties.duration_sec)) > 0), 1) AS avg_run_sec,
         countIf(event = 'again_click') AS agains,
         round(avgIf(toFloat64OrZero(toString(properties.stay_sec)), event = 'page_leave' AND toFloat64OrZero(toString(properties.stay_sec)) > 0), 1) AS avg_stay_sec,
-        countIf(event = 'share_card') AS shares
+        countIf(event = 'share_card') AS shares,
+        uniqIf(distinct_id, event = 'lesson_skip') AS skips,
+        uniqIf(distinct_id, event = 'app_open' AND properties.device = 'mobile') AS mobile_uv
         FROM events WHERE ${where}`),
       // 2. Daily DAU & Starts
       hogql(`SELECT toString(toDate(timestamp)) AS d, uniqIf(distinct_id, event = 'app_open') AS dau, countIf(event = 'game_start') AS starts
@@ -199,10 +201,18 @@ async function loadDashboard() {
       // 7. Recent 25 events
       hogql(`SELECT formatDateTime(timestamp, '%m-%d %H:%i:%S') AS t, substring(distinct_id, 1, 8) AS u, event,
         toString(properties.day), toString(properties.result), toString(properties.item_id), toString(properties.action), toString(properties.heat), toString(properties.score)
-        FROM events WHERE ${where} ORDER BY timestamp DESC LIMIT 25`)
+        FROM events WHERE ${where} ORDER BY timestamp DESC LIMIT 25`),
+      // 8. Traffic sources
+      hogql(`SELECT coalesce(nullIf(toString(properties.source), ''), 'direct') AS src, uniq(distinct_id) AS u
+        FROM events WHERE ${where} AND event = 'app_open' GROUP BY src ORDER BY u DESC LIMIT 8`),
+      // 9. Run end day distribution & death reason
+      hogql(`SELECT toInt64OrZero(toString(properties.end_day)) AS d, count() AS cnt,
+        countIf(properties.reason = 'boom') AS booms, countIf(properties.reason = 'low') AS lows, countIf(properties.win = 'true') AS wins
+        FROM events WHERE ${where} AND event = 'run_end' AND toInt64OrZero(toString(properties.end_day)) BETWEEN 1 AND 10
+        GROUP BY d ORDER BY d ASC`)
     ]);
 
-    const [uv=0, dauToday=0, starts=0, runsEnded=0, wins=0, avgRunSec=0, agains=0, avgStaySec=0, shares=0] = kpiRes[0] || [];
+    const [uv=0, dauToday=0, starts=0, runsEnded=0, wins=0, avgRunSec=0, agains=0, avgStaySec=0, shares=0, skips=0, mobileUv=0] = kpiRes[0] || [];
     const [c1=0, r1=0, c3=0, r3=0, c7=0, r7=0] = retRes[0] || [];
     const [f1=0, f2=0, f3=0, f4=0, f5=0] = funnelRes[0] || [];
 
@@ -214,9 +224,12 @@ async function loadDashboard() {
       ['5. 过关正式第1天', f5, 'green'],
     ];
     const maxBoom = Math.max(1, ...dayBoomRes.map(r => r[1]));
+    const maxEnd = Math.max(1, ...endDayRes.map(r => r[1]));
+    const maxSrc = Math.max(1, ...srcRes.map(r => r[1]));
     const buyBalls = shopRes.filter(r => r[0] === 'buy_ball').slice(0, 6);
     const buyMods = shopRes.filter(r => r[0] === 'buy_mod').slice(0, 6);
     const purges = shopRes.filter(r => r[0] === 'purge').slice(0, 5);
+    const runsPerUser = uv ? (starts / uv).toFixed(1) : '0';
 
     app.innerHTML = `
       <div class="top">
@@ -230,12 +243,11 @@ async function loadDashboard() {
       </div>
 
       <div class="kpis">
-        <div class="kpi hi"><div class="l">总独立玩家 (UV)</div><div class="v">${uv}</div><div class="s">今日活跃 DAU：${dauToday}</div></div>
-        <div class="kpi"><div class="l">总开局数</div><div class="v">${starts}</div><div class="s">已完赛局数：${runsEnded}</div></div>
+        <div class="kpi hi"><div class="l">总独立玩家 (UV)</div><div class="v">${uv}</div><div class="s">今日 DAU：${dauToday} · 手机占 ${pct(mobileUv, uv)}</div></div>
+        <div class="kpi"><div class="l">总开局 / 人均局数</div><div class="v">${starts} <small style="font-size:16px;color:var(--green)">(${runsPerUser}局/人)</small></div><div class="s">完赛 ${runsEnded} · 跳过教学 ${skips}人</div></div>
         <div class="kpi"><div class="l">通关率</div><div class="v">${pct(wins, runsEnded)}</div><div class="s">通关 ${wins} / 完赛 ${runsEnded}</div></div>
-        <div class="kpi"><div class="l">再来一局率</div><div class="v">${pct(agains, runsEnded)}</div><div class="s">点重开 ${agains} 次</div></div>
+        <div class="kpi"><div class="l">再来一局率</div><div class="v">${pct(agains, runsEnded)}</div><div class="s">点重开 ${agains} 次 · 分享 ${shares} 次</div></div>
         <div class="kpi"><div class="l">平均单局时长</div><div class="v">${sec(avgRunSec)}</div><div class="s">页面停留：${sec(avgStaySec)}</div></div>
-        <div class="kpi"><div class="l">成绩图分享</div><div class="v">${shares}</div><div class="s">裂变传播意愿</div></div>
       </div>
 
       <div class="grid2">
@@ -272,6 +284,17 @@ async function loadDashboard() {
             </div>
           </div>
           ${purges.length ? `<div style="margin-top:10px;font-size:12.5px"><b>最常被删掉的球：</b>${purges.map(r => `${nm(r[1])}(${r[2]})`).join(' · ')}</div>` : ''}
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>🧭 渠道来源分布 <small>支持在链接后加 ?from=xhs / ?from=wx</small></h2>
+          ${srcRes.length ? `<div class="funnel">${srcRes.map(([s, u]) => `<div class="f-row"><span>${s === 'direct' ? '直接打开' : s}</span><div class="f-bar green"><i style="width:${Math.round(u/maxSrc*100)}%"></i></div><span class="f-val">${u} 人 (${pct(u, uv)})</span></div>`).join('')}</div>` : '<div class="muted">暂无来源数据</div>'}
+        </div>
+        <div class="card">
+          <h2>🏁 整局结束停在第几天 <small>含死因（炸炉 vs 暖气不够）</small></h2>
+          ${endDayRes.length ? `<div class="funnel">${endDayRes.map(([d, cnt, b, l, w]) => `<div class="f-row"><span>第 ${d} 天</span><div class="f-bar ${w ? 'gold' : 'red'}"><i style="width:${Math.round(cnt/maxEnd*100)}%"></i></div><span class="f-val">${cnt}局${w?`(赢${w})`:`(炸${b}/缺${l})`}</span></div>`).join('')}</div>` : '<div class="muted">暂无完赛数据</div>'}
         </div>
       </div>
 

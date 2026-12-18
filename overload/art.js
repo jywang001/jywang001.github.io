@@ -32,6 +32,9 @@ const Art = (() => {
     iron: `<rect x="9" y="11" width="30" height="30" rx="5" fill="#5a5249" ${st}/><rect x="15" y="17" width="18" height="16" rx="3" fill="#f0812b" ${st}/><path d="M19 4v7h10V4" fill="#4a443d" ${st}/>`,
     copper: `<rect x="9" y="11" width="30" height="30" rx="5" fill="#c87b4a" ${st}/><rect x="15" y="17" width="18" height="16" rx="3" fill="#f7c948" ${st}/><path d="M19 4v7h10V4" fill="#9e5a31" ${st}/>`,
     steel: `<rect x="9" y="11" width="30" height="30" rx="5" fill="#465b6e" ${st}/><rect x="15" y="17" width="18" height="16" rx="3" fill="#d8392b" ${st}/><path d="M19 4v7h10V4" fill="#2e3f4f" ${st}/>`,
+    frost: `<rect x="9" y="11" width="30" height="30" rx="5" fill="#7ab5d6" ${st}/><rect x="15" y="17" width="18" height="16" rx="3" fill="#e3f4fa" ${st}/><path d="M24 20v10M19 25h10" stroke="#2a5d8c" stroke-width="2.4" stroke-linecap="round"/><path d="M19 4v7h10V4" fill="#5b9fd0" ${st}/>`,
+    gold_stv: `<rect x="9" y="11" width="30" height="30" rx="5" fill="#e0a928" ${st}/><rect x="15" y="17" width="18" height="16" rx="3" fill="#fff2b2" ${st}/>` + num('¥', K, 14, 30) + `<path d="M19 4v7h10V4" fill="#c48a18" ${st}/>`,
+    slim: `<rect x="12" y="10" width="24" height="31" rx="5" fill="#3b3733" ${st}/><rect x="17" y="16" width="14" height="17" rx="3" fill="#f0812b" ${st}/><path d="M20 4v6h8V4" fill="#d8392b" ${st}/>`,
   };
   // 同一标签里写了两次 stroke-width 时留后一个（SVG 图片不允许重复属性）
   const fix = s => s.replace(/<[^>]+>/g, m => { const w = m.match(/ stroke-width="[^"]+"/g); if (!w || w.length < 2) return m; let i = 0; return m.replace(/ stroke-width="[^"]+"/g, x => ++i === w.length ? x : '') });

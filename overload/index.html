@@ -5,8 +5,8 @@
 <meta name="theme-color" content="#efe6cf">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
-@font-face{font-family:HY;src:url(font.woff2?v=1797576363) format("woff2");font-display:swap}
-@font-face{font-family:LG;src:url(logo.woff2?v=1797576363) format("woff2");font-display:swap}
+@font-face{font-family:HY;src:url(font.woff2?v=1797577504) format("woff2");font-display:swap}
+@font-face{font-family:LG;src:url(logo.woff2?v=1797577504) format("woff2");font-display:swap}
 :root{--k:#1d1a16;--wall:#efe6cf;--dado:#2f6b55;--white:#fbf7ea;--red:#d8392b;--yel:#f0b429;--mut:#6d6353;--blue:#2a5d8c}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#24483b;color:var(--k);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -104,12 +104,17 @@ footer{padding:0 14px 14px;display:grid;gap:9px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .three .alt{font-size:15px;min-height:46px}
-.stoves{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:none}
-.stv{border:2.5px solid var(--k);border-radius:11px;background:var(--white);padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:13px;font-weight:700;transition:transform .12s}
+.stoves{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:none}
+.stv{position:relative;border:2.5px solid var(--k);border-radius:10px;background:var(--white);padding:5px 3px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;font-size:12px;font-weight:800;transition:transform .12s}
 .stv.on{background:var(--yel);box-shadow:0 3px 0 var(--k);transform:translateY(-2px)}
-.stv.lock{opacity:.65;background:#dfd7c2}
-.stv small{font-size:11px;font-weight:600;color:var(--mut);line-height:1.2}
+.stv.lock{opacity:.62;background:#dfd7c2}
+.stv small{font-size:10.5px;font-weight:600;color:var(--mut);line-height:1.15}
 .stv.on small{color:var(--k)}
+.stv .stk{position:absolute;top:2px;right:4px;font-size:12px;line-height:1}
+.stakes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:none}
+.stk-btn{border:2px solid var(--k);border-radius:9px;background:var(--white);padding:5px 2px;font-size:12px;font-weight:800;text-align:center}
+.stk-btn.on{background:var(--yel);box-shadow:0 2px 0 var(--k)}
+.stk-btn.lock{opacity:.5;background:#dfd7c2}
 .ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
 .ach{border:2px solid var(--k);border-radius:10px;background:var(--white);padding:7px 9px;display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:700}
 .ach.on{background:#ffe9a6}
@@ -198,5 +203,5 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-weight:600;backgro
  </footer>
  <div id="mid"></div><div id="ov"></div><div id="halo"></div><div id="tip"></div><div id="ach-toast"></div><canvas id="fx"></canvas>
 </div>
-<script src="core.js?v=1797576363"></script><script src="art.js?v=1797576363"></script><script src="game.js?v=1797576363"></script>
+<script src="core.js?v=1797577504"></script><script src="art.js?v=1797577504"></script><script src="game.js?v=1797577504"></script>
 </body></html>
