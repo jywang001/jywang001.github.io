@@ -348,8 +348,8 @@ function render() {
   $('oS').textContent = !o.n ? '袋子空了' : o.bust + o.perfect > 76 ? '' : S.shields.length ? '灭火器护体' : o.bust ? '安全' : o.perfect ? '安全 · 可冲×5' : '安全（不会炸）';
   $('draw').disabled = play && !o.n; $('draw').className = play ? (z === 3 ? 'beat2' : z === 2 ? 'beat1' : '') : '';
   const pd = Core.payDetail(sc, S.target, S.stage, z);
-  const payHint = pd.zBonus || pd.over ? `（底薪${pd.base}${pd.zBonus ? `+高温${pd.zBonus}` : ''}${pd.over ? `+超额${pd.over}` : ''}）` : `（底薪¥${pd.base}）`;
-  $('cash').textContent = ok ? `💰 收工领 ¥${cn(pd.total)}${payHint}` : !S.drawn.length ? '先丢煤球烧暖气' : `还差 ${cn(S.target - sc)} 暖气（现在收算输）`;
+  const payHint = pd.zBonus || pd.over ? `底薪¥${pd.base}${pd.zBonus ? ` + 高温¥${pd.zBonus}` : ''}${pd.over ? ` + 超额¥${pd.over}` : ''}` : `底薪 ¥${pd.base}`;
+  $('cash').innerHTML = ok ? `<span>💰 收工领 ¥${cn(pd.total)}</span><small>${payHint}</small>` : !S.drawn.length ? '<span>先丢煤球烧暖气</span>' : `<span>还差 ${cn(S.target - sc)} 暖气</span><small>现在收工算失败，会扣 1 条命</small>`;
   $('cash').classList.toggle('ok', ok && play);
   $('mods-hud').innerHTML = screen === 'play' ? S.mods.map(m => {
     const left = m === 'cold' ? Math.max(0, 2 - S.drawn.length) : m === 'thermo' ? (S.thermoUsed ? 0 : 1) : null;
@@ -361,7 +361,7 @@ function render() {
   $('bag').innerHTML = `<div class="cap"><span>袋里还有</span><span>${S.pile.length}个</span></div><div class="sub">随机抽 · 点看介绍</div>` + all.map(([id]) => {
     const n = left[id] || 0, br = Core.branches(S, id), cls = !n ? 'gone' : !play ? '' : br.some(r => r.bust) ? 'bust' : br.some(r => r.perfect) ? 'perf' : '', r = br[0];
     const d = br.length > 1 ? '±1度' : deg(r.dh), tag = cls === 'bust' ? ' 炸' : cls === 'perf' ? ' ×5' : '';
-    return `<button class="br ${cls}" data-tip="${about(id)}（点下方「丢一个」随机抽）">${Art.svg(id, 30)}<span><b>${d}</b> 暖${Math.round(r.y)}<em>${tag}</em></span><span class="no" style="flex:none">×${n}</span></button>`
+    return `<button class="br ${cls}" data-tip="${about(id)}（点下方「丢一个」随机抽）">${Art.svg(id, 30)}<span><b>${d}</b> 暖气+${Math.round(r.y)}<em>${tag}</em></span><span class="no" style="flex:none">×${n}</span></button>`
   }).join('') + (S.slot ? `<button id="slot" data-act="slot">${Art.svg(S.slot.id, 28)}<span>火钳夹着<br>点我就丢</span></button>` : '');
   $('bag').className = types * 41 + 42 + (S.slot ? 46 : 0) > $('bag').clientHeight ? 'tight' : '';
   guide();
