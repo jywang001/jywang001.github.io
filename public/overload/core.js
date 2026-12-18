@@ -37,8 +37,17 @@ const Core = (() => {
   const STOVES = {
     iron: { n: '老式铁炉', d: '经典均衡：10 度到顶，3 条命。', unlock: '默认解锁', fuses: 3, cap: 0, startMods: [], startBalls: [], startCredits: 0 },
     copper: { n: '稳压铜炉', d: '开局自带「小风门」，每天前 2 抽少升 1 度。', unlock: '撑到第 5 天解锁', fuses: 3, cap: 0, startMods: ['cold'], startBalls: [], startCredits: 0 },
-    steel: { n: '高压钢炉', d: '11 度才炸，送「骰子」和 ¥60，但只有 2 条命！', unlock: '累计 3 次到顶或通关解锁', fuses: 2, cap: 1, startMods: [], startBalls: ['quantum'], startCredits: 60 },
+    steel: { n: '高压钢炉', d: '11 度才炸，送「骰子」和 ¥60，但只有 2 条命！', unlock: '累计 3 次到顶解锁', fuses: 2, cap: 1, startMods: [], startBalls: ['quantum'], startCredits: 60 },
+    frost: { n: '冰霜冷炉', d: '自带「保温箱」+「冰块」，天生控温降温流！', unlock: '买过 3 种降温道具解锁', fuses: 3, cap: 0, startMods: ['icebox'], startBalls: ['ice'], startCredits: 0 },
+    gold_stv: { n: '黄金金炉', d: '自带「存钱罐」+「金矿石」，天生滚钱经济流！', unlock: '单局钱包达 ¥250 解锁', fuses: 3, cap: 0, startMods: ['piggy'], startBalls: ['gold'], startCredits: 40 },
+    slim: { n: '极简精炉', d: '开局直接删掉 2 个旺煤球 + 送「火柴」，暴击流！', unlock: '任意难度通关 1 次解锁', fuses: 3, cap: 0, startMods: [], startBalls: ['cata'], dropBalls: ['s4', 's4'], startCredits: 0 },
   };
+  const STAKES = [
+    { id: 0, n: '微雪', b: '⚪', d: '标准难度，10 天通关', targetMul: 1, cap: 0, fuses: 0 },
+    { id: 1, n: '大雪', b: '🔵', d: '进阶：每天目标暖气 +15%', targetMul: 1.15, cap: 0, fuses: 0 },
+    { id: 2, n: '暴雪', b: '🟣', d: '困难：目标 +20%，全剧少 1 条命', targetMul: 1.2, cap: 0, fuses: -1 },
+    { id: 3, n: '极寒', b: '🟡', d: '噩梦：目标 +25%，炸炉线 −1 度', targetMul: 1.25, cap: -1, fuses: 0 },
+  ];
   // 每天的情况：start 开局温度，cap 炸炉线变化，add 只有今天混进袋子的东西
   const DAYS = [
     { n: '头一天', d: '风平浪静，先烧一炉试试手！' },
@@ -80,13 +89,16 @@ const Core = (() => {
   const gainOf = (score, target, stage = 1, z = 1) => payDetail(score, target, stage, z).total;
   const LESSON = ['s3', 's2', 's2', 's1', 's2', 's4', 's1', 's3', 's1', 's4']; // 教学局第一手固定顺序：一路抽到 10 度
 
-  function newGame(seed, daily, lesson, stoveId = 'iron') {
-    const stv = STOVES[stoveId] || STOVES.iron;
+  function newGame(seed, daily, lesson, stoveId = 'iron', stake = 0) {
+    const stv = STOVES[stoveId] || STOVES.iron, stk = STAKES[stake] || STAKES[0];
     let uid = 0;
-    const bagIds = START.concat(stv.startBalls || []);
+    const bagIds = START.slice();
+    for (const drop of (stv.dropBalls || [])) { const ix = bagIds.indexOf(drop); if (ix >= 0) bagIds.splice(ix, 1); }
+    for (const add of (stv.startBalls || [])) bagIds.push(add);
+    const maxFuses = Math.max(1, stv.fuses + (stk.fuses || 0));
     const s = {
-      seed, daily: !!daily, lesson: !!lesson, endless: false, stove: stoveId,
-      stage: lesson ? 0 : 1, attempt: 0, fuses: stv.fuses, maxFuses: stv.fuses, credits: stv.startCredits || 0, uid: 0,
+      seed, daily: !!daily, lesson: !!lesson, endless: false, stove: stoveId, stake: stk.id,
+      stage: lesson ? 0 : 1, attempt: 0, fuses: maxFuses, maxFuses, credits: stv.startCredits || 0, uid: 0,
       master: bagIds.map(id => ({ u: ++uid, id })), mods: (stv.startMods || []).slice(),
       purges: 0, rerolls: 0, best: 0, bestMult: 0, topHeat: 0, perfects: 0, perfectStreak: 0, prevPerfect: false,
     };
@@ -96,9 +108,10 @@ const Core = (() => {
   function startRound(s0) {
     const s = clone(s0);
     s.phase = 'PLAYING'; s.attempt++;
-    s.target = targetOf(s.stage);
+    const stk = STAKES[s.stake || 0] || STAKES[0];
+    s.target = s.stage === 0 ? 60 : Math.round(targetOf(s.stage) * (stk.targetMul || 1) / 5) * 5;
     const day = dayOf(s.stage), stv = STOVES[s.stove] || STOVES.iron;
-    s.maxHeat = 10 + (stv.cap || 0) + (s.mods.includes('valve') ? 1 : 0) + (day.cap || 0);
+    s.maxHeat = 10 + (stv.cap || 0) + (stk.cap || 0) + (s.mods.includes('valve') ? 1 : 0) + (day.cap || 0);
     s.heat = day.start || 0; s.base = 0;
     s.gm = (s.mods.includes('combo') && s.prevPerfect) ? 1.5 : 1;
     s.thermoUsed = false;
@@ -224,6 +237,6 @@ const Core = (() => {
   function reroll(s0) { if (s0.credits < rerollCost(s0)) return null; const s = clone(s0); s.credits -= rerollCost(s); s.rerolls++; s.offers = rollOffers(s); return s; }
   function nextStage(s0) { const s = clone(s0); s.stage++; s.attempt = 0; if (s.stage > LAST) s.endless = true; return startRound(s); }
 
-  return { DAYS, LAST, TARGETS, STOVES, dayOf, PAY, payDetail, gainOf, setTargets, BALLS, MODS, MIN_BAG, hash, zone, scoreOf, targetOf, newGame, startRound, branches, odds, draw, settle, purgeCost, rerollCost, buyBall, buyMod, purge, reroll, nextStage };
+  return { DAYS, LAST, TARGETS, STOVES, STAKES, dayOf, PAY, payDetail, gainOf, setTargets, BALLS, MODS, MIN_BAG, hash, zone, scoreOf, targetOf, newGame, startRound, branches, odds, draw, settle, purgeCost, rerollCost, buyBall, buyMod, purge, reroll, nextStage };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
