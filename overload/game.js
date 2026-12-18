@@ -276,7 +276,7 @@ function paint() {
 }
 
 /* ---------- 界面 ---------- */
-let S = null, busy = false, queued = false, skipFn = null, canSkip = false, burning = false, pickMod = false, lockUntil = 0, screen = 'title', lesson = false, back = null, runStartAt = 0, selectedStove = store.get('stove', 'iron');
+let S = null, busy = false, queued = false, skipFn = null, canSkip = false, burning = false, pickMod = false, lockUntil = 0, screen = 'title', lesson = false, shopStep = 0, back = null, runStartAt = 0, openAt = Date.now(), selectedStove = store.get('stove', 'iron');
 if (!STOVES[selectedStove] || !isStoveUnlocked(selectedStove)) selectedStove = 'iron';
 const order = Object.keys(BALLS), group = a => order.map(id => [id, a.filter(b => b.id === id).length]).filter(x => x[1]);
 const deg = h => h > 0 ? `+${h}度` : h < 0 ? `−${-h}度` : '0度', cn = n => n.toLocaleString();
@@ -300,13 +300,14 @@ function hint() {
 }
 // 第一天边玩边教，一次讲一件事，直接体验高热区×2和10度×5
 function teach() {
-  if (S.attempt > 1) return S.drawn.length ? null : ['#lives', `还剩 ${S.fuses} 条命，今天重来，袋子和钱都在！`];
+  if (S.stage !== 0) return null;
+  if (S.attempt > 1) return S.drawn.length ? null : ['#lives', '扣了 1 条命', `还剩 ${S.fuses} 条命！当天重来，袋子和钱都还在。`];
   return [
-    ['#draw', '点<b>「丢一个」</b>，盲抽煤球烧锅炉！'],
-    ['#goal', '炉温 <b>+3度</b>，攒了 <b>35分</b>！够 60分 过关，继续丢。'],
-    ['#bag', '差 5分 达标！右边是剩下的球，继续丢。'],
-    ['#jar', '分够了！但 <b>8度总分×2、10度×5</b>，再赌一个？'],
-    ['#jar', '<b>8度总分 ×2！</b>过 10度红线就炸，还敢再丢吗？'],
+    ['#draw', '1/9 · 认识锅炉和煤球', '大雪天替镇上烧锅炉！点<b>「丢一个」</b>，从右边袋子随机抽煤球进炉——炉子会升温，你也会攒分。'],
+    ['#goal', '2/9 · 温度与分数', '大煤球让炉温 <b>+3度</b>、攒了 <b>35分</b>！最上面是今天目标 60分，继续丢！'],
+    ['#bag', '3/9 · 看袋子算风险', '差 5分 达标！右边能看到袋里剩下的球：<b>标红会炸、标黄到顶</b>。继续丢！'],
+    ['#jar', '4/9 · 越热倍率越高', '够 60分能收工了！但看温度计：<b>8度总分×2，10度×5</b>！过红线就炸(扣命)。敢再赌一个？'],
+    ['#score', '5/9 · 分数越多钱越多', '进高热区总分瞬间 <b>×2 变 170分</b>！分越高过关赚的钱越多。再丢一个冲 <b>10度×5</b>！'],
   ][S.drawn.length];
 }
 function halo(sel) {
@@ -317,15 +318,15 @@ function halo(sel) {
 function guide() {
   if (screen !== 'play' || S.phase !== 'PLAYING') return halo();
   const t = lesson && teach(); $('say').className = t ? 'teach' : '';
-  $('say').innerHTML = t ? `<span>${t[1]}</span><button data-act="skip">不用教</button>` : `<span>${hint()}</span>`; if ($('jar').clientHeight !== guide.h) { guide.h = $('jar').clientHeight; layout() }
+  $('say').innerHTML = t ? `<span><span class="t-h">${t[1]}</span>${t[2]}</span><button data-act="skip">跳过教学</button>` : `<span>${hint()}</span>`; if ($('jar').clientHeight !== guide.h) { guide.h = $('jar').clientHeight; layout() }
   halo(t && t[0]);
 }
-function endLesson() { lesson = false; store.set('taught2', true); halo() }
+function endLesson() { lesson = false; store.set('taught3', true); halo() }
 
 let wasLives = 3;
 function render() {
   $('app').className = screen === 'title' ? 'title' : S.phase === 'PLAYING' ? '' : 'wait';
-  $('dayno').innerHTML = `第${S.stage}天<small> ${S.endless ? '加班' : '共' + LAST + '天'}</small>`;
+  $('dayno').innerHTML = S.stage === 0 ? '第0天<small> 新手教学</small>' : `第${S.stage}天<small> ${S.endless ? '加班' : '共' + LAST + '天'}</small>`;
   $('lives').innerHTML = hearts(S.fuses, S.maxFuses || 3); $('lives').setAttribute('aria-label', `还剩 ${S.fuses} 条命`); if (S.fuses !== wasLives) { $('lives').children[Math.min((S.maxFuses || 3) - 1, Math.min(S.fuses, wasLives))]?.classList.add('pop'); wasLives = S.fuses }
   $('money').textContent = S.credits + '块';
   const sc = Core.scoreOf(S), ok = sc >= S.target, z = Core.zone(S.heat, S.maxHeat), o = Core.odds(S), play = S.phase === 'PLAYING';
@@ -358,10 +359,10 @@ function clearJar() { V.balls = []; V.cracks = null; V.dead = V.boom = 0; V.heat
 
 /* ---------- 流程 ---------- */
 function start(daily, learn) {
-  lesson = !!learn; const day = today(); runStartAt = Date.now();
-  const stv = daily ? 'iron' : selectedStove;
+  lesson = !!learn; shopStep = 0; const day = today(); runStartAt = Date.now();
+  const stv = daily || learn ? 'iron' : selectedStove;
   S = Core.newGame(daily ? Core.hash('daily', day) : (Math.random() * 2 ** 32) >>> 0, daily, lesson, stv); S.day = day; wasLives = S.fuses;
-  const m = getMeta(); m.runs++; saveMeta(m);
+  const m = getMeta(); if (!learn) { m.runs++; saveMeta(m) }
   S.master.forEach(b => discover('ball', b.id)); S.mods.forEach(id => discover('mod', id));
   track('game_start', { stove: stv, daily: !!daily, is_lesson: lesson, run_count: m.runs });
   if (learn) begin(); else dayPage();
@@ -390,7 +391,7 @@ async function doDraw(slot) {
   } else if (ev.bust) return meltdown(ev);
   else {
     snd.plop(n); shake(2 + n * .5); render();
-    if (lesson && S.stage === 1 && S.attempt === 1) track('lesson_step', { step: S.drawn.length, heat: S.heat, score: Core.scoreOf(S) });
+    if (lesson && S.stage === 0 && S.attempt === 1) track('lesson_step', { step: S.drawn.length, heat: S.heat, score: Core.scoreOf(S) });
     if (ev.mods && ev.mods.length) {
       pulseMods(ev.mods);
       if (ev.mods.includes('cold')) pop(x0, y - 50, '小风门 −1度', '#cfeaf2', 24);
@@ -447,7 +448,7 @@ async function tally() {
     const cr = $('money').getBoundingClientRect(), a = $('app').getBoundingClientRect(), nC = Math.min(22, 6 + ev.gain / 14 | 0), c0 = snap.credits;
     for (let i = 0; i < nC; i++) V.coins.push({ x: cx + rnd(-70, 70), y: cy + 40 + rnd(-30, 30), x1: cr.left - a.left + 14, y1: cr.top - a.top + 14, o: rnd(-90, 90), t: -i * .07 - .4, d: .5, hit() { snd.coin(i); const e = $('money'); e.textContent = Math.round(c0 + ev.gain * (i + 1) / nC) + '块'; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = 'bump .18s' } });
     await wait(650); await wait(S.heat >= S.maxHeat - 2 && !ev.perfect ? 1900 : 1250, true);
-    V.coins = []; S = N; record(); checkAch(getMeta(), { day: S.stage + 1, score: ev.score, perfect: ev.perfect, streak: S.perfectStreak, win: ev.victory }); canSkip = false;
+    V.coins = []; S = N; if (S.stage > 0) { record(); checkAch(getMeta(), { day: S.stage + 1, score: ev.score, perfect: ev.perfect, streak: S.perfectStreak, win: ev.victory }) } canSkip = false;
     track('round_end', { day: S.stage, attempt: S.attempt, result: 'pass', heat: S.heat, max_heat: S.maxHeat, score: ev.score, target: ev.target, ratio: +(ev.score / ev.target).toFixed(2), perfect: ev.perfect, streak: S.perfectStreak, draws: S.drawn.length, fuses_left: S.fuses, credits: S.credits, stove: S.stove, daily: S.daily, is_lesson: lesson });
     if (ev.victory) return endPage(true);
     shop();
@@ -465,7 +466,7 @@ async function meltdown(ev) {
   burst(x, y, 150, 1100, ['#d8392b', '#f0812b', '#f7c948', '#5a5249', INK], { r: 8 }); for (const b of V.balls) { b.vx = rnd(-700, 700); b.vy = rnd(-900, -200) }
   await wait(850); V.ts = 1; V.dead = 1; canSkip = true;
   if (ev.mods && ev.mods.length) pulseMods(ev.mods);
-  checkAch(getMeta(), { day: S.stage, boom: true });
+  if (S.stage > 0) checkAch(getMeta(), { day: S.stage, boom: true });
   track('round_end', { day: S.stage, attempt: S.attempt, result: 'boom', heat: S.heat, max_heat: S.maxHeat, over: ev.over, score: 0, before_score: ev.before, target: S.target, draws: S.drawn.length, fuses_left: S.fuses, credits: S.credits, stove: S.stove, daily: S.daily, is_lesson: lesson });
   const boomTitle = ev.onlyBust ? '天选倒霉蛋！就这1个会炸！' : ev.over === 1 ? '就差 1 度！差点 ×5 封神！' : `炸了，超了 ${ev.over} 度`;
   mid('h red', boomTitle);
@@ -492,20 +493,30 @@ function dayPage() {
   <span class="sp"></span><button class="go" data-act="work">开工</button>`);
 }
 function shop(keep) {
-  if (!keep) { burning = pickMod = false; lockUntil = performance.now() + 550 } screen = 'shop'; V.numTo = 0;
+  if (!keep) { burning = pickMod = false; lockUntil = performance.now() + 550; if (S.stage === 0) shopStep = 0 } screen = 'shop'; V.numTo = 0;
   const c = S.credits, m = S.offers.mod, pc = Core.purgeCost(S), rc = Core.rerollCost(S), can = S.master.length > Core.MIN_BAG, nd = Core.dayOf(S.stage + 1), y = $('ov').scrollTop;
   const price = p => `<div class="price hy">${c < p ? `差${p - c}块` : p + '块'}</div>`;
-  const showTip = !store.get('shopTip', false);
-  show(`<div class="row" style="flex:none"><h2>杂货铺</h2><h2>你有 ${c}块</h2></div>
+  const isTut = S.stage === 0;
+  const tutSteps = [
+    ['6/9 · 杂货铺：买新道具', '过关赚的钱用来变强！<b>道具买了放进袋子，以后每天都能抽到</b>（如冰块降温救命）。点下面任选 1 个买下试试！'],
+    ['7/9 · 装锅炉配件（永久生效）', '这是<b>锅炉配件</b>，装上就一直生效（最多 3 个），比如「加厚炉壁」让红线变 11度！点下面装上试试！'],
+    ['8/9 · 删掉废煤球（核心技巧）', '袋里普通煤球太多会稀释好道具！点<b>「扔掉一个」</b>再点下方煤球，花钱永久删掉它，好东西就更容易抽到！'],
+    ['9/9 · 每天都有随机事件！', '正式开局要撑过 <b>10 天</b>！后面每天会有不同<b>随机事件</b>（如开局自带余温、炉壁裂缝、混进汽油桶），开工前看清日历。准备好了就正式开始第 1 天！'],
+  ];
+  const curTut = isTut ? tutSteps[Math.min(shopStep, 3)] : null;
+  const tutHtml = curTut ? `<div class="tut-box"><div class="t-top"><span class="t-h">${curTut[0]}</span><span class="t-acts">${shopStep < 3 ? '<button class="t-next" data-act="tutNext">下一步</button>' : ''}<button class="t-skip" data-act="skip">跳过教学</button></span></div><div>${curTut[1]}</div></div>` : '';
+  const showTip = !isTut && !store.get('shopTip', false);
+  show(`<div class="row" style="flex:none"><h2>${isTut ? '杂货铺 · 教学体验' : '杂货铺'}</h2><h2>你有 ${c}块</h2></div>
+  ${tutHtml}
   ${showTip ? '<div class="shop-tip"><span><b>秘诀：</b>买道具进袋，或花钱删废煤球更好抽！</span><button data-act="shopTip">懂了</button></div>' : ''}
   <div class="lab">买道具进袋</div>
-  <div class="shelf">${S.offers.balls.map((id, i) => id ? `<button class="card ${c < BALLS[id].p ? 'poor' : ''}" data-act="ball" data-i="${i}"><span class="tag">${BALLS[id].tag}</span>${Art.svg(id, 46)}<b>${BALLS[id].n}</b><span class="v">${baseLine(id)}</span><small>${BALLS[id].d}</small>${price(BALLS[id].p)}</button>` : '<span class="card sold">已入袋</span>').join('')}</div>
-  ${m ? `<div class="lab">锅炉配件（永久生效）</div><button class="wide ${c < MODS[m].p ? 'poor' : ''}" data-act="mod">${Art.svg(m, 38)}<div><b>${MODS[m].n}</b><small>${MODS[m].d}</small></div>${price(MODS[m].p)}</button>` : ''}
-  <div class="two" style="flex:none"><button class="wide ${burning ? 'on' : ''} ${c < pc || !can ? 'poor' : ''}" data-act="burn"><div><b>${burning ? '点下方删掉' : '扔掉一个'}</b><small>${burning ? '再点取消' : can ? '删废球' : '至少留5个'}</small></div><div class="price hy" style="min-width:62px">${pc}块</div></button><button class="wide ${c < rc ? 'poor' : ''}" data-act="roll"><div><b>换一批</b><small>刷新货架</small></div><div class="price hy" style="min-width:62px">${rc}块</div></button></div>
+  <div class="shelf ${isTut && shopStep === 0 ? 'tut-focus' : ''}">${S.offers.balls.map((id, i) => id ? `<button class="card ${c < BALLS[id].p ? 'poor' : ''}" data-act="ball" data-i="${i}"><span class="tag">${BALLS[id].tag}</span>${Art.svg(id, 46)}<b>${BALLS[id].n}</b><span class="v">${baseLine(id)}</span><small>${BALLS[id].d}</small>${price(BALLS[id].p)}</button>` : '<span class="card sold">已入袋</span>').join('')}</div>
+  ${m ? `<div class="lab">锅炉配件（永久生效）</div><button class="wide ${c < MODS[m].p ? 'poor' : ''} ${isTut && shopStep === 1 ? 'tut-focus' : ''}" data-act="mod">${Art.svg(m, 38)}<div><b>${MODS[m].n}</b><small>${MODS[m].d}</small></div>${price(MODS[m].p)}</button>` : ''}
+  <div class="two" style="flex:none"><button class="wide ${burning ? 'on' : ''} ${c < pc || !can ? 'poor' : ''} ${isTut && shopStep === 2 ? 'tut-focus' : ''}" data-act="burn"><div><b>${burning ? '点下方删掉' : '扔掉一个'}</b><small>${burning ? '再点取消' : can ? '删废球' : '至少留5个'}</small></div><div class="price hy" style="min-width:62px">${pc}块</div></button><button class="wide ${c < rc ? 'poor' : ''}" data-act="roll"><div><b>换一批</b><small>刷新货架</small></div><div class="price hy" style="min-width:62px">${rc}块</div></button></div>
   <div class="lab">${burning ? '点一个煤球永久扔掉：' : `袋子 · ${S.master.length} 个`}</div>
   <div id="inv">${group(S.master).map(([id, n]) => `<button data-act="inv" data-id="${id}" data-tip="${about(id)}">${Art.svg(id, 28)}×${n}</button>`).join('')}</div>
   <div class="mods"><span class="lab">${pickMod ? '点一个换掉：' : '已装配件'}</span>${[0, 1, 2].map(i => S.mods[i] ? `<button class="${pickMod ? 'pick' : ''}" data-act="rep" data-i="${i}" data-tip="${MODS[S.mods[i]].n}：${MODS[S.mods[i]].d}">${Art.svg(S.mods[i], 28)}</button>` : '<i></i>').join('')}</div>
-  <span class="sp"></span><div class="lab" style="text-align:center">明天目标 ${cn(Core.targetOf(S.stage + 1))} 分${nd.start || nd.cap || nd.add ? ` · ${nd.n}` : ''}</div><button class="go" data-act="next">去第 ${S.stage + 1} 天</button>`, burning ? 'burning' : '');
+  <span class="sp"></span><div class="lab" style="text-align:center">${isTut ? '第 0 天教学结束，正式开局重置为标准袋子' : `明天目标 ${cn(Core.targetOf(S.stage + 1))} 分${nd.start || nd.cap || nd.add ? ` · ${nd.n}` : ''}`}</div><button class="go ${isTut && shopStep >= 3 ? 'tut-focus' : ''}" data-act="next">${isTut ? '学会了！正式开始第 1 天' : `去第 ${S.stage + 1} 天`}</button>`, burning ? 'burning' : '');
   if (keep) $('ov').scrollTop = y;
 }
 function buy(n, sound = 'buy', el, why = '钱不够') { if (!n) { snd.no(); buzz(30); tip(why); return false } S = n; snd[sound](); buzz(15); if (el) { const r = el.getBoundingClientRect(), a = $('app').getBoundingClientRect(); burst(r.left - a.left + r.width / 2, r.top - a.top + r.height / 2, 30, 420, sound === 'burn' ? ['#d8392b', '#f0812b', INK] : ['#f7c948', '#fff', '#4b9a6f']) } return true }
@@ -568,7 +579,7 @@ function helpPage() {
   <h2>每天目标与特殊事件</h2><table>${Core.DAYS.map((d, i) => `<tr><td class="hy">${i + 1}</td><td>${d.n}<small>${d.d}</small></td><td style="white-space:nowrap">${cn(Core.TARGETS[i])} 分</td></tr>`).join('')}</table>
   <h2>道具图鉴（袋里能抽到的）</h2><table>${order.map(id => row(id, `${BALLS[id].n} <span style="font-size:12px;color:var(--mut)">[${BALLS[id].tag}]</span>`, BALLS[id].d, baseLine(id).replace(' · ', '<br>'))).join('')}</table>
   <h2>锅炉配件（永久生效，最多装 3 个）</h2><table>${Object.keys(MODS).map(id => row(id, MODS[id].n, MODS[id].d, MODS[id].p + '块')).join('')}</table>
-  <button class="alt" data-act="teach">重新玩一遍新手局</button><button class="go" data-act="close">懂了，回去烧炉</button>`, 'help');
+  <button class="alt" data-act="teach">重新玩一遍第 0 天教学</button><button class="go" data-act="close">懂了，回去烧炉</button>`, 'help');
 }
 function closeHelp() { const b = back; back = null; screen = b; if (b === 'title') title(); else if (b === 'play') { $('ov').className = ''; render() } else title() }
 function shareCard() {
@@ -586,10 +597,11 @@ function shareCard() {
 function act(a, el) {
   const i = +el?.dataset.i;
   if (a === 'slot') return doDraw(true);
-  if (a === 'skip') { track('lesson_skip', { step: S.drawn.length }); endLesson(); return guide() }
+  if (a === 'skip') { track('lesson_skip', { step: screen === 'shop' ? 5 + shopStep : S.drawn.length }); endLesson(); if (S.stage === 0) return start(false, false); return guide() }
+  if (a === 'tutNext') { shopStep = Math.min(3, shopStep + 1); snd.buy(); return shop(true) }
   if (a === 'shopTip') { store.set('shopTip', true); return shop(true) }
   if (performance.now() < lockUntil) return;
-  if (a === 'play') { snd.slam(3); start(false, !store.get('taught2', false)) }
+  if (a === 'play') { snd.slam(3); start(false, !store.get('taught3', false)) }
   else if (a === 'teach') { snd.slam(3); start(false, true) }
   else if (a === 'daily') { snd.slam(3); start(true) }
   else if (a === 'day') { snd.slam(1); dayPage() }
@@ -606,12 +618,15 @@ function act(a, el) {
   else if (a === 'again') { snd.slam(3); track('again_click', { from: screen, prev_day: S.stage, daily: S.daily }); start(S.daily) } else if (a === 'title') title(); else if (a === 'share') { track('share_card', { win: screen === 'win', day: S.stage, best_score: S.best, daily: S.daily }); shareCard() }
   else if (a === 'back') endPage(...endPage.args);
   else if (a === 'endless') { S.endless = true; shop() }
-  else if (a === 'next') { if (lesson) endLesson(); track('shop_action', { action: 'next_day', day: S.stage, credits_left: S.credits, bag_size: S.master.length, mods_count: S.mods.length }); snd.slam(2); S = Core.nextStage(S); dayPage() }
-  else if (a === 'ball') { const id = S.offers.balls[i]; if (id && buy(Core.buyBall(S, i), 'buy', el)) { discover('ball', id); track('shop_action', { action: 'buy_ball', item_id: id, day: S.stage, credits_left: S.credits, bag_size: S.master.length }); shop(true) } }
-  else if (a === 'mod') { const m = S.offers.mod; if (!m) return; if (S.mods.length >= 3 && S.credits >= MODS[m].p) { pickMod = !pickMod; shop(true); if (pickMod) tip('只能装 3 个，点一个换掉') } else if (buy(Core.buyMod(S), 'buy', el)) { discover('mod', m); track('shop_action', { action: 'buy_mod', item_id: m, day: S.stage, credits_left: S.credits, mods_count: S.mods.length }); shop(true) } }
+  else if (a === 'next') {
+    if (S.stage === 0) { endLesson(); track('lesson_done', { shop_step: shopStep }); snd.slam(2); return start(false, false) }
+    if (lesson) endLesson(); track('shop_action', { action: 'next_day', day: S.stage, credits_left: S.credits, bag_size: S.master.length, mods_count: S.mods.length }); snd.slam(2); S = Core.nextStage(S); dayPage();
+  }
+  else if (a === 'ball') { const id = S.offers.balls[i]; if (id && buy(Core.buyBall(S, i), 'buy', el)) { discover('ball', id); if (S.stage === 0 && shopStep === 0) shopStep = 1; track('shop_action', { action: 'buy_ball', item_id: id, day: S.stage, credits_left: S.credits, bag_size: S.master.length }); shop(true) } }
+  else if (a === 'mod') { const m = S.offers.mod; if (!m) return; if (S.mods.length >= 3 && S.credits >= MODS[m].p) { pickMod = !pickMod; shop(true); if (pickMod) tip('只能装 3 个，点一个换掉') } else if (buy(Core.buyMod(S), 'buy', el)) { discover('mod', m); if (S.stage === 0 && shopStep === 1) shopStep = 2; track('shop_action', { action: 'buy_mod', item_id: m, day: S.stage, credits_left: S.credits, mods_count: S.mods.length }); shop(true) } }
   else if (a === 'rep') { const m = S.offers.mod; if (pickMod) { if (buy(Core.buyMod(S, i), 'buy', el)) { discover('mod', m); track('shop_action', { action: 'buy_mod', item_id: m, day: S.stage, credits_left: S.credits, mods_count: S.mods.length }); pickMod = false; shop(true) } } else tip(el.dataset.tip, 3000) }
   else if (a === 'burn') { if (S.master.length <= Core.MIN_BAG) return buy(null, '', null, '袋子里至少留 5 个'); if (S.credits < Core.purgeCost(S)) return buy(null); burning = !burning; shop(true) }
-  else if (a === 'inv') { if (!burning) return tip(el.dataset.tip, 3000); const pid = el.dataset.id; if (buy(Core.purge(S, pid), 'burn', el)) { track('shop_action', { action: 'purge', item_id: pid, day: S.stage, credits_left: S.credits, bag_size: S.master.length }); burning = false; shop(true) } }
+  else if (a === 'inv') { if (!burning) return tip(el.dataset.tip, 3000); const pid = el.dataset.id; if (buy(Core.purge(S, pid), 'burn', el)) { if (S.stage === 0 && shopStep === 2) shopStep = 3; track('shop_action', { action: 'purge', item_id: pid, day: S.stage, credits_left: S.credits, bag_size: S.master.length }); burning = false; shop(true) } }
   else if (a === 'roll') { if (buy(Core.reroll(S), 'tick')) { snd.coin(3); track('shop_action', { action: 'reroll', day: S.stage, credits_left: S.credits }); shop(true) } }
 }
 document.addEventListener('pointerdown', e => {
@@ -630,6 +645,11 @@ document.addEventListener('keydown', e => {
   if (screen === 'play') { if (k === ' ') doDraw(); else if (k === 'enter' || k === 'c') doCash(); else if (k === 'm') doDraw(true) }
   else if (sp) click('.go');
   else if (screen === 'shop') { if ('123'.includes(k)) click(`[data-act=ball][data-i="${k - 1}"]`); else if (k === '4') click('[data-act=mod]'); else if (k === '5') click('[data-act=burn]'); else if (k === 'r') click('[data-act=roll]') }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    track('page_leave', { stay_sec: Math.max(1, Math.round((Date.now() - openAt) / 1000)), screen, day: S?.stage ?? 0 });
+  } else openAt = Date.now();
 });
 $('mute').textContent = snd.muted ? '×' : '♪';
 const _m0 = getMeta(); track('app_open', { is_new_user: _m0.runs === 0, best_day: _m0.bestDay, wins: _m0.wins });
