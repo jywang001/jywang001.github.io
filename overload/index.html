@@ -5,16 +5,16 @@
 <meta name="theme-color" content="#efe6cf">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
-@font-face{font-family:HY;src:url(font.woff2?v=1797575932) format("woff2");font-display:swap}
-@font-face{font-family:LG;src:url(logo.woff2?v=1797575932) format("woff2");font-display:swap}
+@font-face{font-family:HY;src:url(font.woff2?v=1797576363) format("woff2");font-display:swap}
+@font-face{font-family:LG;src:url(logo.woff2?v=1797576363) format("woff2");font-display:swap}
 :root{--k:#1d1a16;--wall:#efe6cf;--dado:#2f6b55;--white:#fbf7ea;--red:#d8392b;--yel:#f0b429;--mut:#6d6353;--blue:#2a5d8c}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#24483b;color:var(--k);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 body{display:grid;place-items:center}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;padding:0}
 button:focus-visible{outline:3px solid #2f6fb0;outline-offset:2px}
-.big,.no,#num,.cal .d,.stats b,.price{font-family:HY,"PingFang SC",sans-serif;font-weight:400}
-.hy,h1,h2,#draw .t,#cash,.go,.alt,#say b.n{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-weight:800}
+.big,.no,#num{font-family:HY,"PingFang SC",sans-serif;font-weight:400}
+.hy,h1,h2,#draw .t,#cash,.go,.alt,#say b.n,.cal .d,.stats b,.price{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-weight:800}
 .ic{display:block;flex:none}
 #app{position:relative;width:min(100vw,440px);height:min(100dvh,860px);display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(var(--wall) 0 58%,var(--k) 58% calc(58% + 3px),var(--dado) calc(58% + 3px));padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 @media(min-width:480px) and (min-height:600px){#app{outline:5px solid var(--k)}}
@@ -54,7 +54,7 @@ main{flex:1;min-height:0;display:flex}
 #slot{border:2.5px solid var(--k);border-radius:10px;background:#cfeaf2;padding:3px 7px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;text-align:left}
 #hud-score{background:var(--dado);border-top:3px solid var(--k);padding-top:3px}
 #score{color:#e8f4fa;text-align:center;padding:2px 14px 0;height:44px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:18px}
-#bet{margin:2px 14px 4px;padding:3px 10px;border-radius:8px;background:rgba(29,26,22,.35);color:#d8eef8;font-size:12.5px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bet{margin:2px 14px 4px;padding:4px 10px;border-radius:8px;background:rgba(29,26,22,.35);color:#d8eef8;font-size:12px;line-height:1.3;font-weight:700;text-align:center}
 #bet.hot{background:rgba(216,57,43,.9);color:#fff}
 #fm{font-size:15px;color:#b8d7e8;font-weight:600}
 #score.ok #fm{color:#b8ecc9}
@@ -85,7 +85,7 @@ footer{padding:0 14px 14px;display:grid;gap:9px}
 #halo{position:absolute;z-index:26;border:4px solid var(--blue);border-radius:16px;pointer-events:none;display:none;animation:halo .6s infinite alternate}
 #mid{position:absolute;z-index:20;left:0;right:0;top:17%;pointer-events:none;display:grid;gap:8px;justify-items:center;text-align:center;padding:0 16px}
 .slam{animation:slam .2s cubic-bezier(.2,1.6,.4,1) both}
-#mid .h{font-size:30px;line-height:1.2;font-family:HY,"PingFang SC",sans-serif;background:var(--white);border:3px solid var(--k);border-radius:12px;padding:5px 18px;rotate:-2deg}
+#mid .h{font-size:26px;line-height:1.25;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-weight:800;background:var(--white);border:3px solid var(--k);border-radius:12px;padding:6px 16px;rotate:-2deg;max-width:92%}
 #mid .h.red{background:var(--red);color:#fff}#mid .h.good{background:var(--yel)}
 #mid .x{font-size:82px;line-height:1;font-family:HY,sans-serif;color:var(--white);-webkit-text-stroke:9px var(--k);paint-order:stroke fill}
 #mid .x.y{color:#ffd76a}
@@ -95,8 +95,8 @@ footer{padding:0 14px 14px;display:grid;gap:9px}
 #ov h2{font-size:26px;line-height:1.2}
 #ov p{font-size:16px;line-height:1.5;font-weight:500}
 #ov .sp{flex:1}
-.go{position:relative;flex:none;min-height:64px;border-radius:14px;border:3px solid var(--k);background:var(--blue);color:#fff;font-size:21px;letter-spacing:.5px;padding:8px 14px}
-.alt{flex:none;min-height:50px;border-radius:14px;border:3px solid var(--k);background:var(--white);font-size:18px}
+.go{position:relative;flex:none;min-height:60px;border-radius:14px;border:3px solid var(--k);background:var(--blue);color:#fff;font-size:20px;line-height:1.25;letter-spacing:.5px;padding:10px 14px}
+.alt{flex:none;min-height:48px;border-radius:14px;border:3px solid var(--k);background:var(--white);font-size:17px;line-height:1.25;padding:6px 10px}
 #ov.title{background:none;justify-content:flex-end}
 #app.title header,#app.title #bag,#app.title #hud-score,#app.title #bet,#app.title #say,#app.title footer{visibility:hidden}
 .plate{align-self:center;background:var(--white);border:3px solid var(--k);border-radius:14px;padding:12px 26px 14px;text-align:center;box-shadow:inset 0 0 0 4px var(--white),inset 0 0 0 6px var(--red);margin-bottom:4px}
@@ -198,5 +198,5 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-weight:600;backgro
  </footer>
  <div id="mid"></div><div id="ov"></div><div id="halo"></div><div id="tip"></div><div id="ach-toast"></div><canvas id="fx"></canvas>
 </div>
-<script src="core.js?v=1797575932"></script><script src="art.js?v=1797575932"></script><script src="game.js?v=1797575932"></script>
+<script src="core.js?v=1797576363"></script><script src="art.js?v=1797576363"></script><script src="game.js?v=1797576363"></script>
 </body></html>

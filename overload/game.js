@@ -45,7 +45,7 @@ const track = (() => {
 /* ---------- 局外成长：图鉴、成就、锅炉解锁 ---------- */
 const ACH = [
   { id: 'first_perf', n: '临界大师', d: '首次「正好烧到顶」×5 过关' },
-  { id: 'score_1k', n: '千热炉王', d: '单炉烧出超过 🔥1,000 暖气' },
+  { id: 'score_1k', n: '千热炉王', d: '单炉烧出超过 1,000 暖气' },
   { id: 'streak_2', n: '手感发烫', d: '连续 2 天「正好烧到顶」过关' },
   { id: 'day_5', n: '老练司炉', d: '到达第 5 天 · 解锁「稳压铜炉」' },
   { id: 'boom_5', n: '爆破专家', d: '累计炸炉 5 次，越炸越稳' },
@@ -152,7 +152,7 @@ const snd = (() => {
 const buzz = p => { try { navigator.vibrate?.(p) } catch {} };
 
 /* ---------- 画布：锅炉、火、东西、碎片 ---------- */
-const cv = $('cv'), fx = $('fx'), g = cv.getContext('2d'), f = fx.getContext('2d'), INK = '#1d1a16', HY = 'HY,"PingFang SC",sans-serif';
+const cv = $('cv'), fx = $('fx'), g = cv.getContext('2d'), f = fx.getContext('2d'), INK = '#1d1a16', HY = '"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
 let W = 0, H = 0, J = { x: 0, y: 0, w: 1, h: 1, b: 1 };
 const V = { heat: 0, balls: [], parts: [], rings: [], txt: [], coins: [], puff: [], snow: [], cracks: null, boom: 0, shake: 0, flash: 0, flashC: '255,255,255', ts: 1, stop: 0, num: 0, drop: null, dead: 0, beat: 0, t: 0 };
 const NS = 30, sh = new Float32Array(NS), sv = new Float32Array(NS);
@@ -177,7 +177,7 @@ const flash = (n, c = '255,255,255') => { V.flash = calm ? n * .25 : n * .8; V.f
 const zoneC = () => { const z = S ? Core.zone(S.heat, S.maxHeat) : 1; return z === 5 ? '#f7c948' : z === 3 ? '#d8392b' : z === 2 ? '#f0812b' : '#f0b429' };
 function drawItem(c, x, y, r, id, hid, rot = 0) {
   c.save(); c.translate(x, y); c.rotate(rot);
-  if (hid) { c.fillStyle = INK; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.fillStyle = '#fbf7ea'; c.font = `${r * 1.5}px ${HY}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, 1) }
+  if (hid) { c.fillStyle = INK; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.fillStyle = '#fbf7ea'; c.font = `800 ${r * 1.5}px ${HY}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, 1) }
   else if (Art.img[id].complete && Art.img[id].naturalWidth) c.drawImage(Art.img[id], -r * 1.18, -r * 1.18, r * 2.36, r * 2.36);
   c.restore();
 }
@@ -254,23 +254,23 @@ function paint() {
   box(g, gx, J.y, gw, J.h, 6, '#fbf7ea'); g.save(); g.beginPath(); g.roundRect(gx + 1.5, J.y + 1.5, gw - 3, J.h - 3, 5); g.clip();
   const yOf = i => lvl(i), seg = (i, c) => { g.fillStyle = c; g.fillRect(gx, yOf(i) - uh * .5, gw, uh + .5) };
   g.fillStyle = '#d8392b'; g.fillRect(gx, J.y, gw, ly - J.y); seg(max, '#f7a08f'); seg(max - 1, '#f6b98a'); seg(max - 2, '#f7dc9a');
-  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; if (ly - J.y > 15) { g.font = `17px ${HY}`; g.fillText('炸', gx + gw / 2, (J.y + ly) / 2 + 1) }
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; if (ly - J.y > 15) { g.font = `800 17px ${HY}`; g.fillText('炸', gx + gw / 2, (J.y + ly) / 2 + 1) }
   g.fillStyle = INK; const fs = clamp(uh * .62, 11, 15);
-  for (let i = 1; i <= max; i++) { const y = yOf(i), z = Core.zone(i, max); g.fillRect(gx, yOf(i) - 1, z > 1 ? 5 : 8, 2); g.font = `${z > 1 ? fs + 1 : fs}px ${HY}`; if (z > 1) { g.textAlign = 'left'; g.fillText(i, gx + 8, y); g.textAlign = 'right'; g.fillText('×' + z, gx + gw - 4, y) } else { g.textAlign = 'center'; g.globalAlpha = .65; g.fillText(i, gx + gw / 2, y); g.globalAlpha = 1 } }
+  for (let i = 1; i <= max; i++) { const y = yOf(i), z = Core.zone(i, max); g.fillRect(gx, yOf(i) - 1, z > 1 ? 5 : 8, 2); g.font = `800 ${z > 1 ? fs + 1 : fs}px ${HY}`; if (z > 1) { g.textAlign = 'left'; g.fillText(i, gx + 8, y); g.textAlign = 'right'; g.fillText('×' + z, gx + gw - 4, y) } else { g.textAlign = 'center'; g.globalAlpha = .65; g.fillText(i, gx + gw / 2, y); g.globalAlpha = 1 } }
   g.restore();
   // 指针：现在几度
-  if (screen !== 'title') { const y = clamp(lvl(h), J.y + 6, J.b - 2); g.beginPath(); g.moveTo(gx + 3, y); g.lineTo(gx - 13, y - 12); g.lineTo(gx - 46, y - 12); g.lineTo(gx - 46, y + 12); g.lineTo(gx - 13, y + 12); g.closePath(); g.fillStyle = '#fbf7ea'; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke(); g.fillStyle = INK; g.textAlign = 'center'; g.font = `15px ${HY}`; g.fillText(S.heat + '度', gx - 27, y + 1) }
+  if (screen !== 'title') { const y = clamp(lvl(h), J.y + 6, J.b - 2); g.beginPath(); g.moveTo(gx + 3, y); g.lineTo(gx - 13, y - 12); g.lineTo(gx - 46, y - 12); g.lineTo(gx - 46, y + 12); g.lineTo(gx - 13, y + 12); g.closePath(); g.fillStyle = '#fbf7ea'; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke(); g.fillStyle = INK; g.textAlign = 'center'; g.font = `800 14px ${HY}`; g.fillText(S.heat + '度', gx - 27, y + 1) }
   if (S.shields.length) { g.drawImage(Art.img.insure, bx + bw - 30, top - 20, 34, 34) }
   if (V.cracks) { g.strokeStyle = '#fbf7ea'; g.lineWidth = 2.4; for (const p of V.cracks) { g.beginPath(); p.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q[0], q[1])); g.stroke() } }
   if (V.drop) { drawItem(g, V.drop.x, V.drop.y, R() * (V.drop.hid ? 1.15 : 1.1), V.drop.id, V.drop.hid) }
   g.restore();
   f.save(); f.translate(sx, sy);
-  if (V.boom > 0) { const s = calm ? 1 : 1 + (1 - V.boom) * .25, cx = J.x + J.w / 2, cy = J.b - J.h * .42; f.globalAlpha = Math.min(1, V.boom * 3); for (const [c, r] of [['#d8392b', J.w * .85], ['#f7c948', J.w * .58]]) { f.beginPath(); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, q = r * s * (i % 2 ? .62 : 1 + (i * 7 % 5) * .06); f[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * q, cy + Math.sin(a) * q) } f.closePath(); f.fillStyle = c; f.fill(); f.strokeStyle = INK; f.lineWidth = 4; f.stroke() } f.fillStyle = INK; f.font = `${J.w * .5}px ${HY}`; f.textAlign = 'center'; f.textBaseline = 'middle'; f.fillText('轰', cx, cy); f.globalAlpha = 1 }
+  if (V.boom > 0) { const s = calm ? 1 : 1 + (1 - V.boom) * .25, cx = J.x + J.w / 2, cy = J.b - J.h * .42; f.globalAlpha = Math.min(1, V.boom * 3); for (const [c, r] of [['#d8392b', J.w * .85], ['#f7c948', J.w * .58]]) { f.beginPath(); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, q = r * s * (i % 2 ? .62 : 1 + (i * 7 % 5) * .06); f[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * q, cy + Math.sin(a) * q) } f.closePath(); f.fillStyle = c; f.fill(); f.strokeStyle = INK; f.lineWidth = 4; f.stroke() } f.fillStyle = INK; f.font = `800 ${J.w * .5}px ${HY}`; f.textAlign = 'center'; f.textBaseline = 'middle'; f.fillText('轰', cx, cy); f.globalAlpha = 1 }
   for (const p of V.parts) { if (p.in) continue; f.globalAlpha = Math.min(1, p.l * 2); f.save(); f.translate(p.x, p.y); f.rotate(p.a); f.fillStyle = p.c; f.fillRect(-p.r, -p.r * .7, p.r * 2, p.r * 1.4); f.restore() }
   for (const r of V.rings) { f.globalAlpha = r.l; f.strokeStyle = r.c; f.lineWidth = 12 * r.l; f.beginPath(); f.arc(r.x, r.y, r.r, 0, 7); f.stroke() }
   f.globalAlpha = 1; for (const k of V.coins) { if (k.t < 0) continue; const e = k.t * k.t * (3 - 2 * k.t), x = k.x + (k.x1 - k.x) * e + Math.sin(e * 3.14) * k.o, y = k.y + (k.y1 - k.y) * e; f.beginPath(); f.arc(x, y, 7, 0, 7); f.fillStyle = '#f0b429'; f.fill(); f.strokeStyle = INK; f.lineWidth = 2; f.stroke() }
   f.textAlign = 'center'; f.textBaseline = 'middle'; f.lineWidth = 7; f.strokeStyle = INK; f.lineJoin = 'round';
-  for (const t of V.txt) { f.globalAlpha = Math.min(1, t.l * 2.2); const z = t.z * (1 + Math.max(0, t.l - .85) * 5); f.font = `${z}px ${HY}`; f.strokeText(t.s, t.x, t.y); f.fillStyle = t.c; f.fillText(t.s, t.x, t.y) }
+  for (const t of V.txt) { f.globalAlpha = Math.min(1, t.l * 2.2); const z = t.z * (1 + Math.max(0, t.l - .85) * 5); f.font = `800 ${z}px ${HY}`; f.strokeText(t.s, t.x, t.y); f.fillStyle = t.c; f.fillText(t.s, t.x, t.y) }
   f.restore(); f.globalAlpha = 1;
   if (V.flash > 0) { f.fillStyle = `rgba(${V.flashC},${Math.min(.85, V.flash)})`; f.fillRect(0, 0, W, H) }
 }
@@ -293,21 +293,21 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 function count() { let bust = 0, perf = 0; for (const b of S.pile) { const br = Core.branches(S, b.id); if (br.some(r => r.bust)) bust++; else if (br.some(r => r.perfect)) perf++ } return { bust, perf, n: S.pile.length } }
 function hint() {
   const sc = Core.scoreOf(S), ok = sc >= S.target, c = count(), left = S.target - sc;
-  if (!c.n) return ok ? '袋子空了，点下方收工领工钱吧！' : `袋子空了，还差 🔥${cn(left)}，只能收工认栽了。`;
-  if (S.shields.length && c.bust) return `袋里剩 ${c.n} 颗，${c.bust} 颗会炸——但你有灭火器，能硬抗一次！`;
-  if (!c.bust) return !S.drawn.length ? `今天要烧够 🔥${cn(S.target)} 暖气，${S.maxHeat} 度到顶。先丢一颗！` : ok ? '烧够了！现在收工就领工钱，再丢 1 颗也绝对炸不了。' : '安全！现在袋里没有会炸的，放心丢。';
-  return `袋里剩 ${c.n} 颗，<b>${c.bust} 颗会炸</b>${c.perf ? `，${c.perf} 颗正好到顶(×5)` : ''}。${ok ? '见好就收，还是再冲高温奖金？' : `还差 🔥${cn(left)}！`}`;
+  if (!c.n) return ok ? '袋子空了，点下方收工领工钱吧！' : `袋子空了，还差 ${cn(left)} 暖气，只能收工认栽了。`;
+  if (S.shields.length && c.bust) return `袋里剩 ${c.n} 个，${c.bust} 个会炸——但你有灭火器，能硬抗一次！`;
+  if (!c.bust) return !S.drawn.length ? `今天要烧够 ${cn(S.target)} 暖气，${S.maxHeat} 度到顶。先丢一个！` : ok ? '暖气烧够了！现在收工就领工钱，再丢 1 个也炸不了。' : '安全！现在袋里没有会炸的，放心丢。';
+  return `袋里剩 ${c.n} 个，<b>${c.bust} 个会炸</b>${c.perf ? `，${c.perf} 个正好到顶(×5)` : ''}。${ok ? '见好就收，还是再冲更高温度？' : `还差 ${cn(left)} 暖气！`}`;
 }
 // 第0天边玩边教
 function teach() {
   if (S.stage !== 0) return null;
   if (S.attempt > 1) return S.drawn.length ? null : ['#lives', '扣了 1 条命', `还剩 ${S.fuses} 条命！当天重来，袋子和钱包都在。`];
   return [
-    ['#draw', '1/5 · 丢煤球烧暖气', '点<b>「丢一个」</b>随机抽煤球进炉——炉子会升温，同时产生暖气 🔥！'],
-    ['#hud-score', '2/5 · 烧够暖气发工钱', '大煤球升了 <b>+3度</b>、烧出 <b>🔥35</b>！本炉烧够 <b>🔥60</b> 就能过关领工钱 ¥！继续丢。'],
-    ['#bag', '3/5 · 看袋子算风险', '差 🔥5 达标！右边是袋里剩下的球：<b>标红会炸、标黄到顶</b>。再丢！'],
-    ['#jar', '4/5 · 越热暖气越翻倍', '够 🔥60 了！但 <b>8度暖气×2(+¥20奖)，10度×5(+¥80奖)</b>！过红线就炸。敢再赌一个吗？'],
-    ['#hud-score', '5/5 · 翻倍了！冲 10度×5', '8度暖气瞬间 <b>×2 变 🔥170</b>！高温过关多领奖金。再丢一颗冲 <b>10度×5</b>！'],
+    ['#draw', '1/5 · 丢煤球烧暖气', '点<b>「丢一个」</b>随机抽煤球进炉——炉子会升温，同时烧出暖气！'],
+    ['#hud-score', '2/5 · 烧够暖气领工钱', '大煤球升了 <b>+3度</b>、烧出 <b>35 暖气</b>！烧够 <b>60 暖气</b> 就能过关领工钱！继续丢。'],
+    ['#bag', '3/5 · 看袋子算风险', '还差 5 暖气！右边是袋里剩下的球：<b>标红会炸、标黄到顶</b>。再丢！'],
+    ['#jar', '4/5 · 越热暖气越翻倍', '够 60 暖气了！但 <b>8度暖气翻2倍，10度翻5倍</b>（高温过关还多发奖金）！过红线炸炉归零，敢再赌一个？'],
+    ['#hud-score', '5/5 · 翻倍了！冲 10度×5', '8度暖气瞬间 <b>×2 变 170</b>！再丢一个体验 <b>10度×5</b> 完美收工！'],
   ][S.drawn.length];
 }
 function halo(sel) {
@@ -433,7 +433,7 @@ async function perfect() {
 async function doCash() {
   if (busy || screen !== 'play' || S.phase !== 'PLAYING') return;
   const sc = Core.scoreOf(S);
-  if (sc < S.target && !doCash.sure) { snd.no(); shake(4); if (!S.drawn.length) return tip('还没丢煤球呢，先点上面的「丢一个」！'); tip(`还差 🔥${cn(S.target - sc)} 才够交差！现在收工算输，会扣 1 条命。真要放弃再点一次`, 3200); doCash.sure = true; setTimeout(() => doCash.sure = false, 3200); return }
+  if (sc < S.target && !doCash.sure) { snd.no(); shake(4); if (!S.drawn.length) return tip('还没丢煤球呢，先点上面的「丢一个」！'); tip(`还差 ${cn(S.target - sc)} 暖气才够交差！现在收工算输，会扣 1 条命。真要放弃再点一次`, 3200); doCash.sure = true; setTimeout(() => doCash.sure = false, 3200); return }
   doCash.sure = false; $('tip').classList.remove('on'); busy = true; tally();
 }
 function nextOne() { // 在高温收工时，告诉玩家下一个本来是什么
@@ -442,19 +442,19 @@ function nextOne() { // 在高温收工时，告诉玩家下一个本来是什�
   mid('p', Art.svg(nb.id, 30) + `<span>下一个是${BALLS[nb.id].n}${t}</span>`);
 }
 async function tally() {
-  const snap = S, { s: N, ev } = Core.settle(S); $('mid').innerHTML = ''; S.phase = 'SETTLE'; render(); $('say').className = ''; $('say').innerHTML = `<span>本炉要烧 🔥${cn(ev.target)}</span>`;
+  const snap = S, { s: N, ev } = Core.settle(S); $('mid').innerHTML = ''; S.phase = 'SETTLE'; render(); $('say').className = ''; $('say').innerHTML = `<span>本炉需要 ${cn(ev.target)} 暖气</span>`;
   const cx = W / 2, cy = H * .3;
   canSkip = true; V.numTo = ev.base; V.num = 0;
-  const big = mid('x', '🔥' + ev.base); snd.slam(0); shake(5); await wait(320, true);
+  const big = mid('x', ev.base); snd.slam(0); shake(5); await wait(320, true);
   const hit = async (m, i, t) => { big.remove(); big.className = 'x y slam'; big.textContent = '×' + m; $('mid').append(big); V.numTo = Math.floor(V.numTo * m + 1e-6); snd.slam(i); shake(6 + i * 4); buzz(25); flash(.1 * i, '247,201,72'); burst(cx, cy, 30 + i * 18, 420 + i * 130, ['#f7c948', '#f0812b', '#fff']); await wait(400, true) };
   if (ev.zone > 1) await hit(ev.zone, 2);
   if (ev.gm > 1) await hit(ev.gm, 4);
-  V.numTo = ev.score; big.className = 'x'; void big.offsetWidth; big.className = 'x slam' + (ev.pass ? ' y' : ''); big.textContent = '🔥' + cn(ev.score);
+  V.numTo = ev.score; big.className = 'x'; void big.offsetWidth; big.className = 'x slam' + (ev.pass ? ' y' : ''); big.textContent = cn(ev.score);
   for (let i = 0; i < 10; i++) setTimeout(() => snd.tick(i / 10), i * 28);
   if (ev.pass) {
     const ratio = ev.score / ev.target, p = ev.pay || { base: ev.gain, zBonus: 0, over: 0, total: ev.gain };
     mid('h good', ev.perfect ? `完美到顶！领工钱 ¥${cn(ev.gain)}` : `过关！领工钱 ¥${cn(ev.gain)}`); snd.slam(ratio >= 4 ? 6 : 4); shake(Math.min(24, 5 + ratio * 2));
-    const lines = [`底薪 ¥${p.base}`, p.zBonus ? `高温奖 +¥${p.zBonus}` : '', p.over ? `超额奖 +¥${p.over}` : '', ev.streakBonus ? `连顶奖 +¥${ev.streakBonus}` : '', ev.interest ? `存钱罐 +¥${ev.interest}` : ''].filter(Boolean).join(' · ');
+    const lines = [`底薪 ¥${p.base}`, p.zBonus ? `高温奖金 +¥${p.zBonus}` : '', p.over ? `超额奖金 +¥${p.over}` : '', ev.streakBonus ? `连顶奖金 +¥${ev.streakBonus}` : '', ev.interest ? `存钱罐 +¥${ev.interest}` : ''].filter(Boolean).join(' · ');
     mid('p', `<span>工资条：${lines}</span>`);
     burst(cx, cy, Math.min(200, 40 + ratio * 24), 500 + Math.min(600, ratio * 60), ['#f7c948', '#fff', '#d8392b', '#4b9a6f'], { r: 6 });
     if (ev.fuse) { mid('p', Art.heart(1) + '<span>急救包补了 1 条命</span>'); $('lives').innerHTML = hearts(N.fuses, N.maxFuses || 3) }
@@ -485,7 +485,7 @@ async function meltdown(ev) {
   track('round_end', { day: S.stage, attempt: S.attempt, result: 'boom', heat: S.heat, max_heat: S.maxHeat, over: ev.over, score: 0, before_score: ev.before, target: S.target, draws: S.drawn.length, fuses_left: S.fuses, credits: S.credits, stove: S.stove, daily: S.daily, is_lesson: lesson });
   const boomTitle = ev.onlyBust ? '天选倒霉蛋！就这1个会炸！' : ev.over === 1 ? '就差 1 度！差点 ×5 封神！' : `炸了，超了 ${ev.over} 度`;
   mid('h red', boomTitle);
-  mid('p', `<span>${ev.before ? `炉里这 🔥${cn(ev.before)} 暖气白烧了` : '这炉白干'}，扣 1 条命${S.fuses ? `，还剩 ${S.fuses} 条` : ''}${ev.salvage ? `<br>废铁回收折现 ¥${ev.salvage}` : ''}</span>`);
+  mid('p', `<span>${ev.before ? `炉里这 ${cn(ev.before)} 暖气白烧了` : '这炉白干'}，扣 1 条命${S.fuses ? `，还剩 ${S.fuses} 条` : ''}${ev.salvage ? `<br>废铁回收折现 ¥${ev.salvage}` : ''}</span>`);
   await wait(500); await wait(1500, true); canSkip = false; retry('boom', ev);
 }
 function retry(why, ev) { record(); if (S.fuses <= 0) return endPage(false, why, ev); S = Core.startRound(S); begin(); if (!lesson) { $('say').innerHTML = `<span>第 ${S.stage} 天重来，还剩 ${S.fuses} 条命。袋子和钱都还在。</span>` } }
@@ -497,12 +497,12 @@ function record() {
 /* ---------- 各个页面 ---------- */
 function show(html, cls = '') { $('tip').classList.remove('on'); $('ov').innerHTML = html; $('ov').className = 'on ' + cls; $('ov').scrollTop = 0; $('mid').innerHTML = ''; halo(); snd.hum(0) }
 const daysStrip = cur => `<div class="days">${Core.TARGETS.map((t, i) => `<div class="${i + 1 < cur ? 'ok' : i + 1 === cur ? 'now' : ''}"><b class="hy">${i + 1 < cur ? '完成' : t}</b>第${i + 1}天</div>`).join('')}</div>`;
-const CAPS = ['暴雪封镇！全镇暖气全指望你这台老锅炉，撑过 10 天就能发大财。', '往炉里丢煤球赚钱——烧得越烫，炉里的钱直接翻 2 倍、3 倍、最高 5 倍！', '但烧过 10 度红线就炸炉，这炉钱全飞！见好就收，还是赌命翻倍？'];
+const CAPS = ['暴雪封镇！全镇暖气全指望你这台老锅炉，撑过 10 天就赢了。', '往炉里丢煤球烧暖气——烧得越烫，暖气直接翻 2 倍、3 倍、最高 5 倍！', '但烧过 10 度红线就炸炉，这炉暖气全归零！见好就收领工钱，还是赌命翻倍？'];
 function storyPage() { screen = 'story'; lockUntil = performance.now() + 300; show(`<div class="strip">${Art.story.map((s, i) => `<div>${s}<p>${CAPS[i]}</p></div>`).join('')}</div><button class="go" data-act="storyGo">先试烧一炉！（第 0 天教学）</button>`) }
 function dayPage() {
   screen = 'day'; lockUntil = performance.now() + 350; const d = Core.dayOf(S.stage), odd = d.start || d.cap || d.add;
   show(`<div class="cal" id="cal"><div class="top hy">${S.endless ? '加班' : S.daily ? '今日挑战' : '共 ' + LAST + ' 天'}</div><div class="d hy">第${S.stage}天</div><div class="t hy">${d.n}</div><p>${d.d}</p></div>
-  <div class="need"><div><b class="hy">🔥${cn(S.target)}</b>今天要烧够的暖气，够了发工钱</div><div class="${odd ? 'hot' : ''}"><b class="hy">${S.maxHeat}度</b>到顶，再高就炸${d.start ? `。开局 ${d.start} 度` : ''}</div></div>
+  <div class="need"><div><b class="hy">${cn(S.target)} 暖气</b>今天要烧够，够了发工钱</div><div class="${odd ? 'hot' : ''}"><b class="hy">${S.maxHeat}度</b>到顶，再高就炸${d.start ? `。开局 ${d.start} 度` : ''}</div></div>
   <div class="row" style="justify-content:center;flex:none">${hearts(S.fuses, S.maxFuses || 3)}<span class="lab">还剩 ${S.fuses} 条命</span></div><p style="text-align:center;flex:none">炸炉或交不够指标扣 1 条命。</p>
   ${S.endless ? '' : '<div class="lab">10 天指标一览</div>' + daysStrip(S.stage)}
   <span class="sp"></span><button class="go" data-act="work">开工</button>`);
@@ -529,7 +529,7 @@ function shop(keep) {
   <div class="lab">${burning ? '点下方一个煤球永久扔掉（推荐删 +4度旺煤球）：' : `你的袋子 · 共 ${S.master.length} 个`}</div>
   <div id="inv">${group(S.master).map(([id, n]) => `<button class="${id === lastBought ? 'new' : ''}" data-act="inv" data-id="${id}" data-tip="${about(id)}">${Art.svg(id, 28)}×${n}</button>`).join('')}</div>
   <div class="mods"><span class="lab">${pickMod ? '点一个换掉：' : '已装配件'}</span>${[0, 1, 2].map(i => S.mods[i] ? `<button class="${pickMod ? 'pick' : ''}" data-act="rep" data-i="${i}" data-tip="${MODS[S.mods[i]].n}：${MODS[S.mods[i]].d}">${Art.svg(S.mods[i], 28)}</button>` : '<i></i>').join('')}</div>
-  <span class="sp"></span><div class="lab" style="text-align:center">${isTut ? '试炉结束！接下来正式开始第 1 天' : `明天要烧 🔥${cn(Core.targetOf(S.stage + 1))}${nd.start || nd.cap || nd.add ? ` · ${nd.n}` : ''}`}</div><button class="go ${isTut && shopStep >= 1 ? 'tut-focus' : ''}" data-act="next">${isTut ? '学会了！正式开始第 1 天' : `去第 ${S.stage + 1} 天`}</button>`, burning ? 'burning' : '');
+  <span class="sp"></span><div class="lab" style="text-align:center">${isTut ? '试炉结束！接下来正式开始第 1 天' : `明天需要 ${cn(Core.targetOf(S.stage + 1))} 暖气${nd.start || nd.cap || nd.add ? ` · ${nd.n}` : ''}`}</div><button class="go ${isTut && shopStep >= 1 ? 'tut-focus' : ''}" data-act="next">${isTut ? '学会了！正式开始第 1 天' : `去第 ${S.stage + 1} 天`}</button>`, burning ? 'burning' : '');
   if (keep) $('ov').scrollTop = y;
 }
 function buy(n, sound = 'buy', el, why = '钱不够') { if (!n) { snd.no(); buzz(30); tip(why); return false } S = n; snd[sound](); buzz(15); if (el) { const r = el.getBoundingClientRect(), a = $('app').getBoundingClientRect(); burst(r.left - a.left + r.width / 2, r.top - a.top + r.height / 2, 30, 420, sound === 'burn' ? ['#d8392b', '#f0812b', INK] : ['#f7c948', '#fff', '#4b9a6f']) } return true }
@@ -538,8 +538,8 @@ function endPage(win, why, ev) {
   track('run_end', { win: !!win, end_day: S.stage, reason: win ? 'win' : (why || 'over'), best_score: S.best, perfects: S.perfects, duration_sec: runStartAt ? Math.round((Date.now() - runStartAt) / 1000) : 0, stove: S.stove, daily: S.daily, bag_size: S.master.length, mods: S.mods.join(',') });
   if (win) { snd.perfect(); for (let i = 0; i < 7; i++) setTimeout(() => burst(rnd(40, W - 40), rnd(80, H * .5), 45, 600, ['#f7c948', '#d8392b', '#4b9a6f', '#fff'], { r: 7 }), i * 260) } else snd.fail();
   show(`<h2>${win ? '十天都撑过来了！' : `停在第 ${S.stage} 天`}</h2>
-  <p>${win ? '全镇暖和了一冬天，多亏你。' : `${why === 'boom' ? `最后一次烧到 ${ev.heat} 度，炸了。` : `最后一次还差 ¥${cn(ev.target - ev.score)} 交不够指标。`}命用完了。${S.endless ? '' : S.stage === LAST ? '就差这最后一天！' : `再撑 ${LAST - S.stage + 1} 天就赢了。`}`}</p>
-  <div class="stats"><span><b class="hy">🔥${cn(S.best)}</b>一炉最多暖气</span><span><b class="hy">${S.perfects}次</b>正好烧到顶</span></div>
+  <p>${win ? '全镇暖和了一冬天，多亏你。' : `${why === 'boom' ? `最后一次烧到 ${ev.heat} 度，炸了。` : `最后一次还差 ${cn(ev.target - ev.score)} 暖气没烧够。`}命用完了。${S.endless ? '' : S.stage === LAST ? '就差这最后一天！' : `再撑 ${LAST - S.stage + 1} 天就赢了。`}`}</p>
+  <div class="stats"><span><b class="hy">${cn(S.best)}</b>一炉最多暖气</span><span><b class="hy">${S.perfects}次</b>正好烧到顶</span></div>
   ${S.endless ? '' : daysStrip(win ? LAST + 1 : S.stage)}
   ${win ? '<button class="go" data-act="endless">接着加班，没有尽头</button><button class="alt" data-act="again">从头再来</button>' : '<button class="go" data-act="again">再来一次</button>'}
   <div class="two"><button class="alt" data-act="share">成绩图</button><button class="alt" data-act="title">回首页</button></div>`, 'center');
@@ -584,23 +584,23 @@ function helpPage() {
   back = screen; screen = 'help'; lockUntil = performance.now() + 250;
   const row = (id, b, s, p) => `<tr><td>${Art.svg(id, 30)}</td><td>${b}<small>${s}</small></td><td style="text-align:right;white-space:nowrap">${p}</td></tr>`;
   show(`<h2 style="margin-top:0">30 秒看懂怎么玩</h2>
-  <p><b>1. 盲抽煤球赚钱：</b>点「丢一个」从袋里随机抽煤球进炉，炉子升温、金币 ¥ 累加。</p>
-  <p><b>2. 越热钱越翻倍：</b>冲进「高热区(8度起)」炉里的钱直接 ×2 / ×3 / ×5！但超过红线就炸炉归零。</p>
-  <p><b>3. 交够就领工钱：</b>攒够今天要交的钱就点收工过关，领底薪 + 高温奖金（8度 +¥20、9度 +¥40、10度 +¥80），去杂货铺买道具、装配件、删废球！撑过 10 天就赢。</p>
-  <h2>温度倍率表（平时 10 度到顶）</h2><table><tr><td></td><td>7 度及以下</td><td>产钱 ×1（安全区）</td></tr><tr style="background:#f7dc9a"><td></td><td>8 度（高热区）</td><td>炉里的钱 <b>×2</b></td></tr><tr style="background:#f6b98a"><td></td><td>9 度（高热区）</td><td>炉里的钱 <b>×3</b></td></tr><tr style="background:#f7a08f"><td></td><td>正好 10 度</td><td>炉里的钱 <b>×5</b>，自动收工！</td></tr><tr style="background:var(--red);color:#fff"><td></td><td>超过 10 度</td><td>炸炉！本炉归零，扣 1 条命</td></tr></table><p>注：炉壁裂了（9度到顶）或装了加厚炉壁（11度到顶）时，高热区（×2/×3/×5）会跟着红线一起挪。</p>
-  <h2>3 条命怎么算</h2><p>整局一共 3 条命。炸炉或交不够指标扣 1 条，当天重来（袋子和钱包都在）；命用光从第 1 天重来。</p>
-  <h2>10 天指标与随机事件</h2><table>${Core.DAYS.map((d, i) => `<tr><td class="hy">${i + 1}</td><td>${d.n}<small>${d.d}</small></td><td style="white-space:nowrap">¥${cn(Core.TARGETS[i])}</td></tr>`).join('')}</table>
+  <p><b>1. 盲抽煤球烧暖气：</b>点「丢一个」从袋里随机抽煤球进炉，炉子升温、暖气累加。</p>
+  <p><b>2. 越热暖气越翻倍：</b>冲进「翻倍区(8度起)」本炉暖气直接 ×2 / ×3 / ×5！但超过红线就炸炉归零。</p>
+  <p><b>3. 烧够暖气领工钱：</b>烧够今天要的暖气就能收工过关，领底薪 + 高温奖金（8度多给 ¥20、9度多给 ¥40、10度多给 ¥80），去杂货铺买道具、装配件、花钱删球！撑过 10 天就赢。</p>
+  <h2>温度倍率表（平时 10 度到顶）</h2><table><tr><td></td><td>7 度及以下</td><td>暖气 ×1（安全区）</td></tr><tr style="background:#f7dc9a"><td></td><td>8 度（翻倍区）</td><td>本炉暖气 <b>×2</b>（过关多领 ¥20）</td></tr><tr style="background:#f6b98a"><td></td><td>9 度（翻倍区）</td><td>本炉暖气 <b>×3</b>（过关多领 ¥40）</td></tr><tr style="background:#f7a08f"><td></td><td>正好 10 度</td><td>本炉暖气 <b>×5</b>（过关多领 ¥80）</td></tr><tr style="background:var(--red);color:#fff"><td></td><td>超过 10 度</td><td>炸炉！本炉归零，扣 1 条命</td></tr></table><p>注：炉壁裂了（9度到顶）或装了加厚炉壁（11度到顶）时，翻倍区会跟着红线一起挪。</p>
+  <h2>3 条命怎么算</h2><p>整局一共 3 条命。炸炉或暖气不够强行收工扣 1 条，当天重来（袋子和钱包都在）；命用光从第 1 天重来。</p>
+  <h2>10 天目标与随机事件</h2><table>${Core.DAYS.map((d, i) => `<tr><td class="hy">${i + 1}</td><td>${d.n}<small>${d.d}</small></td><td style="white-space:nowrap">${cn(Core.TARGETS[i])} 暖气</td></tr>`).join('')}</table>
   <h2>道具图鉴（袋里能抽到的）</h2><table>${order.map(id => row(id, `${BALLS[id].n} <span style="font-size:12px;color:var(--mut)">[${BALLS[id].tag}]</span>`, BALLS[id].d, baseLine(id).replace(' · ', '<br>'))).join('')}</table>
   <h2>锅炉配件（永久生效，最多装 3 个）</h2><table>${Object.keys(MODS).map(id => row(id, MODS[id].n, MODS[id].d, '¥' + MODS[id].p)).join('')}</table>
   <button class="alt" data-act="teach">重新玩一遍第 0 天教学</button><button class="go" data-act="close">懂了，回去烧炉</button>`, 'help');
 }
 function closeHelp() { const b = back; back = null; screen = b; if (b === 'title') title(); else if (b === 'play') { $('ov').className = ''; render() } else title() }
 function shareCard() {
-  const c = document.createElement('canvas'); c.width = 720; c.height = 960; const x = c.getContext('2d'), F = (s, t, X, Y, col = INK, al = 'left', fam = '') => { x.font = `${s}px ${fam}${HY}`; x.fillStyle = col; x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillText(t, X, Y) }, win = screen === 'win';
+  const c = document.createElement('canvas'); c.width = 720; c.height = 960; const x = c.getContext('2d'), F = (s, t, X, Y, col = INK, al = 'left', fam = '') => { x.font = `800 ${s}px ${fam}${HY}`; x.fillStyle = col; x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillText(t, X, Y) }, win = screen === 'win';
   x.fillStyle = '#efe6cf'; x.fillRect(0, 0, 720, 960); x.fillStyle = '#2f6b55'; x.fillRect(0, 590, 720, 370); x.fillStyle = INK; x.fillRect(0, 586, 720, 6);
   box(x, 40, 40, 640, 120, 18, '#d8392b', 5); x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.roundRect(52, 52, 616, 96, 11); x.stroke(); F(70, '炉心临界', 360, 126, '#fff', 'center', 'LG,');
   F(40, win ? '十天都撑过来了' : '撑到了', 360, 240, INK, 'center'); F(win ? 150 : 190, win ? '10天' : `第${S.stage}天`, 360, win ? 400 : 420, '#d8392b', 'center');
-  F(54, cn(S.best), 200, 510, INK, 'center'); F(27, '一天最多得分', 200, 552, '#6d6353', 'center'); F(54, `${S.perfects}次`, 520, 510, INK, 'center'); F(27, '正好烧到顶', 520, 552, '#6d6353', 'center');
+  F(54, cn(S.best), 200, 510, INK, 'center'); F(27, '一炉最多暖气', 200, 552, '#6d6353', 'center'); F(54, `${S.perfects}次`, 520, 510, INK, 'center'); F(27, '正好烧到顶', 520, 552, '#6d6353', 'center');
   F(30, '最后的袋子', 50, 650, '#fbf7ea'); const bag = S.master.slice().sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)), r = bag.length > 24 ? 22 : 29, per = Math.floor(630 / (r * 2.2)); bag.slice(0, per * 3).forEach((b, i) => drawItem(x, 50 + r + (i % per) * r * 2.2, 700 + Math.floor(i / per) * r * 2.25, r, b.id));
   F(27, S.daily ? `今日挑战 ${S.day}` : 'wjysite.com/overload', 50, 925, '#fbf7ea');
   screen = 'share'; show(`<img alt="成绩图" src="${c.toDataURL('image/png')}"><p style="text-align:center">长按图片保存，电脑上点右键</p><button class="go" data-act="back">返回</button>`);
