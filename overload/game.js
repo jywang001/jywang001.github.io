@@ -186,8 +186,8 @@ function layout() {
   const a = $('app').getBoundingClientRect(), j = $('jar').getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
   W = a.width; H = a.height;
   for (const c of [cv, fx]) { c.width = W * d; c.height = H * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0) }
-  const ti = screen === 'title', jw = ti ? W : j.width, w = Math.min(jw - 114, 210), x = (ti ? 0 : j.left - a.left) + (jw - w - 66) / 2 + (ti ? 0 : 3), top = ti ? 60 : j.top - a.top, bot = ti ? Math.min(H * .56, 470) : j.bottom - a.top;
-  J = { x, y: top + 60, w, b: bot - 20 }; J.h = J.b - J.y;
+  const ti = screen === 'title', jw = ti ? W : j.width, w = Math.min(jw - 110, 232), x = (ti ? 0 : j.left - a.left) + (jw - w - 64) / 2 + 4, top = ti ? 54 : j.top - a.top, bot = ti ? Math.min(H * .54, 450) : j.bottom - a.top;
+  J = { x, y: top + 56, w, b: bot - 18 }; J.h = J.b - J.y;
 }
 addEventListener('resize', () => { layout(); guide() });
 const R = () => Math.min(J.w * .105, 19), maxH = () => S ? S.maxHeat : 10;
@@ -320,24 +320,16 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 // 袋子里有几个会炸、几个正好到顶
 function count() { let bust = 0, perf = 0; for (const b of S.pile) { const br = Core.branches(S, b.id); if (br.some(r => r.bust)) bust++; else if (br.some(r => r.perfect)) perf++ } return { bust, perf, n: S.pile.length } }
 function hint() {
-  const sc = Core.scoreOf(S), ok = sc >= S.target, c = count(), left = S.target - sc;
-  if (!c.n) return ok ? '袋子空了，点下方收工领工钱吧！' : `袋子空了，还差 ${cn(left)} 暖气，只能收工认栽了。`;
-  if (S.shields.length && c.bust) return `袋里剩 ${c.n} 个，${c.bust} 个会炸——但你有灭火器，能硬抗一次！`;
-  if (!c.bust) return !S.drawn.length ? `今天要烧够 ${cn(S.target)} 暖气，${S.maxHeat} 度到顶。先丢一个！` : ok ? '暖气烧够了！现在收工就领工钱，再丢 1 个也炸不了。' : '安全！现在袋里没有会炸的，放心丢。';
-  return `袋里剩 ${c.n} 个，<b>${c.bust} 个会炸</b>${c.perf ? `，${c.perf} 个正好到顶(×5)` : ''}。${ok ? '见好就收，还是再冲更高温度？' : `还差 ${cn(left)} 暖气！`}`;
+  const sc = Core.scoreOf(S), ok = sc >= S.target, c = count(), left = S.target - sc, z = Core.zone(S.heat, S.maxHeat);
+  if (!c.n) return ok ? '袋子空了，点下方收工领钱！' : `袋子空了，还差 ${cn(left)}`;
+  if (S.shields.length && c.bust) return `有灭火器护体，放心丢！`;
+  if (!S.drawn.length) return `点下方「丢煤球」，超过 ${S.maxHeat} 度就炸！`;
+  if (z === 3) return `翻 3 倍！差 1 度就 ×5，敢赌吗？`;
+  if (z === 2) return `翻 2 倍！再丢可能炸，见好就收？`;
+  if (!c.bust) return ok ? '够了！可收工，再丢也炸不了' : '安全，放心丢！';
+  return ok ? `<b>${c.bust}/${c.n} 会炸</b>，见好就收还是再赌？` : `<b>${c.bust}/${c.n} 会炸</b>，还差 ${cn(left)}`;
 }
-// 第0天边玩边教
-function teach() {
-  if (S.stage !== 0) return null;
-  if (S.attempt > 1) return S.drawn.length ? null : ['#lives', '扣了 1 条命', `还剩 ${S.fuses} 条命！当天重来，袋子和钱包都在。`];
-  return [
-    ['#draw', '1/5 · 丢煤球烧暖气', '点<b>「丢一个」</b>随机抽煤球进炉——炉子会升温，同时烧出暖气！'],
-    ['#hud-score', '2/5 · 烧够暖气领工钱', '大煤球升了 <b>+3度</b>、烧出 <b>35 暖气</b>！烧够 <b>60 暖气</b> 就能过关领工钱！继续丢。'],
-    ['#bag', '3/5 · 看袋子算风险', '还差 5 暖气！右边是袋里剩下的球：<b>标红会炸、标黄到顶</b>。再丢！'],
-    ['#jar', '4/5 · 越热暖气越翻倍', '够 60 暖气了！但 <b>8度暖气翻2倍，10度翻5倍</b>（高温过关还多发奖金）！过红线炸炉归零，敢再赌一个？'],
-    ['#hud-score', '5/5 · 翻倍了！冲 10度×5', '8度暖气瞬间 <b>×2 变 170</b>！再丢一个体验 <b>10度×5</b> 完美收工！'],
-  ][S.drawn.length];
-}
+function teach() { return null; }
 function halo(sel) {
   const el = sel && document.querySelector(sel), h = $('halo'); if (!el) { h.style.display = 'none'; return }
   const a = $('app').getBoundingClientRect(), r = el.getBoundingClientRect(), p = sel === '#jar' ? -2 : 4;
@@ -361,23 +353,17 @@ function render() {
   if (screen === 'play' && (d0.start || d0.cap || d0.add)) { evEl.className = 'on'; evEl.textContent = `⚠️ 今日事件：${d0.n} — ${d0.d}` } else { evEl.className = ''; evEl.textContent = '' }
   const sc = Core.scoreOf(S), ok = sc >= S.target, z = Core.zone(S.heat, S.maxHeat), o = Core.odds(S), c = count(), play = S.phase === 'PLAYING', mh = S.maxHeat;
   $('score').className = 'hy' + (ok ? ' ok' : ''); $('bar').className = ok ? 'ok' : ''; $('bar').firstChild.style.transform = `scaleX(${Math.min(1, sc / S.target)})`;
-  $('fm').textContent = S.base && z ? (z > 1 || S.gm > 1 ? `${S.base} ×${z}${S.gm > 1 ? ` ×${S.gm}` : ''} =` : '') : '';
-  const ht = $('htag'); ht.textContent = `${S.heat}度 / ${mh}到顶`; ht.className = z >= 2 ? 'hot' : '';
-  const gm = S.gm || 1, betEl = $('bet');
-  if (!S.base) { betEl.className = ''; betEl.textContent = `烧到 ${mh - 2}度 暖气×2 · ${mh - 1}度 ×3 · ${mh}度 ×5（过线炸炉）`; }
-  else if (S.heat < mh - 2) { betEl.className = ''; betEl.textContent = `再升 ${mh - 2 - S.heat}度 进翻倍区 → 暖气直接变 ${cn(Math.floor(S.base * 2 * gm))}！`; }
-  else if (S.heat === mh - 2) { betEl.className = 'hot'; betEl.textContent = `正在翻 2 倍！再升1度变 ${cn(Math.floor(S.base * 3 * gm))}，到${mh}度变 ${cn(Math.floor(S.base * 5 * gm))}（过线归零）`; }
-  else if (S.heat === mh - 1) { betEl.className = 'hot'; betEl.textContent = `正在翻 3 倍！正好再升1度变 ${cn(Math.floor(S.base * 5 * gm))}！超了全炸！`; }
-  else { betEl.className = 'hot'; betEl.textContent = `正好 ${mh} 度！暖气狂翻 5 倍！`; }
-  $('gt').textContent = cn(S.target) + ' 暖气'; $('gl').textContent = ok ? (sc > S.target ? `够了！多烧 ${cn(sc - S.target)}` : '刚好够交差') : sc ? `还差 ${cn(S.target - sc)}` : '';
+  $('fm').textContent = S.base && z ? (z > 1 || S.gm > 1 ? `${S.base}×${z}${S.gm > 1 ? `×${S.gm}` : ''}=` : '') : '';
+  const ht = $('htag'); ht.textContent = `${S.heat}度 / ${mh}炸`; ht.className = z >= 2 ? 'hot' : '';
+  $('gt').textContent = cn(S.target);
   $('oB').style.width = o.bust + '%'; $('oP').style.width = o.perfect + '%';
   $('oB').textContent = o.bust >= 26 ? `${c.bust}/${c.n} 会炸` : o.bust >= 13 ? `${c.bust}炸` : '';
   $('oP').textContent = o.perfect >= 30 ? `${c.perf}颗×5` : o.perfect >= 13 ? '×5' : '';
-  $('oS').textContent = !o.n ? '袋子空了' : o.bust + o.perfect > 76 ? '' : S.shields.length ? '灭火器护体' : o.bust ? '安全' : o.perfect ? '安全 · 可冲×5' : '安全（不会炸）';
-  $('draw').disabled = play && !o.n; $('draw').className = play ? (z === 3 ? 'beat2' : z === 2 ? 'beat1' : '') : '';
+  $('oS').textContent = !o.n ? '袋子空了' : o.bust + o.perfect > 76 ? '' : S.shields.length ? '灭火器护体' : o.bust ? '安全' : o.perfect ? '安全 · 可冲×5' : '安全';
+  $('draw').disabled = play && !o.n; $('draw').className = play ? (z === 3 ? 'beat2' : (z === 2 || (S.stage === 1 && !S.drawn.length)) ? 'beat1' : '') : '';
   const pd = Core.payDetail(sc, S.target, S.stage, z);
   const payHint = pd.zBonus || pd.over ? `底薪¥${pd.base}${pd.zBonus ? ` + 高温¥${pd.zBonus}` : ''}${pd.over ? ` + 超额¥${pd.over}` : ''}` : `底薪 ¥${pd.base}`;
-  $('cash').innerHTML = ok ? `<span>💰 收工领 ¥${cn(pd.total)}</span><small>${payHint}</small>` : !S.drawn.length ? '<span>先丢煤球烧暖气</span>' : `<span>还差 ${cn(S.target - sc)} 暖气</span><small>现在收工算失败，会扣 1 条命</small>`;
+  $('cash').innerHTML = ok ? `<span>💰 收工领 ¥${cn(pd.total)}</span><small>${payHint}</small>` : !S.drawn.length ? `<span>够 ${cn(S.target)} 就能收工</span>` : `<span>还差 ${cn(S.target - sc)} 才能收工</span>`;
   $('cash').classList.toggle('ok', ok && play);
   $('mods-hud').innerHTML = screen === 'play' ? S.mods.map(m => {
     const left = m === 'cold' ? Math.max(0, 2 - S.drawn.length) : m === 'thermo' ? (S.thermoUsed ? 0 : 1) : null;
@@ -385,27 +371,29 @@ function render() {
     const badge = left > 0 ? `<b>${left}</b>` : '';
     return `<button class="${cls}" data-mod="${m}" data-tip="【锅炉配件】${MODS[m].n}：${MODS[m].d}">${Art.svg(m, 24)}${badge}</button>`;
   }).join('') : '';
-  const left = Object.fromEntries(group(S.pile)), all = group(S.master.concat(S.pile.filter(b => b.temp))), types = all.length; all.sort((a, b) => !left[a[0]] - !left[b[0]]);
-  $('bag').innerHTML = `<div class="cap"><span>袋里还有</span><span>${S.pile.length}个</span></div><div class="sub">随机抽 · 点看介绍</div>` + all.map(([id]) => {
+  const bb = $('bag-btn'); bb.className = c.bust && play ? 'hot' : ''; bb.textContent = c.bust && play ? `🎒 剩${c.n} · ${c.bust}炸` : `🎒 剩 ${c.n} 个`;
+  const sb = $('slot-btn');
+  if (S.slot && play) { sb.className = 'on'; sb.innerHTML = `${Art.svg(S.slot.id, 24)}<span>火钳：点我丢</span>`; } else { sb.className = ''; sb.innerHTML = ''; }
+  const left = Object.fromEntries(group(S.pile)), all = group(S.master.concat(S.pile.filter(b => b.temp))); all.sort((a, b) => !left[a[0]] - !left[b[0]]);
+  $('bag-list').innerHTML = all.map(([id]) => {
     const n = left[id] || 0, br = Core.branches(S, id), cls = !n ? 'gone' : !play ? '' : br.some(r => r.bust) ? 'bust' : br.some(r => r.perfect) ? 'perf' : '', r = br[0];
     const d = br.length > 1 ? '±1度' : deg(r.dh), tag = cls === 'bust' ? ' 炸' : cls === 'perf' ? ' ×5' : '';
-    return `<button class="br ${cls}" data-tip="${about(id)}（点下方「丢一个」随机抽）">${Art.svg(id, 30)}<span><b>${d}</b> 暖气+${Math.round(r.y)}<em>${tag}</em></span><span class="no" style="flex:none">×${n}</span></button>`
-  }).join('') + (S.slot ? `<button id="slot" data-act="slot">${Art.svg(S.slot.id, 28)}<span>火钳夹着<br>点我就丢</span></button>` : '');
-  $('bag').className = types * 41 + 42 + (S.slot ? 46 : 0) > $('bag').clientHeight ? 'tight' : '';
+    return `<button class="br ${cls}" data-tip="${about(id)}">${Art.svg(id, 28)}<span><b>${d}</b> +${Math.round(r.y)}<em>${tag}</em></span><span class="no" style="flex:none">×${n}</span></button>`
+  }).join('');
   guide();
   snd.hum(play && screen === 'play' && z === 3 ? .16 : play && screen === 'play' && z === 2 ? .08 : 0);
 }
 function clearJar() { V.balls = []; V.cracks = null; V.dead = V.boom = 0; V.heat = 0; V.num = 0; V.numTo = null; V.ts = 1; V.beat = 0; $('num').textContent = '0'; $('mid').innerHTML = '' }
 
 /* ---------- 流程 ---------- */
-function start(daily, learn) {
+function start(daily, learn, instant) {
   lesson = !!learn; shopStep = 0; const day = today(); runStartAt = Date.now();
   const stv = daily || learn ? 'iron' : selectedStove, stk = daily || learn ? 0 : selectedStake;
   S = Core.newGame(daily ? Core.hash('daily', day) : (Math.random() * 2 ** 32) >>> 0, daily, lesson, stv, stk); S.day = day; wasLives = S.fuses;
   const m = getMeta(); if (!learn) { m.runs++; saveMeta(m) }
   S.master.forEach(b => discover('ball', b.id)); S.mods.forEach(id => discover('mod', id));
   track('game_start', { stove: stv, stake: stk, daily: !!daily, is_lesson: lesson, run_count: m.runs });
-  if (learn) storyPage(); else dayPage();
+  if (instant) begin(); else if (learn) storyPage(); else dayPage();
 }
 function begin() { $('ov').className = ''; screen = 'play'; lockUntil = 0; clearJar(); busy = false; queued = false; canSkip = false; render(); layout(); guide(); if (S.heat) V.heat = S.heat }
 
@@ -627,6 +615,16 @@ function helpPage() {
   <h2>锅炉配件（永久生效，最多装 3 个）</h2><table>${Object.keys(MODS).map(id => row(id, MODS[id].n, MODS[id].d, '¥' + MODS[id].p)).join('')}</table>
   <button class="alt" data-act="teach">重新玩一遍第 0 天教学</button><button class="go" data-act="close">懂了，回去烧炉</button>`, 'help');
 }
+function menuPage() {
+  back = screen; screen = 'menu'; lockUntil = performance.now() + 200;
+  show(`<h2 style="margin-top:0;text-align:center">炉心临界</h2>
+  <button class="go" data-act="close">继续烧炉</button>
+  <button class="alt" data-act="title">换锅炉 / 选难度</button>
+  <button class="alt" data-act="daily">今日挑战</button>
+  <button class="alt" data-act="meta">图鉴与成就</button>
+  <button class="alt" data-act="help">怎么玩</button>
+  <div class="two"><button class="alt" data-act="mute">${snd.muted ? '🔇 声音：关' : '🔊 声音：开'}</button><button class="alt" data-act="restart">重新开始</button></div>`, 'center');
+}
 function closeHelp() { const b = back; back = null; screen = b; if (b === 'title') title(); else if (b === 'play') { $('ov').className = ''; render() } else title() }
 function shareCard() {
   const c = document.createElement('canvas'); c.width = 720; c.height = 960; const x = c.getContext('2d'), F = (s, t, X, Y, col = INK, al = 'left', fam = '') => { x.font = `800 ${s}px ${fam}${HY}`; x.fillStyle = col; x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillText(t, X, Y) }, win = screen === 'win';
@@ -643,11 +641,16 @@ function shareCard() {
 function act(a, el) {
   const i = +el?.dataset.i;
   if (a === 'slot') return doDraw(true);
-  if (a === 'skip') { track('lesson_skip', { step: screen === 'shop' ? 5 + shopStep : S.drawn.length }); endLesson(); if (S.stage === 0) return start(false, false); return guide() }
+  if (a === 'bagOpen') { $('bag-pop').classList.add('on'); return }
+  if (a === 'bagClose') { $('bag-pop').classList.remove('on'); return }
+  if (a === 'menu') { if (screen === 'play' && busy) return; return menuPage() }
+  if (a === 'mute') { snd.toggle(); return menuPage() }
+  if (a === 'restart') { snd.slam(2); return start(false, false, true) }
+  if (a === 'skip') { track('lesson_skip', { step: screen === 'shop' ? 5 + shopStep : S.drawn.length }); endLesson(); if (S.stage === 0) return start(false, false, true); return guide() }
   if (a === 'tutNext') { shopStep = Math.min(1, shopStep + 1); snd.buy(); return shop(true) }
   if (a === 'shopTip') { store.set('shopTip', true); return shop(true) }
   if (performance.now() < lockUntil) return;
-  if (a === 'play') { snd.slam(3); start(false, !store.get('taught6', false)) }
+  if (a === 'play') { snd.slam(3); start(false, false, true) }
   else if (a === 'teach') { snd.slam(3); start(false, true) }
   else if (a === 'daily') { snd.slam(3); start(true) }
   else if (a === 'day') { snd.slam(1); dayPage() }
@@ -703,6 +706,5 @@ document.addEventListener('visibilitychange', () => {
     track('page_leave', { stay_sec: Math.max(1, Math.round((Date.now() - openAt) / 1000)), screen, day: S?.stage ?? 0 });
   } else openAt = Date.now();
 });
-$('mute').textContent = snd.muted ? '×' : '♪';
 const _m0 = getMeta(); track('app_open', { is_new_user: _m0.runs === 0, best_day: _m0.bestDay, wins: _m0.wins });
-title(); requestAnimationFrame(frame); document.fonts?.load('20px HY', '炉').catch(() => {});
+start(false, false, true); requestAnimationFrame(frame); document.fonts?.load('20px HY', '炉').catch(() => {});
