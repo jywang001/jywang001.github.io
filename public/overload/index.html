@@ -13,7 +13,8 @@ html,body{height:100%;overflow:hidden;background:#24483b;color:var(--k);font-fam
 body{display:grid;place-items:center}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;padding:0}
 button:focus-visible{outline:3px solid #2f6fb0;outline-offset:2px}
-.hy,h1,h2,#draw .t,#cash,.go,.alt,#say b.n,.big,.no{font-family:HY,"PingFang SC",sans-serif;font-weight:400}
+.big,.no,#num,.cal .d,.stats b,.price{font-family:HY,"PingFang SC",sans-serif;font-weight:400}
+.hy,h1,h2,#draw .t,#cash,.go,.alt,#say b.n{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-weight:800}
 .ic{display:block;flex:none}
 #app{position:relative;width:min(100vw,440px);height:min(100dvh,860px);display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(var(--wall) 0 58%,var(--k) 58% calc(58% + 3px),var(--dado) calc(58% + 3px));padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 @media(min-width:480px) and (min-height:600px){#app{outline:5px solid var(--k)}}
@@ -35,7 +36,7 @@ header{padding:10px 14px 0;display:grid;gap:6px}
 #bar.ok i{background:#4b9a6f}
 main{flex:1;min-height:0;display:flex}
 #jar{flex:1;position:relative}
-#bag{width:146px;margin:6px 10px 4px 0;display:flex;flex-direction:column;gap:3px;overflow-y:auto;scrollbar-width:none;justify-content:safe center}
+#bag{width:154px;margin:6px 10px 4px 0;display:flex;flex-direction:column;gap:3px;overflow-y:auto;scrollbar-width:none;justify-content:safe center}
 #bag .cap{font-size:13px;font-weight:700;display:flex;justify-content:space-between;padding:0 4px}
 .br{display:flex;align-items:center;gap:6px;width:100%;border-radius:9px;padding:2px 7px 2px 3px;border:1.5px dashed rgba(29,26,22,.22);text-align:left;background:rgba(251,247,234,.78)}
 .br span{flex:1;font-size:13px;line-height:1.15;font-weight:700}.br span b{display:block;font-size:14px}
@@ -77,8 +78,9 @@ footer{padding:0 14px 14px;display:grid;gap:9px}
 #oB{background:var(--red);color:#fff}#oP{background:var(--yel)}#oS{flex:1}
 #draw.beat1{animation:beat 1s infinite}#draw.beat2{animation:beat .6s infinite}
 #draw:disabled{background:#8d8375;animation:none}
-#cash{height:54px;border-radius:14px;border:3px solid var(--k);font-size:19px;background:#7e9c8e;color:#173a2d;transition:background .2s}
-#cash.ok{background:var(--yel);color:var(--k);font-size:21px}
+#cash{min-height:56px;border-radius:14px;border:3px solid var(--k);font-size:17px;line-height:1.2;padding:5px 10px;background:#7e9c8e;color:#173a2d;transition:background .2s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#cash small{font-size:11.5px;font-weight:700;opacity:.85}
+#cash.ok{background:var(--yel);color:var(--k);font-size:19px}
 #app.wait footer{opacity:.3}#app.wait .br{background:rgba(251,247,234,.6)}
 #halo{position:absolute;z-index:26;border:4px solid var(--blue);border-radius:16px;pointer-events:none;display:none;animation:halo .6s infinite alternate}
 #mid{position:absolute;z-index:20;left:0;right:0;top:17%;pointer-events:none;display:grid;gap:8px;justify-items:center;text-align:center;padding:0 16px}
@@ -93,7 +95,7 @@ footer{padding:0 14px 14px;display:grid;gap:9px}
 #ov h2{font-size:26px;line-height:1.2}
 #ov p{font-size:16px;line-height:1.5;font-weight:500}
 #ov .sp{flex:1}
-.go{position:relative;flex:none;min-height:68px;border-radius:14px;border:3px solid var(--k);background:var(--blue);color:#fff;font-size:25px;letter-spacing:1px}
+.go{position:relative;flex:none;min-height:64px;border-radius:14px;border:3px solid var(--k);background:var(--blue);color:#fff;font-size:21px;letter-spacing:.5px;padding:8px 14px}
 .alt{flex:none;min-height:50px;border-radius:14px;border:3px solid var(--k);background:var(--white);font-size:18px}
 #ov.title{background:none;justify-content:flex-end}
 #app.title header,#app.title #bag,#app.title #hud-score,#app.title #bet,#app.title #say,#app.title footer{visibility:hidden}
@@ -196,5 +198,5 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-weight:600;backgro
  </footer>
  <div id="mid"></div><div id="ov"></div><div id="halo"></div><div id="tip"></div><div id="ach-toast"></div><canvas id="fx"></canvas>
 </div>
-<script src="core.js?v=8"></script><script src="art.js?v=8"></script><script src="game.js?v=8"></script>
+<script src="core.js?v=9"></script><script src="art.js?v=9"></script><script src="game.js?v=9"></script>
 </body></html>
