@@ -329,7 +329,17 @@ function hint() {
   if (!c.bust) return ok ? '够了！可收工，再丢也炸不了' : '安全，放心丢！';
   return ok ? `<b>${c.bust}/${c.n} 会炸</b>，见好就收还是再赌？` : `<b>${c.bust}/${c.n} 会炸</b>，还差 ${cn(left)}`;
 }
-function teach() { return null; }
+function teach() {
+  if (S.stage !== 0) return null;
+  if (S.attempt > 1) return S.drawn.length ? null : ['#lives', '扣了 1 条命', `还剩 ${S.fuses} 条命，当天重来，袋子和钱都在`];
+  return [
+    ['#draw', '1/5 · 丢煤球烧暖气', '点<b>「丢煤球」</b>随机抽球进炉，超 <b>10度</b> 就炸！'],
+    ['#hud-score', '2/5 · 烧够暖气领钱', '升了 <b>+3度</b>、烧出 <b>35</b>！够 <b>60</b> 就能收工，再丢！'],
+    ['#bag-btn', '3/5 · 点 🎒 看剩余球', '还差 5 达标！点右上角 <b>🎒</b> 可随时看袋里剩啥球，继续丢'],
+    ['#jar', '4/5 · 越热暖气越翻倍', '够 60 了！但 <b>8度×2、10度×5</b>（高温还多发奖金），再赌一个？'],
+    ['#hud-score', '5/5 · 翻倍了！冲 10度×5', '8度暖气瞬间 <b>×2 变 170</b>！再丢一颗冲 <b>10度×5</b>！'],
+  ][S.drawn.length];
+}
 function halo(sel) {
   const el = sel && document.querySelector(sel), h = $('halo'); if (!el) { h.style.display = 'none'; return }
   const a = $('app').getBoundingClientRect(), r = el.getBoundingClientRect(), p = sel === '#jar' ? -2 : 4;
@@ -341,7 +351,7 @@ function guide() {
   $('say').innerHTML = t ? `<span><span class="t-h">${t[1]}</span>${t[2]}</span><button data-act="skip">跳过教学</button>` : `<span>${hint()}</span>`; if ($('jar').clientHeight !== guide.h) { guide.h = $('jar').clientHeight; layout() }
   halo(t && t[0]);
 }
-function endLesson() { lesson = false; store.set('taught6', true); halo() }
+function endLesson() { lesson = false; store.set('taught7', true); halo() }
 
 let wasLives = 3;
 function render() {
@@ -564,7 +574,7 @@ function title() {
   screen = 'title'; lesson = false; S = Core.newGame(1, false, false, selectedStove, selectedStake); S.heat = 7; S.phase = 'TITLE'; clearJar(); render(); layout();
   ['s1', 'ice', 's3', 'heavy', 's2', 's4', 'quantum'].forEach((id, i) => V.balls.push({ id, x: J.x + 24 + i * 22, y: J.y + 20 + i * 6, vx: 0, vy: 0 }));
   const m = getMeta(), b = Math.max(store.get('day2', 0), m.bestDay), d = store.get('daily2', {});
-  const isFresh = m.runs === 0 && !store.get('taught6', false);
+  const isFresh = m.runs === 0 && !store.get('taught7', false);
   const stoveCards = Object.keys(STOVES).map(id => {
     const stv = STOVES[id], ok = isStoveUnlocked(id, m), on = selectedStove === id, stk = m.stickers?.[id];
     const sticker = stk != null ? `<span class="stk" title="已通关${STAKES[stk].n}">${STAKES[stk].b}</span>` : '';
@@ -651,7 +661,7 @@ function act(a, el) {
   if (a === 'shopTip') { store.set('shopTip', true); return shop(true) }
   if (performance.now() < lockUntil) return;
   if (a === 'play') { snd.slam(3); start(false, false, true) }
-  else if (a === 'teach') { snd.slam(3); start(false, true) }
+  else if (a === 'teach') { snd.slam(3); start(false, true, true) }
   else if (a === 'daily') { snd.slam(3); start(true) }
   else if (a === 'day') { snd.slam(1); dayPage() }
   else if (a === 'storyGo') { snd.slam(2); begin() }
@@ -674,7 +684,7 @@ function act(a, el) {
   else if (a === 'back') endPage(...endPage.args);
   else if (a === 'endless') { S.endless = true; shop() }
   else if (a === 'next') {
-    if (S.stage === 0) { endLesson(); track('lesson_done', { shop_step: shopStep }); snd.slam(2); return start(false, false) }
+    if (S.stage === 0) { endLesson(); track('lesson_done', { shop_step: shopStep }); snd.slam(2); return start(false, false, true) }
     if (lesson) endLesson(); track('shop_action', { action: 'next_day', day: S.stage, credits_left: S.credits, bag_size: S.master.length, mods_count: S.mods.length }); snd.slam(2); S = Core.nextStage(S); dayPage();
   }
   else if (a === 'ball') { const id = S.offers.balls[i]; if (id && buy(Core.buyBall(S, i), 'buy', el)) { discover('ball', id); if (S.stage > 0) checkAch(getMeta(), { credits: S.credits }); lastBought = id; if (S.stage === 0 && shopStep === 0) shopStep = 1; track('shop_action', { action: 'buy_ball', item_id: id, day: S.stage, credits_left: S.credits, bag_size: S.master.length }); shop(true); tip(`✅ 「${BALLS[id].n}」已放进下方袋子！以后每天都能抽到`, 2400); lastBought = '' } }
@@ -707,4 +717,4 @@ document.addEventListener('visibilitychange', () => {
   } else openAt = Date.now();
 });
 const _m0 = getMeta(); track('app_open', { is_new_user: _m0.runs === 0, best_day: _m0.bestDay, wins: _m0.wins });
-start(false, false, true); requestAnimationFrame(frame); document.fonts?.load('20px HY', '炉').catch(() => {});
+start(false, !store.get('taught7', false), true); requestAnimationFrame(frame); document.fonts?.load('20px HY', '炉').catch(() => {});
