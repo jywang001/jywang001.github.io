@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>炉心临界 · 开发者数据后台</title>
+<style>
+:root{--k:#1d1a16;--bg:#efe6cf;--card:#fbf7ea;--green:#2f6b55;--red:#d8392b;--yel:#f0b429;--blue:#2a5d8c;--mut:#6d6353}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--k);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;min-height:100vh;padding:18px 14px 48px}
+.wrap{max-width:1080px;margin:0 auto;display:grid;gap:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--green);color:#fff;border:3px solid var(--k);border-radius:14px;padding:14px 18px;box-shadow:0 4px 0 var(--k)}
+.top h1{font-size:22px;letter-spacing:.5px;display:flex;align-items:center;gap:10px}
+.top h1 span{font-size:12px;background:var(--yel);color:var(--k);padding:2px 8px;border-radius:99px;font-weight:800;border:2px solid var(--k)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-size:13px;font-weight:700;padding:7px 13px;border-radius:10px;border:2.5px solid var(--k);background:var(--card);color:var(--k);cursor:pointer;transition:transform .1s}
+.btn:active{transform:translateY(2px)}
+.btn.on{background:var(--yel)}
+.btn.red{background:var(--red);color:#fff}
+.btn.blue{background:var(--blue);color:#fff}
+.card{background:var(--card);border:2.5px solid var(--k);border-radius:14px;padding:16px;box-shadow:0 3px 0 rgba(29,26,22,.14)}
+.card h2{font-size:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.card h2 small{font-size:12px;color:var(--mut);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.kpi{background:var(--card);border:2.5px solid var(--k);border-radius:14px;padding:14px 15px;box-shadow:0 3px 0 rgba(29,26,22,.14)}
+.kpi .l{font-size:12.5px;font-weight:700;color:var(--mut)}
+.kpi .v{font-size:30px;font-weight:900;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--mut);font-weight:600}
+.kpi.hi{background:#ffe9a6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:780px){.grid2{grid-template-columns:1fr}}
+.chart{width:100%;height:200px;display:block}
+.funnel{display:grid;gap:9px}
+.f-row{display:grid;grid-template-columns:130px 1fr 78px;align-items:center;gap:10px;font-size:13px;font-weight:700}
+.f-bar{height:24px;background:#e4dcc8;border:2px solid var(--k);border-radius:8px;overflow:hidden;position:relative}
+.f-bar i{display:block;height:100%;background:var(--blue);transition:width .4s}
+.f-bar.red i{background:var(--red)}
+.f-bar.gold i{background:var(--yel)}
+.f-bar.green i{background:var(--green)}
+.f-val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ret{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.ret>div{background:#efe6cf;border:2px solid var(--k);border-radius:11px;padding:12px 8px}
+.ret b{display:block;font-size:26px;font-weight:900;color:var(--green)}
+.ret span{font-size:12px;color:var(--mut);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1.5px solid rgba(29,26,22,.15)}
+th{font-size:12px;color:var(--mut);font-weight:700}
+.pill{display:inline-block;padding:2px 7px;border-radius:99px;font-size:11.5px;font-weight:800;border:1.5px solid var(--k);background:#efe6cf}
+.pill.pass{background:#b8dec4}.pill.boom{background:#f7c5bc;color:#8a160d}.pill.buy{background:#ffe9a6}
+.login{max-width:460px;margin:48px auto;display:grid;gap:14px}
+.login h1{font-size:26px;text-align:center}
+.login p{font-size:14px;line-height:1.55;color:var(--mut)}
+.field{display:grid;gap:5px}
+.field label{font-size:13px;font-weight:700}
+.field input{font:inherit;font-size:14px;padding:10px 12px;border-radius:10px;border:2.5px solid var(--k);background:#fff}
+.err{background:#f7d9cf;border:2px solid var(--red);color:#8a160d;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;display:none}
+.err.on{display:block}
+.muted{color:var(--mut);font-size:13px;text-align:center;padding:18px 0}
+a{color:var(--blue);font-weight:700}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<script>
+const NAMES = {
+  s1:'小煤球', s2:'中煤球', s3:'大煤球', s4:'旺煤球', ice:'冰块', zero:'慢煤球', temper:'湿毛巾', heavy:'汽油桶',
+  core:'鼓风机', twin:'镜子', cata:'火柴', reso:'后劲煤', quantum:'骰子', insure:'灭火器', steam:'蒸汽阀', gold:'金矿石', snow:'雪球', nitro:'助燃剂',
+  valve:'加厚炉壁', salvage:'废铁回收', cold:'小风门', perfect:'急救包', magnet:'火钳', chain:'连环扣', thermo:'稳压表', piggy:'存钱罐', combo:'余热炉', icebox:'保温箱',
+  iron:'老式铁炉', copper:'稳压铜炉', steel:'高压钢炉'
+};
+const EV_CN = {
+  app_open:'打开首页', game_start:'开始游戏', lesson_step:'第0天教学步', lesson_skip:'跳过教学', lesson_done:'完成第0天',
+  round_end:'单天结算', shop_action:'杂货铺操作', run_end:'整局结束', again_click:'点再来一次',
+  share_card:'生成成绩图', meta_open:'看图鉴成就', ach_unlock:'解锁成就', stove_select:'切换锅炉', help_open:'看怎么玩', page_leave:'离开页面'
+};
+const nm = id => NAMES[id] || id || '-';
+const pct = (a, b) => b ? (a / b * 100).toFixed(1) + '%' : '0%';
+const sec = s => { s = Math.round(s || 0); return s >= 60 ? `${Math.floor(s/60)}分${s%60}秒` : `${s}秒`; };
+
+let cfg = JSON.parse(localStorage.getItem('ovl_dev_cfg') || 'null') || { host: 'https://us.posthog.com', projectId: '825532', key: '' };
+let days = 14, loading = false;
+
+async function hogql(query) {
+  const res = await fetch(`${cfg.host.replace(/\/$/, '')}/api/projects/${cfg.projectId}/query/`, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${cfg.key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: { kind: 'HogQLQuery', query } })
+  });
+  if (!res.ok) {
+    const t = await res.text().catch(() => '');
+    throw new Error(`HTTP ${res.status} ${t.slice(0, 140)}`);
+  }
+  const j = await res.json();
+  return j.results || [];
+}
+
+function renderLogin(errMsg = '') {
+  document.getElementById('app').innerHTML = `
+    <div class="card login">
+      <h1>🔥 炉心临界 · 开发者后台</h1>
+      <p>输入你的 PostHog <b>Personal API Key</b>（仅保存在你本地浏览器，绝不上传）。<br>
+      获取方式：打开 <a href="https://us.posthog.com/settings/user-api-keys" target="_blank" rel="noreferrer">PostHog Personal API Keys</a> → Create personal API key → 勾选 <code>query:read</code> 即可。</p>
+      <div id="err" class="err ${errMsg ? 'on' : ''}">${errMsg}</div>
+      <div class="field"><label>Personal API Key (phx_ 开头)</label><input id="k" type="password" placeholder="phx_xxxxxxxxxxxxxxxx" value="${cfg.key || ''}"></div>
+      <div class="field"><label>PostHog Project ID</label><input id="pid" value="${cfg.projectId || '825532'}"></div>
+      <div class="field"><label>PostHog Host</label><input id="host" value="${cfg.host || 'https://us.posthog.com'}"></div>
+      <button class="btn blue" id="go" style="padding:11px;font-size:15px">登录数据大屏</button>
+      <p style="text-align:center"><a href="../">← 返回《炉心临界》游戏</a></p>
+    </div>`;
+  document.getElementById('go').onclick = async () => {
+    cfg.key = document.getElementById('k').value.trim();
+    cfg.projectId = document.getElementById('pid').value.trim() || '825532';
+    cfg.host = document.getElementById('host').value.trim() || 'https://us.posthog.com';
+    if (!cfg.key) return renderLogin('请先填入 phx_ 开头的 Personal API Key');
+    localStorage.setItem('ovl_dev_cfg', JSON.stringify(cfg));
+    loadDashboard();
+  };
+}
+
+function svgTrend(rows) {
+  if (!rows.length) return '<div class="muted">暂无每日趋势数据</div>';
+  const W = 520, H = 190, P = 28, R = 14, B = 28;
+  const maxU = Math.max(5, ...rows.map(r => Math.max(r[1], r[2])));
+  const xAt = i => P + (rows.length === 1 ? (W - P - R) / 2 : i / (rows.length - 1) * (W - P - R));
+  const yAt = v => H - B - (v / maxU) * (H - B - 16);
+  const line = idx => rows.map((r, i) => `${i ? 'L' : 'M'}${xAt(i).toFixed(1)},${yAt(r[idx]).toFixed(1)}`).join(' ');
+  const dots = (idx, col) => rows.map((r, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(r[idx]).toFixed(1)}" r="4" fill="${col}" stroke="#1d1a16" stroke-width="1.8"><title>${r[0]}：${idx===1?'独立玩家':'开局数'} ${r[idx]}</title></circle>`).join('');
+  const labels = rows.map((r, i) => (rows.length <= 10 || i % Math.ceil(rows.length / 7) === 0 || i === rows.length - 1) ? `<text x="${xAt(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6d6353">${String(r[0]).slice(5)}</text>` : '').join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">
+    <line x1="${P}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#1d1a16" stroke-width="1.5"/>
+    <text x="${P-4}" y="20" text-anchor="end" font-size="11" fill="#6d6353">${maxU}</text>
+    <text x="${P-4}" y="${H-B}" text-anchor="end" font-size="11" fill="#6d6353">0</text>
+    <path d="${line(2)}" fill="none" stroke="#f0b429" stroke-width="3" stroke-linejoin="round"/>
+    <path d="${line(1)}" fill="none" stroke="#2f6b55" stroke-width="3" stroke-linejoin="round"/>
+    ${dots(2, '#f0b429')}${dots(1, '#2f6b55')}${labels}
+  </svg>
+  <div style="display:flex;gap:14px;justify-content:center;font-size:12px;font-weight:700;margin-top:2px">
+    <span><i style="display:inline-block;width:10px;height:10px;background:#2f6b55;border:1.5px solid #1d1a16;border-radius:50%;margin-right:4px"></i>每日独立玩家 (DAU)</span>
+    <span><i style="display:inline-block;width:10px;height:10px;background:#f0b429;border:1.5px solid #1d1a16;border-radius:50%;margin-right:4px"></i>每日开局数</span>
+  </div>`;
+}
+
+async function loadDashboard() {
+  if (loading) return;
+  loading = true;
+  const app = document.getElementById('app');
+  app.innerHTML = `<div class="top"><h1>🔥 炉心临界 · 开发者后台 <span>加载中...</span></h1></div><div class="card"><div class="muted">正在从 PostHog 拉取实时数据...</div></div>`;
+  const where = days > 0 ? `timestamp >= now() - INTERVAL ${days} DAY` : `timestamp >= '2025-01-01'`;
+  try {
+    const [kpiRes, trendRes, retRes, funnelRes, dayBoomRes, shopRes, recentRes] = await Promise.all([
+      // 1. Core KPIs
+      hogql(`SELECT
+        uniqIf(distinct_id, event = 'app_open') AS uv,
+        uniqIf(distinct_id, event = 'app_open' AND toDate(timestamp) = today()) AS dau_today,
+        countIf(event = 'game_start') AS starts,
+        countIf(event = 'run_end') AS runs_ended,
+        countIf(event = 'run_end' AND properties.win = 'true') AS wins,
+        round(avgIf(toFloat64OrZero(toString(properties.duration_sec)), event = 'run_end' AND toFloat64OrZero(toString(properties.duration_sec)) > 0), 1) AS avg_run_sec,
+        countIf(event = 'again_click') AS agains,
+        round(avgIf(toFloat64OrZero(toString(properties.stay_sec)), event = 'page_leave' AND toFloat64OrZero(toString(properties.stay_sec)) > 0), 1) AS avg_stay_sec,
+        countIf(event = 'share_card') AS shares
+        FROM events WHERE ${where}`),
+      // 2. Daily DAU & Starts
+      hogql(`SELECT toString(toDate(timestamp)) AS d, uniqIf(distinct_id, event = 'app_open') AS dau, countIf(event = 'game_start') AS starts
+        FROM events WHERE ${where} GROUP BY d ORDER BY d ASC`),
+      // 3. Retention D1 / D3 / D7
+      hogql(`WITH first_day AS (
+          SELECT distinct_id, min(toDate(timestamp)) AS d0 FROM events WHERE event = 'app_open' GROUP BY distinct_id
+        ), visits AS (
+          SELECT DISTINCT distinct_id, toDate(timestamp) AS dv FROM events WHERE event = 'app_open'
+        )
+        SELECT
+          countIf(d0 <= today() - 1) AS c1,
+          countIf(d0 <= today() - 1 AND (distinct_id, d0 + 1) IN (SELECT distinct_id, dv FROM visits)) AS r1,
+          countIf(d0 <= today() - 3) AS c3,
+          countIf(d0 <= today() - 3 AND (distinct_id, d0 + 3) IN (SELECT distinct_id, dv FROM visits)) AS r3,
+          countIf(d0 <= today() - 7) AS c7,
+          countIf(d0 <= today() - 7 AND (distinct_id, d0 + 7) IN (SELECT distinct_id, dv FROM visits)) AS r7
+        FROM first_day`),
+      // 4. Onboarding Funnel
+      hogql(`SELECT
+        uniqIf(distinct_id, event = 'app_open') AS s1,
+        uniqIf(distinct_id, event = 'game_start') AS s2,
+        uniqIf(distinct_id, event = 'lesson_step' AND toInt64OrZero(toString(properties.step)) >= 1) AS s3,
+        uniqIf(distinct_id, event = 'lesson_done' OR (event = 'round_end' AND toInt64OrZero(toString(properties.day)) = 0 AND properties.result = 'pass')) AS s4,
+        uniqIf(distinct_id, event = 'round_end' AND toInt64OrZero(toString(properties.day)) = 1 AND properties.result = 'pass') AS s5
+        FROM events WHERE ${where}`),
+      // 5. Boom & Pass by Day 1..10
+      hogql(`SELECT toInt64OrZero(toString(properties.day)) AS d,
+        countIf(properties.result = 'boom') AS booms,
+        countIf(properties.result = 'pass') AS passes
+        FROM events WHERE ${where} AND event = 'round_end' AND toInt64OrZero(toString(properties.day)) BETWEEN 1 AND 10
+        GROUP BY d ORDER BY d ASC`),
+      // 6. Shop Popularity
+      hogql(`SELECT toString(properties.action) AS act, toString(properties.item_id) AS item, count() AS cnt
+        FROM events WHERE ${where} AND event = 'shop_action' AND properties.action IN ('buy_ball','buy_mod','purge')
+        GROUP BY act, item ORDER BY cnt DESC LIMIT 20`),
+      // 7. Recent 25 events
+      hogql(`SELECT formatDateTime(timestamp, '%m-%d %H:%i:%S') AS t, substring(distinct_id, 1, 8) AS u, event,
+        toString(properties.day), toString(properties.result), toString(properties.item_id), toString(properties.action), toString(properties.heat), toString(properties.score)
+        FROM events WHERE ${where} ORDER BY timestamp DESC LIMIT 25`)
+    ]);
+
+    const [uv=0, dauToday=0, starts=0, runsEnded=0, wins=0, avgRunSec=0, agains=0, avgStaySec=0, shares=0] = kpiRes[0] || [];
+    const [c1=0, r1=0, c3=0, r3=0, c7=0, r7=0] = retRes[0] || [];
+    const [f1=0, f2=0, f3=0, f4=0, f5=0] = funnelRes[0] || [];
+
+    const funnelItems = [
+      ['1. 打开首页', f1, ''],
+      ['2. 点击开始烧炉', f2, ''],
+      ['3. 第0天迈出第1抽', f3, 'gold'],
+      ['4. 完成第0天教学', f4, 'gold'],
+      ['5. 过关正式第1天', f5, 'green'],
+    ];
+    const maxBoom = Math.max(1, ...dayBoomRes.map(r => r[1]));
+    const buyBalls = shopRes.filter(r => r[0] === 'buy_ball').slice(0, 6);
+    const buyMods = shopRes.filter(r => r[0] === 'buy_mod').slice(0, 6);
+    const purges = shopRes.filter(r => r[0] === 'purge').slice(0, 5);
+
+    app.innerHTML = `
+      <div class="top">
+        <h1>🔥 炉心临界 · 开发者后台 <span>Project #${cfg.projectId}</span></h1>
+        <div class="bar">
+          ${[7, 14, 30, 0].map(d => `<button class="btn ${days===d?'on':''}" data-d="${d}">${d?`近 ${d} 天`:'全部'}</button>`).join('')}
+          <button class="btn blue" id="refresh">刷新</button>
+          <a class="btn" href="../" style="text-decoration:none">去游戏</a>
+          <button class="btn red" id="logout">退出</button>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi hi"><div class="l">总独立玩家 (UV)</div><div class="v">${uv}</div><div class="s">今日活跃 DAU：${dauToday}</div></div>
+        <div class="kpi"><div class="l">总开局数</div><div class="v">${starts}</div><div class="s">已完赛局数：${runsEnded}</div></div>
+        <div class="kpi"><div class="l">通关率</div><div class="v">${pct(wins, runsEnded)}</div><div class="s">通关 ${wins} / 完赛 ${runsEnded}</div></div>
+        <div class="kpi"><div class="l">再来一局率</div><div class="v">${pct(agains, runsEnded)}</div><div class="s">点重开 ${agains} 次</div></div>
+        <div class="kpi"><div class="l">平均单局时长</div><div class="v">${sec(avgRunSec)}</div><div class="s">页面停留：${sec(avgStaySec)}</div></div>
+        <div class="kpi"><div class="l">成绩图分享</div><div class="v">${shares}</div><div class="s">裂变传播意愿</div></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card"><h2>📈 每日活跃与开局趋势 <small>${days?`近 ${days} 天`:'全部时间'}</small></h2>${svgTrend(trendRes)}</div>
+        <div class="card">
+          <h2>🧲 玩家留存率 <small>按首次打开首页计算</small></h2>
+          <div class="ret">
+            <div><b>${pct(r1, c1)}</b><span>次日留存 (${r1}/${c1})</span></div>
+            <div><b>${pct(r3, c3)}</b><span>3日留存 (${r3}/${c3})</span></div>
+            <div><b>${pct(r7, c7)}</b><span>7日留存 (${r7}/${c7})</span></div>
+          </div>
+          <h2 style="margin-top:16px">🎯 新手转化漏斗 <small>独立玩家数</small></h2>
+          <div class="funnel">
+            ${funnelItems.map(([label, val, cls]) => `<div class="f-row"><span>${label}</span><div class="f-bar ${cls}"><i style="width:${f1 ? Math.round(val/f1*100) : 0}%"></i></div><span class="f-val">${val} (${pct(val, f1)})</span></div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>💥 第 1~10 天炸炉分布 <small>看哪天最容易卡关</small></h2>
+          ${dayBoomRes.length ? `<div class="funnel">${dayBoomRes.map(([d, b, p]) => `<div class="f-row"><span>第 ${d} 天</span><div class="f-bar red"><i style="width:${Math.round(b/maxBoom*100)}%"></i></div><span class="f-val">炸${b} / 过${p}</span></div>`).join('')}</div>` : '<div class="muted">暂无单天结算数据</div>'}
+        </div>
+        <div class="card">
+          <h2>🛒 杂货铺偏好榜 <small>道具 / 配件 / 删球</small></h2>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div>
+              <div style="font-size:12px;font-weight:800;color:var(--mut);margin-bottom:6px">最爱买的道具</div>
+              ${buyBalls.length ? buyBalls.map(r => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed rgba(29,26,22,.15);font-size:13px"><b>${nm(r[1])}</b><span>${r[2]} 次</span></div>`).join('') : '<div class="muted">暂无</div>'}
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:800;color:var(--mut);margin-bottom:6px">最爱装的配件</div>
+              ${buyMods.length ? buyMods.map(r => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed rgba(29,26,22,.15);font-size:13px"><b>${nm(r[1])}</b><span>${r[2]} 次</span></div>`).join('') : '<div class="muted">暂无</div>'}
+            </div>
+          </div>
+          ${purges.length ? `<div style="margin-top:10px;font-size:12.5px"><b>最常被删掉的球：</b>${purges.map(r => `${nm(r[1])}(${r[2]})`).join(' · ')}</div>` : ''}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>⚡ 最近 25 条实时玩家行为 <small>最新在上</small></h2>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>时间 (UTC)</th><th>玩家</th><th>行为</th><th>详情</th></tr></thead>
+          <tbody>
+            ${recentRes.length ? recentRes.map(([t, u, ev, day, res, item, act, heat, sc]) => {
+              const cls = res === 'pass' ? 'pass' : res === 'boom' ? 'boom' : act?.startsWith('buy') ? 'buy' : '';
+              const detail = [day ? `第${day}天` : '', res === 'pass' ? '过关' : res === 'boom' ? '炸炉' : res === 'low' ? '未达标' : '', heat ? `${heat}度` : '', sc && sc !== '0' ? `🔥${sc}` : '', act ? act.replace('buy_ball','买道具').replace('buy_mod','装配件').replace('purge','删球').replace('reroll','换货').replace('next_day','去下天') : '', item ? nm(item) : ''].filter(Boolean).join(' · ');
+              return `<tr><td>${t}</td><td><code>${u}</code></td><td><span class="pill ${cls}">${EV_CN[ev] || ev}</span></td><td>${detail || '-'}</td></tr>`;
+            }).join('') : '<tr><td colspan="4" class="muted">暂无事件</td></tr>'}
+          </tbody>
+        </table>
+        </div>
+      </div>`;
+
+    app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { days = +b.dataset.d; loadDashboard(); });
+    document.getElementById('refresh').onclick = loadDashboard;
+    document.getElementById('logout').onclick = () => { cfg.key = ''; localStorage.removeItem('ovl_dev_cfg'); renderLogin(); };
+  } catch (e) {
+    renderLogin('拉取数据失败：' + e.message + '（请检查 Personal API Key 是否有效并勾选了 query:read 权限）');
+  } finally {
+    loading = false;
+  }
+}
+
+if (cfg.key) loadDashboard(); else renderLogin();
+</script>
+</body>
+</html>
