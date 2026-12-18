@@ -45,7 +45,7 @@ const track = (() => {
 /* ---------- 局外成长：图鉴、成就、锅炉解锁 ---------- */
 const ACH = [
   { id: 'first_perf', n: '临界大师', d: '首次「正好烧到顶」×5 过关' },
-  { id: 'score_1k', n: '千分炉王', d: '单日总分突破 1,000 分' },
+  { id: 'score_1k', n: '千热炉王', d: '单炉烧出超过 🔥1,000 暖气' },
   { id: 'streak_2', n: '手感发烫', d: '连续 2 天「正好烧到顶」过关' },
   { id: 'day_5', n: '老练司炉', d: '到达第 5 天 · 解锁「稳压铜炉」' },
   { id: 'boom_5', n: '爆破专家', d: '累计炸炉 5 次，越炸越稳' },
@@ -195,7 +195,7 @@ function step(dt, real) {
   if (S) {
     V.heat += (S.heat - V.heat) * Math.min(1, dt * 9);
     const goal = V.numTo ?? Core.scoreOf(S), p = V.num; V.num += (goal - V.num) * Math.min(1, real * 12); if (Math.abs(goal - V.num) < .6) V.num = goal;
-    if (Math.round(p) !== Math.round(V.num)) $('num').textContent = Math.round(V.num).toLocaleString();
+    if (Math.round(p) !== Math.round(V.num)) $('num').textContent = '🔥' + Math.round(V.num).toLocaleString();
     const hot = S.phase === 'PLAYING' && screen === 'play' ? Core.zone(S.heat, S.maxHeat) : 1;
     if (hot >= 2) { V.beat -= real; if (V.beat <= 0) { V.beat = hot === 3 ? .6 : 1; snd.beat(hot === 3); shake(hot === 3 ? 3 : 1.2); smoke(hot * 2) } }
     if (Math.random() < dt * (screen === 'title' ? 4 : V.heat > .5 ? 1.5 : 0)) smoke(1);
@@ -276,12 +276,12 @@ function paint() {
 }
 
 /* ---------- 界面 ---------- */
-let S = null, busy = false, queued = false, skipFn = null, canSkip = false, burning = false, pickMod = false, lockUntil = 0, screen = 'title', lesson = false, shopStep = 0, back = null, runStartAt = 0, openAt = Date.now(), selectedStove = store.get('stove', 'iron');
+let S = null, busy = false, queued = false, skipFn = null, canSkip = false, burning = false, pickMod = false, lockUntil = 0, screen = 'title', lesson = false, shopStep = 0, lastBought = '', back = null, runStartAt = 0, openAt = Date.now(), selectedStove = store.get('stove', 'iron');
 if (!STOVES[selectedStove] || !isStoveUnlocked(selectedStove)) selectedStove = 'iron';
 const order = Object.keys(BALLS), group = a => order.map(id => [id, a.filter(b => b.id === id).length]).filter(x => x[1]);
 const deg = h => h > 0 ? `+${h}度` : h < 0 ? `−${-h}度` : '0度', cn = n => n.toLocaleString();
-// 每样东西写清楚：升几度、得几分
-const baseLine = id => id === 'twin' ? '复制上一个' : id === 'quantum' ? '+1或−1度 · 15分' : `${deg(BALLS[id].h)} · ${BALLS[id].y}分`;
+// 每样东西写清楚：升几度、产多少暖气(🔥)
+const baseLine = id => id === 'twin' ? '复制上一个' : id === 'quantum' ? '+1或−1度 · 🔥15' : `${deg(BALLS[id].h)} · 🔥${BALLS[id].y}`;
 const about = id => `${BALLS[id].n}（${baseLine(id)}）：${BALLS[id].d}`;
 const wait = (ms, skippable) => new Promise(r => { const end = () => { clearTimeout(t); skipFn = null; r() }, t = setTimeout(end, ms); skipFn = skippable ? end : null });
 let tipT; const tip = (s, ms = 2200) => { $('tip').textContent = s; $('tip').classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => $('tip').classList.remove('on'), ms) };
@@ -293,21 +293,21 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 function count() { let bust = 0, perf = 0; for (const b of S.pile) { const br = Core.branches(S, b.id); if (br.some(r => r.bust)) bust++; else if (br.some(r => r.perfect)) perf++ } return { bust, perf, n: S.pile.length } }
 function hint() {
   const sc = Core.scoreOf(S), ok = sc >= S.target, c = count(), left = S.target - sc;
-  if (!c.n) return ok ? '袋子空了，点下方「收工过关」吧！' : `袋子空了，还差 ${cn(left)} 分，只能收工认栽了。`;
-  if (S.shields.length && c.bust) return `袋里剩 ${c.n} 个，${c.bust} 个会炸——但你有灭火器，能帮你挡一次！`;
-  if (!c.bust) return !S.drawn.length ? `今天目标 ${cn(S.target)} 分，${S.maxHeat} 度到顶（过线就炸）。先丢一个！` : ok ? '分够了！现在收工就过关，再丢 1 个也绝对炸不了。' : '安全！现在袋里没有会炸的，放心丢。';
-  return `袋里剩 ${c.n} 个，<b>${c.bust} 个丢了就炸</b>${c.perf ? `，${c.perf} 个正好到顶(×5)` : ''}。${ok ? '见好就收，还是再搏一把？' : `还差 ${cn(left)} 分！`}`;
+  if (!c.n) return ok ? '袋子空了，点下方收工领工钱吧！' : `袋子空了，还差 🔥${cn(left)}，只能收工认栽了。`;
+  if (S.shields.length && c.bust) return `袋里剩 ${c.n} 颗，${c.bust} 颗会炸——但你有灭火器，能硬抗一次！`;
+  if (!c.bust) return !S.drawn.length ? `今天要烧够 🔥${cn(S.target)} 暖气，${S.maxHeat} 度到顶。先丢一颗！` : ok ? '烧够了！现在收工就领工钱，再丢 1 颗也绝对炸不了。' : '安全！现在袋里没有会炸的，放心丢。';
+  return `袋里剩 ${c.n} 颗，<b>${c.bust} 颗会炸</b>${c.perf ? `，${c.perf} 颗正好到顶(×5)` : ''}。${ok ? '见好就收，还是再冲高温奖金？' : `还差 🔥${cn(left)}！`}`;
 }
-// 第一天边玩边教，一次讲一件事，直接体验高热区×2和10度×5
+// 第0天边玩边教
 function teach() {
   if (S.stage !== 0) return null;
-  if (S.attempt > 1) return S.drawn.length ? null : ['#lives', '扣了 1 条命', `还剩 ${S.fuses} 条命！当天重来，袋子和钱都还在。`];
+  if (S.attempt > 1) return S.drawn.length ? null : ['#lives', '扣了 1 条命', `还剩 ${S.fuses} 条命！当天重来，袋子和钱包都在。`];
   return [
-    ['#draw', '1/9 · 认识锅炉和煤球', '大雪天替镇上烧锅炉！点<b>「丢一个」</b>，从右边袋子随机抽煤球进炉——炉子会升温，你也会攒分。'],
-    ['#goal', '2/9 · 温度与分数', '大煤球让炉温 <b>+3度</b>、攒了 <b>35分</b>！最上面是今天目标 60分，继续丢！'],
-    ['#bag', '3/9 · 看袋子算风险', '差 5分 达标！右边能看到袋里剩下的球：<b>标红会炸、标黄到顶</b>。继续丢！'],
-    ['#jar', '4/9 · 越热倍率越高', '够 60分能收工了！但看温度计：<b>8度总分×2，10度×5</b>！过红线就炸(扣命)。敢再赌一个？'],
-    ['#score', '5/9 · 分数越多钱越多', '进高热区总分瞬间 <b>×2 变 170分</b>！分越高过关赚的钱越多。再丢一个冲 <b>10度×5</b>！'],
+    ['#draw', '1/5 · 丢煤球烧暖气', '点<b>「丢一个」</b>随机抽煤球进炉——炉子会升温，同时产生暖气 🔥！'],
+    ['#hud-score', '2/5 · 烧够暖气发工钱', '大煤球升了 <b>+3度</b>、烧出 <b>🔥35</b>！本炉烧够 <b>🔥60</b> 就能过关领工钱 ¥！继续丢。'],
+    ['#bag', '3/5 · 看袋子算风险', '差 🔥5 达标！右边是袋里剩下的球：<b>标红会炸、标黄到顶</b>。再丢！'],
+    ['#jar', '4/5 · 越热暖气越翻倍', '够 🔥60 了！但 <b>8度暖气×2(+¥20奖)，10度×5(+¥80奖)</b>！过红线就炸。敢再赌一个吗？'],
+    ['#hud-score', '5/5 · 翻倍了！冲 10度×5', '8度暖气瞬间 <b>×2 变 🔥170</b>！高温过关多领奖金。再丢一颗冲 <b>10度×5</b>！'],
   ][S.drawn.length];
 }
 function halo(sel) {
@@ -321,24 +321,36 @@ function guide() {
   $('say').innerHTML = t ? `<span><span class="t-h">${t[1]}</span>${t[2]}</span><button data-act="skip">跳过教学</button>` : `<span>${hint()}</span>`; if ($('jar').clientHeight !== guide.h) { guide.h = $('jar').clientHeight; layout() }
   halo(t && t[0]);
 }
-function endLesson() { lesson = false; store.set('taught3', true); halo() }
+function endLesson() { lesson = false; store.set('taught6', true); halo() }
 
 let wasLives = 3;
 function render() {
   $('app').className = screen === 'title' ? 'title' : S.phase === 'PLAYING' ? '' : 'wait';
   $('dayno').innerHTML = S.stage === 0 ? '第0天<small> 新手教学</small>' : `第${S.stage}天<small> ${S.endless ? '加班' : '共' + LAST + '天'}</small>`;
   $('lives').innerHTML = hearts(S.fuses, S.maxFuses || 3); $('lives').setAttribute('aria-label', `还剩 ${S.fuses} 条命`); if (S.fuses !== wasLives) { $('lives').children[Math.min((S.maxFuses || 3) - 1, Math.min(S.fuses, wasLives))]?.classList.add('pop'); wasLives = S.fuses }
-  $('money').textContent = S.credits + '块';
-  const sc = Core.scoreOf(S), ok = sc >= S.target, z = Core.zone(S.heat, S.maxHeat), o = Core.odds(S), play = S.phase === 'PLAYING';
+  $('money').textContent = '钱包 ¥' + cn(S.credits);
+  const d0 = Core.dayOf(S.stage), evEl = $('day-ev');
+  if (screen === 'play' && (d0.start || d0.cap || d0.add)) { evEl.className = 'on'; evEl.textContent = `⚠️ 今日事件：${d0.n} — ${d0.d}` } else { evEl.className = ''; evEl.textContent = '' }
+  const sc = Core.scoreOf(S), ok = sc >= S.target, z = Core.zone(S.heat, S.maxHeat), o = Core.odds(S), c = count(), play = S.phase === 'PLAYING', mh = S.maxHeat;
   $('score').className = 'hy' + (ok ? ' ok' : ''); $('bar').className = ok ? 'ok' : ''; $('bar').firstChild.style.transform = `scaleX(${Math.min(1, sc / S.target)})`;
-  $('fm').textContent = S.base && z ? (z > 1 || S.gm > 1 ? `${S.base} ×${z}${S.gm > 1 ? ` ×${S.gm}` : ''} =` : `基础 ${S.base} ×1 =`) : '';
-  $('gt').textContent = cn(S.target); $('gl').textContent = ok ? (sc > S.target ? `已达标，多 ${cn(sc - S.target)} 分` : '已达标') : sc ? `还差 ${cn(S.target - sc)} 分` : '';
-  const pc = v => v > 0 && v < 1 ? '1%' : Math.round(v) + '%';
+  $('fm').textContent = S.base && z ? (z > 1 || S.gm > 1 ? `🔥${S.base} ×${z}${S.gm > 1 ? ` ×${S.gm}` : ''} =` : '') : '';
+  const ht = $('htag'); ht.textContent = `${S.heat}度 / ${mh}到顶`; ht.className = z >= 2 ? 'hot' : '';
+  const gm = S.gm || 1, betEl = $('bet');
+  if (!S.base) { betEl.className = ''; betEl.textContent = `🔥 ${mh - 2}度暖气×2(+¥20) · ${mh - 1}度×3(+¥40) · ${mh}度×5(+¥80) · 过线炸`; }
+  else if (S.heat < mh - 2) { betEl.className = ''; betEl.textContent = `再升 ${mh - 2 - S.heat}度 进翻倍区 → 暖气变 🔥${cn(Math.floor(S.base * 2 * gm))}，过关多奖 ¥20！`; }
+  else if (S.heat === mh - 2) { betEl.className = 'hot'; betEl.textContent = `🔥 翻 2 倍中！再升1度变 🔥${cn(Math.floor(S.base * 3 * gm))}(+¥40奖)，到${mh}度变 ×5(+¥80奖)！`; }
+  else if (S.heat === mh - 1) { betEl.className = 'hot'; betEl.textContent = `🔥 翻 3 倍中！正好再升1度变 🔥${cn(Math.floor(S.base * 5 * gm))}(+¥80奖)！超了全炸！`; }
+  else { betEl.className = 'hot'; betEl.textContent = `🔥 正好 ${mh} 度！暖气狂翻 5 倍 + 完美奖金 ¥80！`; }
+  $('gt').textContent = '🔥' + cn(S.target); $('gl').textContent = ok ? (sc > S.target ? `够交差了！多烧 🔥${cn(sc - S.target)}` : '刚好够交差') : sc ? `还差 🔥${cn(S.target - sc)}` : '';
   $('oB').style.width = o.bust + '%'; $('oP').style.width = o.perfect + '%';
-  $('oB').textContent = o.bust >= 30 ? '会炸 ' + pc(o.bust) : o.bust >= 13 ? pc(o.bust) : ''; $('oP').textContent = o.perfect >= 38 ? '到顶×5 ' + pc(o.perfect) : o.perfect >= 13 ? pc(o.perfect) : '';
-  $('oS').textContent = !o.n ? '袋子空了' : o.bust + o.perfect > 76 ? '' : S.shields.length ? '灭火器护体' : o.bust + o.perfect ? '安全' : '100% 安全';
+  $('oB').textContent = o.bust >= 26 ? `${c.bust}/${c.n} 会炸` : o.bust >= 13 ? `${c.bust}炸` : '';
+  $('oP').textContent = o.perfect >= 30 ? `${c.perf}颗×5` : o.perfect >= 13 ? '×5' : '';
+  $('oS').textContent = !o.n ? '袋子空了' : o.bust + o.perfect > 76 ? '' : S.shields.length ? '灭火器护体' : o.bust ? '安全' : o.perfect ? '安全 · 可冲×5' : '安全（不会炸）';
   $('draw').disabled = play && !o.n; $('draw').className = play ? (z === 3 ? 'beat2' : z === 2 ? 'beat1' : '') : '';
-  $('cash').textContent = ok ? `收工过关 · 赚 ${Core.gainOf(sc, S.target, S.stage)} 块` : !S.drawn.length ? `先丢煤球（目标 ${cn(S.target)} 分）` : `分不够（还差 ${cn(S.target - sc)} 分）`; $('cash').classList.toggle('ok', ok && play);
+  const pd = Core.payDetail(sc, S.target, S.stage, z);
+  const payHint = pd.zBonus || pd.over ? `（底薪${pd.base}${pd.zBonus ? `+高温${pd.zBonus}` : ''}${pd.over ? `+超额${pd.over}` : ''}）` : `（底薪¥${pd.base}）`;
+  $('cash').textContent = ok ? `收工领 ¥${cn(pd.total)}${payHint}` : !S.drawn.length ? '先丢煤球烧暖气' : `还差 🔥${cn(S.target - sc)}（现在收算输）`;
+  $('cash').classList.toggle('ok', ok && play);
   $('mods-hud').innerHTML = screen === 'play' ? S.mods.map(m => {
     const left = m === 'cold' ? Math.max(0, 2 - S.drawn.length) : m === 'thermo' ? (S.thermoUsed ? 0 : 1) : null;
     const cls = left === 0 ? 'used' : '';
@@ -346,16 +358,16 @@ function render() {
     return `<button class="${cls}" data-mod="${m}" data-tip="【锅炉配件】${MODS[m].n}：${MODS[m].d}">${Art.svg(m, 24)}${badge}</button>`;
   }).join('') : '';
   const left = Object.fromEntries(group(S.pile)), all = group(S.master.concat(S.pile.filter(b => b.temp))), types = all.length; all.sort((a, b) => !left[a[0]] - !left[b[0]]);
-  $('bag').innerHTML = `<div class="cap"><span>袋里还剩</span><span>${S.pile.length}个</span></div><div class="sub">随机盲抽 · 点看说明</div>` + all.map(([id]) => {
-    const n = left[id] || 0, br = Core.branches(S, id), c = !n ? 'gone' : !play ? '' : br.some(r => r.bust) ? 'bust' : br.some(r => r.perfect) ? 'perf' : '', r = br[0];
-    const d = br.length > 1 ? '±1度' : deg(r.dh), tag = c === 'bust' ? ' 炸' : c === 'perf' ? ' 到顶' : '';
-    return `<button class="br ${c}" data-tip="${about(id)}（点下方「丢一个」随机抽）">${Art.svg(id, 30)}<span><b>${d}</b> ${Math.round(r.y)}分<em>${tag}</em></span><span class="no" style="flex:none">×${n}</span></button>`
+  $('bag').innerHTML = `<div class="cap"><span>袋里还有</span><span>${S.pile.length}个</span></div><div class="sub">随机抽 · 点看介绍</div>` + all.map(([id]) => {
+    const n = left[id] || 0, br = Core.branches(S, id), cls = !n ? 'gone' : !play ? '' : br.some(r => r.bust) ? 'bust' : br.some(r => r.perfect) ? 'perf' : '', r = br[0];
+    const d = br.length > 1 ? '±1度' : deg(r.dh), tag = cls === 'bust' ? ' 炸' : cls === 'perf' ? ' ×5' : '';
+    return `<button class="br ${cls}" data-tip="${about(id)}（点下方「丢一个」随机抽）">${Art.svg(id, 30)}<span><b>${d}</b> 🔥${Math.round(r.y)}<em>${tag}</em></span><span class="no" style="flex:none">×${n}</span></button>`
   }).join('') + (S.slot ? `<button id="slot" data-act="slot">${Art.svg(S.slot.id, 28)}<span>火钳夹着<br>点我就丢</span></button>` : '');
   $('bag').className = types * 41 + 42 + (S.slot ? 46 : 0) > $('bag').clientHeight ? 'tight' : '';
   guide();
   snd.hum(play && screen === 'play' && z === 3 ? .16 : play && screen === 'play' && z === 2 ? .08 : 0);
 }
-function clearJar() { V.balls = []; V.cracks = null; V.dead = V.boom = 0; V.heat = 0; V.num = 0; V.numTo = null; V.ts = 1; V.beat = 0; $('num').textContent = '0'; $('mid').innerHTML = '' }
+function clearJar() { V.balls = []; V.cracks = null; V.dead = V.boom = 0; V.heat = 0; V.num = 0; V.numTo = null; V.ts = 1; V.beat = 0; $('num').textContent = '🔥0'; $('mid').innerHTML = '' }
 
 /* ---------- 流程 ---------- */
 function start(daily, learn) {
@@ -365,7 +377,7 @@ function start(daily, learn) {
   const m = getMeta(); if (!learn) { m.runs++; saveMeta(m) }
   S.master.forEach(b => discover('ball', b.id)); S.mods.forEach(id => discover('mod', id));
   track('game_start', { stove: stv, daily: !!daily, is_lesson: lesson, run_count: m.runs });
-  if (learn) begin(); else dayPage();
+  if (learn) storyPage(); else dayPage();
 }
 function begin() { $('ov').className = ''; screen = 'play'; lockUntil = 0; clearJar(); busy = false; queued = false; canSkip = false; render(); layout(); guide(); if (S.heat) V.heat = S.heat }
 
@@ -385,7 +397,7 @@ async function doDraw(slot) {
   discover('ball', id);
   if (!ev.saved) V.balls.push({ id, x: x0, y, vx: rnd(-60, 60), vy: 260 });
   splash(x0, 330 + Math.max(0, ev.dh) * 70); burst(x0, y, 14 + Math.max(0, ev.dh) * 4, 270, ['#f7c948', '#f0812b', BALLS[id].c], { up: true });
-  if (ev.cash) { snd.coin(2); pop(x0, y - 48, `+${ev.cash}块`, '#ffd76a', 28); const me = $('money'); me.style.animation = 'none'; void me.offsetWidth; me.style.animation = 'bump .25s' }
+  if (ev.cash) { snd.coin(2); pop(x0, y - 48, `钱包 +¥${ev.cash}`, '#ffd76a', 26); const me = $('money'); me.style.animation = 'none'; void me.offsetWidth; me.style.animation = 'bump .25s' }
   if (ev.saved) {
     V.num = Core.scoreOf(S); snd.shield(); ring(x0, y, '#fbf7ea'); flash(.5); shake(10); V.stop = .12; burst(x0, y, 60, 520, ['#fff', '#cfeaf2']); pop(J.x + J.w / 2, y - 30, '灭火器挡住了', '#fff', 30); render(); await wait(450);
   } else if (ev.bust) return meltdown(ev);
@@ -397,11 +409,14 @@ async function doDraw(slot) {
       if (ev.mods.includes('cold')) pop(x0, y - 50, '小风门 −1度', '#cfeaf2', 24);
     }
     if (ev.thermo) { snd.shield(); pop(J.x + J.w / 2, y - 78, '稳压表强行压住！', '#ffd76a', 28) }
-    pop(x0, y - 22, `+${Math.round(ev.y)}分`, ev.y >= 80 ? '#ffd76a' : '#fff', clamp(24 + ev.y / 6, 26, 50));
-    if (ev.g) pop(J.x + J.w / 2, y - 62, `倍率 +${ev.g}`, '#ffd76a', 30);
+    pop(x0, y - 22, `+🔥${Math.round(ev.y)}`, ev.y >= 80 ? '#ffd76a' : '#fff', clamp(24 + ev.y / 6, 26, 48));
+    if (ev.dh) pop(x0 + (ev.dh > 0 ? 34 : -34), y - 48, ev.dh > 0 ? `+${ev.dh}度` : `降温 ${ev.dh}度`, ev.dh > 0 ? '#ff9f68' : '#8fd8f7', 22);
+    const fxTag = ev.twin ? `🪞 镜子变${BALLS[ev.eff].n}！` : ev.eff === 'cata' ? '🔥 火柴：下个暖气×2！' : ev.eff === 'insure' ? '🧯 灭火器护盾就位！' : ev.eff === 'ice' ? '❄️ 冰块救命降温！' : ev.eff === 'temper' && ev.y > 20 ? '💧 湿毛巾翻倍区大爆发！' : ev.eff === 'snow' && ev.y > 15 ? '❄️ 雪球连击加暖气！' : '';
+    if (fxTag) pop(J.x + J.w / 2, y - 82, fxTag, '#ffd76a', 23);
+    if (ev.g) pop(J.x + J.w / 2, y - 62, `倍率 +${ev.g}`, '#ffd76a', 28);
     if (ev.perfect) return perfect();
     const z = Core.zone(S.heat, S.maxHeat);
-    if (z > pz) { snd.zone(z); ring(x0, y, zoneC()); pop(J.x + J.w / 2, lvl(S.heat) - 42, `分数×${z}`, '#ffd76a', z === 3 ? 48 : 42); flash(z === 3 ? .3 : .15, '240,97,43'); shake(z * 3); V.stop = .05 }
+    if (z > pz) { snd.zone(z); ring(x0, y, zoneC()); pop(J.x + J.w / 2, lvl(S.heat) - 42, `暖气×${z}`, '#ffd76a', z === 3 ? 48 : 42); flash(z === 3 ? .3 : .15, '240,97,43'); shake(z * 3); V.stop = .05 }
     await wait(50);
   }
   busy = false;
@@ -418,7 +433,7 @@ async function perfect() {
 async function doCash() {
   if (busy || screen !== 'play' || S.phase !== 'PLAYING') return;
   const sc = Core.scoreOf(S);
-  if (sc < S.target && !doCash.sure) { snd.no(); shake(4); if (!S.drawn.length) return tip('还没丢煤球呢，先点上面的「丢一个」！'); tip(`还差 ${cn(S.target - sc)} 分没达标！现在收工算失败，会扣 1 条命。真要放弃就再点一次`, 3200); doCash.sure = true; setTimeout(() => doCash.sure = false, 3200); return }
+  if (sc < S.target && !doCash.sure) { snd.no(); shake(4); if (!S.drawn.length) return tip('还没丢煤球呢，先点上面的「丢一个」！'); tip(`还差 🔥${cn(S.target - sc)} 才够交差！现在收工算输，会扣 1 条命。真要放弃再点一次`, 3200); doCash.sure = true; setTimeout(() => doCash.sure = false, 3200); return }
   doCash.sure = false; $('tip').classList.remove('on'); busy = true; tally();
 }
 function nextOne() { // 在高温收工时，告诉玩家下一个本来是什么
@@ -427,40 +442,40 @@ function nextOne() { // 在高温收工时，告诉玩家下一个本来是什�
   mid('p', Art.svg(nb.id, 30) + `<span>下一个是${BALLS[nb.id].n}${t}</span>`);
 }
 async function tally() {
-  const snap = S, { s: N, ev } = Core.settle(S); $('mid').innerHTML = ''; S.phase = 'SETTLE'; render(); $('say').className = ''; $('say').innerHTML = `<span>今天要 ${cn(ev.target)} 分</span>`;
+  const snap = S, { s: N, ev } = Core.settle(S); $('mid').innerHTML = ''; S.phase = 'SETTLE'; render(); $('say').className = ''; $('say').innerHTML = `<span>本炉要烧 🔥${cn(ev.target)}</span>`;
   const cx = W / 2, cy = H * .3;
   canSkip = true; V.numTo = ev.base; V.num = 0;
-  const big = mid('x', ev.base); snd.slam(0); shake(5); await wait(320, true);
+  const big = mid('x', '🔥' + ev.base); snd.slam(0); shake(5); await wait(320, true);
   const hit = async (m, i, t) => { big.remove(); big.className = 'x y slam'; big.textContent = '×' + m; $('mid').append(big); V.numTo = Math.floor(V.numTo * m + 1e-6); snd.slam(i); shake(6 + i * 4); buzz(25); flash(.1 * i, '247,201,72'); burst(cx, cy, 30 + i * 18, 420 + i * 130, ['#f7c948', '#f0812b', '#fff']); await wait(400, true) };
   if (ev.zone > 1) await hit(ev.zone, 2);
   if (ev.gm > 1) await hit(ev.gm, 4);
-  V.numTo = ev.score; big.className = 'x'; void big.offsetWidth; big.className = 'x slam' + (ev.pass ? ' y' : ''); big.textContent = cn(ev.score);
+  V.numTo = ev.score; big.className = 'x'; void big.offsetWidth; big.className = 'x slam' + (ev.pass ? ' y' : ''); big.textContent = '🔥' + cn(ev.score);
   for (let i = 0; i < 10; i++) setTimeout(() => snd.tick(i / 10), i * 28);
   if (ev.pass) {
-    const ratio = ev.score / ev.target;
-    mid('h good', ratio >= 2 ? `过关！是目标的 ${Math.floor(ratio)} 倍` : '过关！'); snd.slam(ratio >= 4 ? 6 : 4); shake(Math.min(24, 5 + ratio * 2));
+    const ratio = ev.score / ev.target, p = ev.pay || { base: ev.gain, zBonus: 0, over: 0, total: ev.gain };
+    mid('h good', ev.perfect ? `完美到顶！领工钱 ¥${cn(ev.gain)}` : `过关！领工钱 ¥${cn(ev.gain)}`); snd.slam(ratio >= 4 ? 6 : 4); shake(Math.min(24, 5 + ratio * 2));
+    const lines = [`底薪 ¥${p.base}`, p.zBonus ? `高温奖 +¥${p.zBonus}` : '', p.over ? `超额奖 +¥${p.over}` : '', ev.streakBonus ? `连顶奖 +¥${ev.streakBonus}` : '', ev.interest ? `存钱罐 +¥${ev.interest}` : ''].filter(Boolean).join(' · ');
+    mid('p', `<span>工资条：${lines}</span>`);
     burst(cx, cy, Math.min(200, 40 + ratio * 24), 500 + Math.min(600, ratio * 60), ['#f7c948', '#fff', '#d8392b', '#4b9a6f'], { r: 6 });
     if (ev.fuse) { mid('p', Art.heart(1) + '<span>急救包补了 1 条命</span>'); $('lives').innerHTML = hearts(N.fuses, N.maxFuses || 3) }
-    if (ev.streakBonus) mid('p', `<span>🔥 连续 ${N.perfectStreak} 天完美到顶！多奖 ${ev.streakBonus} 块</span>`);
-    if (ev.interest) mid('p', Art.svg('piggy', 26) + `<span>存钱罐利息 +${ev.interest} 块</span>`);
     if (!ev.perfect) nextOne();
-    $('say').innerHTML = `<span>工钱 ${ev.gain} 块${ev.interest || ev.streakBonus ? '（含额外奖金）' : ''}。分越多，工钱越多。</span>`;
-    const cr = $('money').getBoundingClientRect(), a = $('app').getBoundingClientRect(), nC = Math.min(22, 6 + ev.gain / 14 | 0), c0 = snap.credits;
-    for (let i = 0; i < nC; i++) V.coins.push({ x: cx + rnd(-70, 70), y: cy + 40 + rnd(-30, 30), x1: cr.left - a.left + 14, y1: cr.top - a.top + 14, o: rnd(-90, 90), t: -i * .07 - .4, d: .5, hit() { snd.coin(i); const e = $('money'); e.textContent = Math.round(c0 + ev.gain * (i + 1) / nC) + '块'; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = 'bump .18s' } });
+    $('say').innerHTML = `<span>${lines} = 到手 <b>¥${cn(ev.gain)}</b>！</span>`;
+    const cr = $('money').getBoundingClientRect(), a = $('app').getBoundingClientRect(), nC = Math.min(22, 6 + ev.gain / 18 | 0), c0 = snap.credits;
+    for (let i = 0; i < nC; i++) V.coins.push({ x: cx + rnd(-70, 70), y: cy + 40 + rnd(-30, 30), x1: cr.left - a.left + 14, y1: cr.top - a.top + 14, o: rnd(-90, 90), t: -i * .07 - .4, d: .5, hit() { snd.coin(i); const e = $('money'); e.textContent = '钱包 ¥' + cn(Math.round(c0 + ev.gain * (i + 1) / nC)); e.style.animation = 'none'; void e.offsetWidth; e.style.animation = 'bump .18s' } });
     await wait(650); await wait(S.heat >= S.maxHeat - 2 && !ev.perfect ? 1900 : 1250, true);
     V.coins = []; S = N; if (S.stage > 0) { record(); checkAch(getMeta(), { day: S.stage + 1, score: ev.score, perfect: ev.perfect, streak: S.perfectStreak, win: ev.victory }) } canSkip = false;
     track('round_end', { day: S.stage, attempt: S.attempt, result: 'pass', heat: S.heat, max_heat: S.maxHeat, score: ev.score, target: ev.target, ratio: +(ev.score / ev.target).toFixed(2), perfect: ev.perfect, streak: S.perfectStreak, draws: S.drawn.length, fuses_left: S.fuses, credits: S.credits, stove: S.stove, daily: S.daily, is_lesson: lesson });
     if (ev.victory) return endPage(true);
     shop();
   } else {
-    snd.fail(); mid('h red', `还差 ${cn(ev.target - ev.score)} 分`); mid('p', `<span>没完成，丢 1 条命${N.fuses ? `，还剩 ${N.fuses} 条` : ''}</span>`); S = { ...snap, fuses: N.fuses, phase: 'SETTLE' }; render();
+    snd.fail(); mid('h red', `还差 ¥${cn(ev.target - ev.score)}`); mid('p', `<span>没交够指标，扣 1 条命${N.fuses ? `，还剩 ${N.fuses} 条` : ''}</span>`); S = { ...snap, fuses: N.fuses, phase: 'SETTLE' }; render();
     await wait(500); await wait(1600, true); S = N; canSkip = false;
     track('round_end', { day: S.stage, attempt: S.attempt, result: 'low', heat: S.heat, max_heat: S.maxHeat, score: ev.score, target: ev.target, ratio: +(ev.score / ev.target).toFixed(2), perfect: false, draws: S.drawn.length, fuses_left: S.fuses, credits: S.credits, stove: S.stove, daily: S.daily, is_lesson: lesson });
     retry('low', ev);
   }
 }
 async function meltdown(ev) {
-  const x = J.x + J.w / 2, y = J.b - J.h * .5; V.num = V.numTo = 0; $('num').textContent = '0'; render(); $('say').className = ''; $('say').innerHTML = `<span>${S.heat} 度，超过了 ${S.maxHeat} 度。</span>`;
+  const x = J.x + J.w / 2, y = J.b - J.h * .5; V.num = V.numTo = 0; $('num').textContent = '🔥0'; render(); $('say').className = ''; $('say').innerHTML = `<span>${S.heat} 度，超过了 ${S.maxHeat} 度红线！</span>`;
   V.stop = .1; flash(.9, '255,244,205'); snd.boom(); snd.hum(0); buzz([80, 40, 160]); shake(30); V.ts = .35; V.boom = 1; smoke(16, true);
   V.cracks = Array.from({ length: 10 }, (_, i) => { let a = i / 10 * 6.28 + rnd(-.2, .2), px = x, py = y; const p = [[px, py]]; for (let k = 0; k < 5; k++) { a += rnd(-.5, .5); px = clamp(px + Math.cos(a) * rnd(14, 34), J.x, J.x + J.w); py = clamp(py + Math.sin(a) * rnd(18, 40), J.y, J.b); p.push([px, py]) } return p });
   burst(x, y, 150, 1100, ['#d8392b', '#f0812b', '#f7c948', '#5a5249', INK], { r: 8 }); for (const b of V.balls) { b.vx = rnd(-700, 700); b.vy = rnd(-900, -200) }
@@ -470,7 +485,7 @@ async function meltdown(ev) {
   track('round_end', { day: S.stage, attempt: S.attempt, result: 'boom', heat: S.heat, max_heat: S.maxHeat, over: ev.over, score: 0, before_score: ev.before, target: S.target, draws: S.drawn.length, fuses_left: S.fuses, credits: S.credits, stove: S.stove, daily: S.daily, is_lesson: lesson });
   const boomTitle = ev.onlyBust ? '天选倒霉蛋！就这1个会炸！' : ev.over === 1 ? '就差 1 度！差点 ×5 封神！' : `炸了，超了 ${ev.over} 度`;
   mid('h red', boomTitle);
-  mid('p', `<span>${ev.before ? `这 ${cn(ev.before)} 分没了` : '这次白干'}，丢 1 条命${S.fuses ? `，还剩 ${S.fuses} 条` : ''}${ev.salvage ? `<br>废铁回收卖了 ${ev.salvage} 块` : ''}</span>`);
+  mid('p', `<span>${ev.before ? `炉里这 🔥${cn(ev.before)} 暖气白烧了` : '这炉白干'}，扣 1 条命${S.fuses ? `，还剩 ${S.fuses} 条` : ''}${ev.salvage ? `<br>废铁回收折现 ¥${ev.salvage}` : ''}</span>`);
   await wait(500); await wait(1500, true); canSkip = false; retry('boom', ev);
 }
 function retry(why, ev) { record(); if (S.fuses <= 0) return endPage(false, why, ev); S = Core.startRound(S); begin(); if (!lesson) { $('say').innerHTML = `<span>第 ${S.stage} 天重来，还剩 ${S.fuses} 条命。袋子和钱都还在。</span>` } }
@@ -482,41 +497,39 @@ function record() {
 /* ---------- 各个页面 ---------- */
 function show(html, cls = '') { $('tip').classList.remove('on'); $('ov').innerHTML = html; $('ov').className = 'on ' + cls; $('ov').scrollTop = 0; $('mid').innerHTML = ''; halo(); snd.hum(0) }
 const daysStrip = cur => `<div class="days">${Core.TARGETS.map((t, i) => `<div class="${i + 1 < cur ? 'ok' : i + 1 === cur ? 'now' : ''}"><b class="hy">${i + 1 < cur ? '完成' : t}</b>第${i + 1}天</div>`).join('')}</div>`;
-const CAPS = ['大雪天，镇上的锅炉归你烧。撑过 10 天就赢。', '从袋子里抽煤球，丢进炉子。炉子会变热，你会得分。', '烧过 10 度，锅炉就炸，丢 1 条命。命丢光就从头来。'];
-function storyPage() { screen = 'story'; lockUntil = performance.now() + 300; show(`<div class="strip">${Art.story.map((s, i) => `<div>${s}<p>${CAPS[i]}</p></div>`).join('')}</div><button class="go" data-act="day">知道了</button>`) }
+const CAPS = ['暴雪封镇！全镇暖气全指望你这台老锅炉，撑过 10 天就能发大财。', '往炉里丢煤球赚钱——烧得越烫，炉里的钱直接翻 2 倍、3 倍、最高 5 倍！', '但烧过 10 度红线就炸炉，这炉钱全飞！见好就收，还是赌命翻倍？'];
+function storyPage() { screen = 'story'; lockUntil = performance.now() + 300; show(`<div class="strip">${Art.story.map((s, i) => `<div>${s}<p>${CAPS[i]}</p></div>`).join('')}</div><button class="go" data-act="storyGo">先试烧一炉！（第 0 天教学）</button>`) }
 function dayPage() {
   screen = 'day'; lockUntil = performance.now() + 350; const d = Core.dayOf(S.stage), odd = d.start || d.cap || d.add;
   show(`<div class="cal" id="cal"><div class="top hy">${S.endless ? '加班' : S.daily ? '今日挑战' : '共 ' + LAST + ' 天'}</div><div class="d hy">第${S.stage}天</div><div class="t hy">${d.n}</div><p>${d.d}</p></div>
-  <div class="need"><div><b class="hy">${cn(S.target)}分</b>攒够就能收工过关</div><div class="${odd ? 'hot' : ''}"><b class="hy">${S.maxHeat}度</b>到顶，再高就炸${d.start ? `。开局 ${d.start} 度` : ''}</div></div>
-  <div class="row" style="justify-content:center;flex:none">${hearts(S.fuses, S.maxFuses || 3)}<span class="lab">还剩 ${S.fuses} 条命</span></div><p style="text-align:center;flex:none">炸炉丢 1 条。分不够就收工，也丢 1 条。</p>
-  ${S.endless ? '' : '<div class="lab">每天要多少分</div>' + daysStrip(S.stage)}
+  <div class="need"><div><b class="hy">🔥${cn(S.target)}</b>今天要烧够的暖气，够了发工钱</div><div class="${odd ? 'hot' : ''}"><b class="hy">${S.maxHeat}度</b>到顶，再高就炸${d.start ? `。开局 ${d.start} 度` : ''}</div></div>
+  <div class="row" style="justify-content:center;flex:none">${hearts(S.fuses, S.maxFuses || 3)}<span class="lab">还剩 ${S.fuses} 条命</span></div><p style="text-align:center;flex:none">炸炉或交不够指标扣 1 条命。</p>
+  ${S.endless ? '' : '<div class="lab">10 天指标一览</div>' + daysStrip(S.stage)}
   <span class="sp"></span><button class="go" data-act="work">开工</button>`);
 }
 function shop(keep) {
   if (!keep) { burning = pickMod = false; lockUntil = performance.now() + 550; if (S.stage === 0) shopStep = 0 } screen = 'shop'; V.numTo = 0;
   const c = S.credits, m = S.offers.mod, pc = Core.purgeCost(S), rc = Core.rerollCost(S), can = S.master.length > Core.MIN_BAG, nd = Core.dayOf(S.stage + 1), y = $('ov').scrollTop;
-  const price = p => `<div class="price hy">${c < p ? `差${p - c}块` : p + '块'}</div>`;
+  const price = p => `<div class="price hy">${c < p ? `差¥${p - c}` : '¥' + p}</div>`;
   const isTut = S.stage === 0;
   const tutSteps = [
-    ['6/9 · 杂货铺：买新道具', '过关赚的钱用来变强！<b>道具买了放进袋子，以后每天都能抽到</b>（如冰块降温救命）。点下面任选 1 个买下试试！'],
-    ['7/9 · 装锅炉配件（永久生效）', '这是<b>锅炉配件</b>，装上就一直生效（最多 3 个），比如「加厚炉壁」让红线变 11度！点下面装上试试！'],
-    ['8/9 · 删掉废煤球（核心技巧）', '袋里普通煤球太多会稀释好道具！点<b>「扔掉一个」</b>再点下方煤球，花钱永久删掉它，好东西就更容易抽到！'],
-    ['9/9 · 每天都有随机事件！', '正式开局要撑过 <b>10 天</b>！后面每天会有不同<b>随机事件</b>（如开局自带余温、炉壁裂缝、混进汽油桶），开工前看清日历。准备好了就正式开始第 1 天！'],
+    ['商店教学 1/2 · 买道具 & 装配件', '用刚领的工钱变强！<b>买道具</b>会放进下方袋子以后每天抽；<b>装配件</b>会永久生效。点下面买 1 个「冰块」或「加厚炉壁」试试！'],
+    ['商店教学 2/2 · 为什么要花钱删球？', '把容易炸炉的<b>「+4度 旺煤球」</b>删掉，炸炉概率直接暴降，而且更容易抽到刚买的「冰块」！点<b>「花钱删球」</b>再点下方 4 号旺煤球试试，完事就能正式开第 1 天！'],
   ];
-  const curTut = isTut ? tutSteps[Math.min(shopStep, 3)] : null;
-  const tutHtml = curTut ? `<div class="tut-box"><div class="t-top"><span class="t-h">${curTut[0]}</span><span class="t-acts">${shopStep < 3 ? '<button class="t-next" data-act="tutNext">下一步</button>' : ''}<button class="t-skip" data-act="skip">跳过教学</button></span></div><div>${curTut[1]}</div></div>` : '';
+  const curTut = isTut ? tutSteps[Math.min(shopStep, 1)] : null;
+  const tutHtml = curTut ? `<div class="tut-box"><div class="t-top"><span class="t-h">${curTut[0]}</span><span class="t-acts">${shopStep < 1 ? '<button class="t-next" data-act="tutNext">下一步</button>' : ''}<button class="t-skip" data-act="skip">跳过教学</button></span></div><div>${curTut[1]}</div></div>` : '';
   const showTip = !isTut && !store.get('shopTip', false);
-  show(`<div class="row" style="flex:none"><h2>${isTut ? '杂货铺 · 教学体验' : '杂货铺'}</h2><h2>你有 ${c}块</h2></div>
+  show(`<div class="row" style="flex:none"><h2>${isTut ? '杂货铺 · 教学体验' : '杂货铺'}</h2><h2>钱包 ¥${cn(c)}</h2></div>
   ${tutHtml}
-  ${showTip ? '<div class="shop-tip"><span><b>秘诀：</b>买道具进袋，或花钱删废煤球更好抽！</span><button data-act="shopTip">懂了</button></div>' : ''}
+  ${showTip ? '<div class="shop-tip"><span><b>秘诀：</b>买道具进袋，或花钱删掉「+4度旺煤球」降低炸炉率！</span><button data-act="shopTip">懂了</button></div>' : ''}
   <div class="lab">买道具进袋</div>
   <div class="shelf ${isTut && shopStep === 0 ? 'tut-focus' : ''}">${S.offers.balls.map((id, i) => id ? `<button class="card ${c < BALLS[id].p ? 'poor' : ''}" data-act="ball" data-i="${i}"><span class="tag">${BALLS[id].tag}</span>${Art.svg(id, 46)}<b>${BALLS[id].n}</b><span class="v">${baseLine(id)}</span><small>${BALLS[id].d}</small>${price(BALLS[id].p)}</button>` : '<span class="card sold">已入袋</span>').join('')}</div>
-  ${m ? `<div class="lab">锅炉配件（永久生效）</div><button class="wide ${c < MODS[m].p ? 'poor' : ''} ${isTut && shopStep === 1 ? 'tut-focus' : ''}" data-act="mod">${Art.svg(m, 38)}<div><b>${MODS[m].n}</b><small>${MODS[m].d}</small></div>${price(MODS[m].p)}</button>` : ''}
-  <div class="two" style="flex:none"><button class="wide ${burning ? 'on' : ''} ${c < pc || !can ? 'poor' : ''} ${isTut && shopStep === 2 ? 'tut-focus' : ''}" data-act="burn"><div><b>${burning ? '点下方删掉' : '扔掉一个'}</b><small>${burning ? '再点取消' : can ? '删废球' : '至少留5个'}</small></div><div class="price hy" style="min-width:62px">${pc}块</div></button><button class="wide ${c < rc ? 'poor' : ''}" data-act="roll"><div><b>换一批</b><small>刷新货架</small></div><div class="price hy" style="min-width:62px">${rc}块</div></button></div>
-  <div class="lab">${burning ? '点一个煤球永久扔掉：' : `袋子 · ${S.master.length} 个`}</div>
-  <div id="inv">${group(S.master).map(([id, n]) => `<button data-act="inv" data-id="${id}" data-tip="${about(id)}">${Art.svg(id, 28)}×${n}</button>`).join('')}</div>
+  ${m ? `<div class="lab">锅炉配件（永久生效）</div><button class="wide ${c < MODS[m].p ? 'poor' : ''}" data-act="mod">${Art.svg(m, 38)}<div><b>${MODS[m].n}</b><small>${MODS[m].d}</small></div>${price(MODS[m].p)}</button>` : ''}
+  <div class="two" style="flex:none"><button class="wide ${burning ? 'on' : ''} ${c < pc || !can ? 'poor' : ''} ${isTut && shopStep === 1 ? 'tut-focus' : ''}" data-act="burn"><div><b>${burning ? '点下方煤球删' : '花钱删球'}</b><small>${burning ? '再点取消' : can ? '删易炸球更稳' : '至少留5个'}</small></div><div class="price hy" style="min-width:62px">¥${pc}</div></button><button class="wide ${c < rc ? 'poor' : ''}" data-act="roll"><div><b>换一批</b><small>刷新货架</small></div><div class="price hy" style="min-width:62px">¥${rc}</div></button></div>
+  <div class="lab">${burning ? '点下方一个煤球永久扔掉（推荐删 +4度旺煤球）：' : `你的袋子 · 共 ${S.master.length} 个`}</div>
+  <div id="inv">${group(S.master).map(([id, n]) => `<button class="${id === lastBought ? 'new' : ''}" data-act="inv" data-id="${id}" data-tip="${about(id)}">${Art.svg(id, 28)}×${n}</button>`).join('')}</div>
   <div class="mods"><span class="lab">${pickMod ? '点一个换掉：' : '已装配件'}</span>${[0, 1, 2].map(i => S.mods[i] ? `<button class="${pickMod ? 'pick' : ''}" data-act="rep" data-i="${i}" data-tip="${MODS[S.mods[i]].n}：${MODS[S.mods[i]].d}">${Art.svg(S.mods[i], 28)}</button>` : '<i></i>').join('')}</div>
-  <span class="sp"></span><div class="lab" style="text-align:center">${isTut ? '第 0 天教学结束，正式开局重置为标准袋子' : `明天目标 ${cn(Core.targetOf(S.stage + 1))} 分${nd.start || nd.cap || nd.add ? ` · ${nd.n}` : ''}`}</div><button class="go ${isTut && shopStep >= 3 ? 'tut-focus' : ''}" data-act="next">${isTut ? '学会了！正式开始第 1 天' : `去第 ${S.stage + 1} 天`}</button>`, burning ? 'burning' : '');
+  <span class="sp"></span><div class="lab" style="text-align:center">${isTut ? '试炉结束！接下来正式开始第 1 天' : `明天要烧 🔥${cn(Core.targetOf(S.stage + 1))}${nd.start || nd.cap || nd.add ? ` · ${nd.n}` : ''}`}</div><button class="go ${isTut && shopStep >= 1 ? 'tut-focus' : ''}" data-act="next">${isTut ? '学会了！正式开始第 1 天' : `去第 ${S.stage + 1} 天`}</button>`, burning ? 'burning' : '');
   if (keep) $('ov').scrollTop = y;
 }
 function buy(n, sound = 'buy', el, why = '钱不够') { if (!n) { snd.no(); buzz(30); tip(why); return false } S = n; snd[sound](); buzz(15); if (el) { const r = el.getBoundingClientRect(), a = $('app').getBoundingClientRect(); burst(r.left - a.left + r.width / 2, r.top - a.top + r.height / 2, 30, 420, sound === 'burn' ? ['#d8392b', '#f0812b', INK] : ['#f7c948', '#fff', '#4b9a6f']) } return true }
@@ -525,8 +538,8 @@ function endPage(win, why, ev) {
   track('run_end', { win: !!win, end_day: S.stage, reason: win ? 'win' : (why || 'over'), best_score: S.best, perfects: S.perfects, duration_sec: runStartAt ? Math.round((Date.now() - runStartAt) / 1000) : 0, stove: S.stove, daily: S.daily, bag_size: S.master.length, mods: S.mods.join(',') });
   if (win) { snd.perfect(); for (let i = 0; i < 7; i++) setTimeout(() => burst(rnd(40, W - 40), rnd(80, H * .5), 45, 600, ['#f7c948', '#d8392b', '#4b9a6f', '#fff'], { r: 7 }), i * 260) } else snd.fail();
   show(`<h2>${win ? '十天都撑过来了！' : `停在第 ${S.stage} 天`}</h2>
-  <p>${win ? '全镇暖和了一冬天，多亏你。' : `${why === 'boom' ? `最后一次烧到 ${ev.heat} 度，炸了。` : `最后一次还差 ${cn(ev.target - ev.score)} 分。`}3 条命用完了。${S.endless ? '' : S.stage === LAST ? '就差这最后一天！' : `再撑 ${LAST - S.stage + 1} 天就赢了。`}`}</p>
-  <div class="stats"><span><b class="hy">${cn(S.best)}</b>一天最多得分</span><span><b class="hy">${S.perfects}次</b>正好烧到顶</span></div>
+  <p>${win ? '全镇暖和了一冬天，多亏你。' : `${why === 'boom' ? `最后一次烧到 ${ev.heat} 度，炸了。` : `最后一次还差 ¥${cn(ev.target - ev.score)} 交不够指标。`}命用完了。${S.endless ? '' : S.stage === LAST ? '就差这最后一天！' : `再撑 ${LAST - S.stage + 1} 天就赢了。`}`}</p>
+  <div class="stats"><span><b class="hy">🔥${cn(S.best)}</b>一炉最多暖气</span><span><b class="hy">${S.perfects}次</b>正好烧到顶</span></div>
   ${S.endless ? '' : daysStrip(win ? LAST + 1 : S.stage)}
   ${win ? '<button class="go" data-act="endless">接着加班，没有尽头</button><button class="alt" data-act="again">从头再来</button>' : '<button class="go" data-act="again">再来一次</button>'}
   <div class="two"><button class="alt" data-act="share">成绩图</button><button class="alt" data-act="title">回首页</button></div>`, 'center');
@@ -535,15 +548,15 @@ function title() {
   screen = 'title'; lesson = false; S = Core.newGame(1, false, false, selectedStove); S.heat = 7; S.phase = 'TITLE'; clearJar(); render(); layout();
   ['s1', 'ice', 's3', 'heavy', 's2', 's4', 'quantum'].forEach((id, i) => V.balls.push({ id, x: J.x + 24 + i * 22, y: J.y + 20 + i * 6, vx: 0, vy: 0 }));
   const m = getMeta(), b = Math.max(store.get('day2', 0), m.bestDay), d = store.get('daily2', {});
+  const isFresh = m.runs === 0 && !store.get('taught6', false);
   const stoveCards = Object.keys(STOVES).map(id => {
     const stv = STOVES[id], ok = isStoveUnlocked(id, m), on = selectedStove === id;
     return `<button class="stv ${on ? 'on' : ''} ${ok ? '' : 'lock'}" data-act="stove" data-id="${id}">${Art.svg(id, 30)}<span>${stv.n}</span><small>${ok ? (on ? '已选' : '点此切换') : '🔒 ' + stv.unlock}</small></button>`;
   }).join('');
-  show(`<div class="plate"><h1>炉心临界</h1><p>大雪天替镇上烧锅炉。<br>烧得越热倍率越高，烧过红线就炸。${b ? `<br><b>最远第 ${b} 天${m.wins ? ` · 已通关 ${m.wins} 次` : ''}</b>` : ''}</p></div>
-  <div class="stoves">${stoveCards}</div>
-  <p style="text-align:center;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 0 var(--k);margin:-4px 0 -2px">${STOVES[selectedStove].n}：${STOVES[selectedStove].d}</p>
+  show(`<div class="plate"><h1>炉心临界</h1><p>大雪天替镇上烧锅炉。<br>烧得越热赚越多，烧过红线就炸。${b ? `<br><b>最远第 ${b} 天${m.wins ? ` · 已通关 ${m.wins} 次` : ''}</b>` : ''}</p></div>
+  ${isFresh ? '' : `<div class="stoves">${stoveCards}</div><p style="text-align:center;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 0 var(--k);margin:-4px 0 -2px">${STOVES[selectedStove].n}：${STOVES[selectedStove].d}</p>`}
   <button class="go" data-act="play">开始烧炉</button>
-  <div class="three"><button class="alt" data-act="daily">今日挑战${d.day === today() ? `·${d.stage}天` : ''}</button><button class="alt" data-act="meta">图鉴成就</button><button class="alt" data-act="help">怎么玩</button></div>`, 'title');
+  ${isFresh ? '<button class="alt" data-act="help">怎么玩</button>' : `<div class="three"><button class="alt" data-act="daily">今日挑战${d.day === today() ? `·${d.stage}天` : ''}</button><button class="alt" data-act="meta">图鉴成就</button><button class="alt" data-act="help">怎么玩</button></div>`}`, 'title');
 }
 function metaPage() {
   back = screen; screen = 'meta'; lockUntil = performance.now() + 200;
@@ -571,14 +584,14 @@ function helpPage() {
   back = screen; screen = 'help'; lockUntil = performance.now() + 250;
   const row = (id, b, s, p) => `<tr><td>${Art.svg(id, 30)}</td><td>${b}<small>${s}</small></td><td style="text-align:right;white-space:nowrap">${p}</td></tr>`;
   show(`<h2 style="margin-top:0">30 秒看懂怎么玩</h2>
-  <p><b>1. 盲抽升温攒分：</b>点「丢一个」从袋子里随机抽煤球丢进炉子，炉子升温、基础分累加。</p>
-  <p><b>2. 越热倍率越高：</b>基础分 × 当前温度倍率 = 总分！冲进「高热区」总分直接翻倍，但超过红线就会炸炉！</p>
-  <p><b>3. 见好就收逛商店：</b>总分够了就点「收工」过关领钱，去杂货铺买强力道具、删掉废煤球。撑过 10 天就赢！</p>
-  <h2>温度倍率表（平时 10 度到顶）</h2><table><tr><td></td><td>7 度及以下</td><td>总分 ×1（安全区）</td></tr><tr style="background:#f7dc9a"><td></td><td>8 度（高热区）</td><td>总分 <b>×2</b></td></tr><tr style="background:#f6b98a"><td></td><td>9 度（高热区）</td><td>总分 <b>×3</b></td></tr><tr style="background:#f7a08f"><td></td><td>正好 10 度</td><td>总分 <b>×5</b>，自动完美收工！</td></tr><tr style="background:var(--red);color:#fff"><td></td><td>超过 10 度</td><td>炸炉！本局白干，扣 1 条命</td></tr></table><p>注：炉壁裂了（9度到顶）或装了加厚炉壁（11度到顶）时，高热区（×2/×3/×5）会跟着红线一起挪。</p>
-  <h2>3 条命怎么算</h2><p>整局一共 3 条命。炸炉扣 1 条，分不够强行收工也扣 1 条。扣命后当天重来（袋子和钱都在）；3 条用光就从第 1 天重来。</p>
-  <h2>每天目标与特殊事件</h2><table>${Core.DAYS.map((d, i) => `<tr><td class="hy">${i + 1}</td><td>${d.n}<small>${d.d}</small></td><td style="white-space:nowrap">${cn(Core.TARGETS[i])} 分</td></tr>`).join('')}</table>
+  <p><b>1. 盲抽煤球赚钱：</b>点「丢一个」从袋里随机抽煤球进炉，炉子升温、金币 ¥ 累加。</p>
+  <p><b>2. 越热钱越翻倍：</b>冲进「高热区(8度起)」炉里的钱直接 ×2 / ×3 / ×5！但超过红线就炸炉归零。</p>
+  <p><b>3. 交够就领工钱：</b>攒够今天要交的钱就点收工过关，领底薪 + 高温奖金（8度 +¥20、9度 +¥40、10度 +¥80），去杂货铺买道具、装配件、删废球！撑过 10 天就赢。</p>
+  <h2>温度倍率表（平时 10 度到顶）</h2><table><tr><td></td><td>7 度及以下</td><td>产钱 ×1（安全区）</td></tr><tr style="background:#f7dc9a"><td></td><td>8 度（高热区）</td><td>炉里的钱 <b>×2</b></td></tr><tr style="background:#f6b98a"><td></td><td>9 度（高热区）</td><td>炉里的钱 <b>×3</b></td></tr><tr style="background:#f7a08f"><td></td><td>正好 10 度</td><td>炉里的钱 <b>×5</b>，自动收工！</td></tr><tr style="background:var(--red);color:#fff"><td></td><td>超过 10 度</td><td>炸炉！本炉归零，扣 1 条命</td></tr></table><p>注：炉壁裂了（9度到顶）或装了加厚炉壁（11度到顶）时，高热区（×2/×3/×5）会跟着红线一起挪。</p>
+  <h2>3 条命怎么算</h2><p>整局一共 3 条命。炸炉或交不够指标扣 1 条，当天重来（袋子和钱包都在）；命用光从第 1 天重来。</p>
+  <h2>10 天指标与随机事件</h2><table>${Core.DAYS.map((d, i) => `<tr><td class="hy">${i + 1}</td><td>${d.n}<small>${d.d}</small></td><td style="white-space:nowrap">¥${cn(Core.TARGETS[i])}</td></tr>`).join('')}</table>
   <h2>道具图鉴（袋里能抽到的）</h2><table>${order.map(id => row(id, `${BALLS[id].n} <span style="font-size:12px;color:var(--mut)">[${BALLS[id].tag}]</span>`, BALLS[id].d, baseLine(id).replace(' · ', '<br>'))).join('')}</table>
-  <h2>锅炉配件（永久生效，最多装 3 个）</h2><table>${Object.keys(MODS).map(id => row(id, MODS[id].n, MODS[id].d, MODS[id].p + '块')).join('')}</table>
+  <h2>锅炉配件（永久生效，最多装 3 个）</h2><table>${Object.keys(MODS).map(id => row(id, MODS[id].n, MODS[id].d, '¥' + MODS[id].p)).join('')}</table>
   <button class="alt" data-act="teach">重新玩一遍第 0 天教学</button><button class="go" data-act="close">懂了，回去烧炉</button>`, 'help');
 }
 function closeHelp() { const b = back; back = null; screen = b; if (b === 'title') title(); else if (b === 'play') { $('ov').className = ''; render() } else title() }
@@ -598,13 +611,14 @@ function act(a, el) {
   const i = +el?.dataset.i;
   if (a === 'slot') return doDraw(true);
   if (a === 'skip') { track('lesson_skip', { step: screen === 'shop' ? 5 + shopStep : S.drawn.length }); endLesson(); if (S.stage === 0) return start(false, false); return guide() }
-  if (a === 'tutNext') { shopStep = Math.min(3, shopStep + 1); snd.buy(); return shop(true) }
+  if (a === 'tutNext') { shopStep = Math.min(1, shopStep + 1); snd.buy(); return shop(true) }
   if (a === 'shopTip') { store.set('shopTip', true); return shop(true) }
   if (performance.now() < lockUntil) return;
-  if (a === 'play') { snd.slam(3); start(false, !store.get('taught3', false)) }
+  if (a === 'play') { snd.slam(3); start(false, !store.get('taught6', false)) }
   else if (a === 'teach') { snd.slam(3); start(false, true) }
   else if (a === 'daily') { snd.slam(3); start(true) }
   else if (a === 'day') { snd.slam(1); dayPage() }
+  else if (a === 'storyGo') { snd.slam(2); begin() }
   else if (a === 'work') { snd.slam(2); lockUntil = performance.now() + 900; $('cal').classList.add('tear'); setTimeout(begin, calm ? 0 : 260) }
   else if (a === 'help') { if (screen === 'play' && busy) return; track('help_open', { from: screen, day: S?.stage || 0 }); helpPage() }
   else if (a === 'meta') { snd.slam(1); const m = getMeta(); track('meta_open', { best_day: m.bestDay, wins: m.wins, ach_count: m.ach.length }); metaPage() }
@@ -622,11 +636,11 @@ function act(a, el) {
     if (S.stage === 0) { endLesson(); track('lesson_done', { shop_step: shopStep }); snd.slam(2); return start(false, false) }
     if (lesson) endLesson(); track('shop_action', { action: 'next_day', day: S.stage, credits_left: S.credits, bag_size: S.master.length, mods_count: S.mods.length }); snd.slam(2); S = Core.nextStage(S); dayPage();
   }
-  else if (a === 'ball') { const id = S.offers.balls[i]; if (id && buy(Core.buyBall(S, i), 'buy', el)) { discover('ball', id); if (S.stage === 0 && shopStep === 0) shopStep = 1; track('shop_action', { action: 'buy_ball', item_id: id, day: S.stage, credits_left: S.credits, bag_size: S.master.length }); shop(true) } }
-  else if (a === 'mod') { const m = S.offers.mod; if (!m) return; if (S.mods.length >= 3 && S.credits >= MODS[m].p) { pickMod = !pickMod; shop(true); if (pickMod) tip('只能装 3 个，点一个换掉') } else if (buy(Core.buyMod(S), 'buy', el)) { discover('mod', m); if (S.stage === 0 && shopStep === 1) shopStep = 2; track('shop_action', { action: 'buy_mod', item_id: m, day: S.stage, credits_left: S.credits, mods_count: S.mods.length }); shop(true) } }
+  else if (a === 'ball') { const id = S.offers.balls[i]; if (id && buy(Core.buyBall(S, i), 'buy', el)) { discover('ball', id); lastBought = id; if (S.stage === 0 && shopStep === 0) shopStep = 1; track('shop_action', { action: 'buy_ball', item_id: id, day: S.stage, credits_left: S.credits, bag_size: S.master.length }); shop(true); tip(`✅ 「${BALLS[id].n}」已放进下方袋子！以后每天都能抽到`, 2400); lastBought = '' } }
+  else if (a === 'mod') { const m = S.offers.mod; if (!m) return; if (S.mods.length >= 3 && S.credits >= MODS[m].p) { pickMod = !pickMod; shop(true); if (pickMod) tip('只能装 3 个，点一个换掉') } else if (buy(Core.buyMod(S), 'buy', el)) { discover('mod', m); if (S.stage === 0 && shopStep === 0) shopStep = 1; track('shop_action', { action: 'buy_mod', item_id: m, day: S.stage, credits_left: S.credits, mods_count: S.mods.length }); shop(true); tip(`🔧 已装上「${MODS[m].n}」！以后每天自动生效`, 2400) } }
   else if (a === 'rep') { const m = S.offers.mod; if (pickMod) { if (buy(Core.buyMod(S, i), 'buy', el)) { discover('mod', m); track('shop_action', { action: 'buy_mod', item_id: m, day: S.stage, credits_left: S.credits, mods_count: S.mods.length }); pickMod = false; shop(true) } } else tip(el.dataset.tip, 3000) }
   else if (a === 'burn') { if (S.master.length <= Core.MIN_BAG) return buy(null, '', null, '袋子里至少留 5 个'); if (S.credits < Core.purgeCost(S)) return buy(null); burning = !burning; shop(true) }
-  else if (a === 'inv') { if (!burning) return tip(el.dataset.tip, 3000); const pid = el.dataset.id; if (buy(Core.purge(S, pid), 'burn', el)) { if (S.stage === 0 && shopStep === 2) shopStep = 3; track('shop_action', { action: 'purge', item_id: pid, day: S.stage, credits_left: S.credits, bag_size: S.master.length }); burning = false; shop(true) } }
+  else if (a === 'inv') { if (!burning) return tip(el.dataset.tip, 3000); const pid = el.dataset.id; if (buy(Core.purge(S, pid), 'burn', el)) { if (S.stage === 0 && shopStep === 2) shopStep = 3; track('shop_action', { action: 'purge', item_id: pid, day: S.stage, credits_left: S.credits, bag_size: S.master.length }); burning = false; shop(true); tip(`🔥 已永久扔掉「${BALLS[pid].n}」！袋子更干净，更不容易炸了`, 2600) } }
   else if (a === 'roll') { if (buy(Core.reroll(S), 'tick')) { snd.coin(3); track('shop_action', { action: 'reroll', day: S.stage, credits_left: S.credits }); shop(true) } }
 }
 document.addEventListener('pointerdown', e => {

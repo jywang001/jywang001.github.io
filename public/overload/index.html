@@ -19,16 +19,18 @@ button:focus-visible{outline:3px solid #2f6fb0;outline-offset:2px}
 @media(min-width:480px) and (min-height:600px){#app{outline:5px solid var(--k)}}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #fx{z-index:30}
-header,main,#score,#say,footer{position:relative;z-index:2}
-header{padding:10px 14px 0;display:grid;gap:7px}
+header,main,#hud-score,#bet,#say,footer{position:relative;z-index:2}
+header{padding:10px 14px 0;display:grid;gap:6px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#day-ev{display:none;background:#f7d9cf;border:2px solid var(--red);color:#7a1810;border-radius:9px;padding:3px 9px;font-size:12.5px;font-weight:800;text-align:center;line-height:1.3}
+#day-ev.on{display:block}
 #dayno{font-size:19px;white-space:nowrap}#dayno small{font-size:12px;color:var(--mut)}
 #lives{display:flex;align-items:center;gap:3px}
 .ht.off{opacity:.4}.ht.pop{animation:pop .5s}
-#money{font-size:18px;white-space:nowrap}
+#money{font-size:16px;white-space:nowrap;background:#ffe9a6;border:2.5px solid var(--k);border-radius:99px;padding:2px 9px;box-shadow:0 2px 0 rgba(29,26,22,.16)}
 .rnd{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--k);background:var(--white);font-size:17px;font-weight:800;display:grid;place-items:center}
-#goal{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:600}#goal b{font-size:22px;line-height:1.1}
-#bar{position:relative;height:14px;border:2.5px solid var(--k);border-radius:8px;background:var(--white);overflow:hidden}
+#goal{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;font-weight:700;color:#fbf7ea;padding:0 14px}#goal b{font-size:16px;color:#ffd76a}
+#bar{position:relative;height:11px;margin:2px 14px 4px;border:2px solid var(--k);border-radius:8px;background:rgba(251,247,234,.9);overflow:hidden}
 #bar i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:var(--yel);transition:transform .25s}
 #bar.ok i{background:#4b9a6f}
 main{flex:1;min-height:0;display:flex}
@@ -49,11 +51,16 @@ main{flex:1;min-height:0;display:flex}
 #mods-hud button.pulse{background:var(--yel);animation:bump .4s}
 .br span{white-space:nowrap}.br em{font-style:normal;font-size:12px;font-weight:800}.tight .br em{display:none}.tight .br span b{display:inline}.tight .br .ic{width:22px;height:22px}.tight .br{padding:0 6px 0 2px}.tight .br span{font-size:12px}.tight .br span b{font-size:12px}
 #slot{border:2.5px solid var(--k);border-radius:10px;background:#cfeaf2;padding:3px 7px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;text-align:left}
-#score{color:var(--white);text-align:center;padding:4px 14px 0;height:60px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:22px}
-#fm{font-size:17px;color:#e4e0d5;font-weight:600}
+#hud-score{background:var(--dado);border-top:3px solid var(--k);padding-top:3px}
+#score{color:var(--white);text-align:center;padding:2px 14px 0;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px}
+#bet{margin:2px 14px 4px;padding:3px 10px;border-radius:8px;background:rgba(29,26,22,.35);color:#ffe9a6;font-size:12.5px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bet.hot{background:rgba(216,57,43,.9);color:#fff}
+#fm{font-size:16px;color:#e4e0d5;font-weight:600}
 #score.ok #fm{color:#ffe9a6}
-#num{font-size:50px;line-height:1;font-variant-numeric:tabular-nums}
+#num{font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
 #score.ok #num{color:#ffd76a}
+#htag{font-size:13px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(29,26,22,.45);border:2px solid rgba(255,255,255,.35);color:#fff;white-space:nowrap}
+#htag.hot{background:var(--red);border-color:#ffd76a;color:#fff}
 #say{margin:2px 14px 9px;min-height:56px;border-radius:10px;background:var(--white);border:2.5px solid var(--k);padding:5px 12px;font-size:16px;line-height:1.35;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance;color:var(--k)}
 #say b{color:var(--red)}
 #say.teach{background:#ffe9a6;text-align:left;text-wrap:wrap;justify-content:space-between;min-height:66px;font-size:14.5px;line-height:1.38;padding:7px 11px}
@@ -89,7 +96,7 @@ footer{padding:0 14px 14px;display:grid;gap:9px}
 .go{position:relative;flex:none;min-height:68px;border-radius:14px;border:3px solid var(--k);background:var(--blue);color:#fff;font-size:25px;letter-spacing:1px}
 .alt{flex:none;min-height:50px;border-radius:14px;border:3px solid var(--k);background:var(--white);font-size:18px}
 #ov.title{background:none;justify-content:flex-end}
-#app.title header,#app.title #bag,#app.title #score,#app.title #say,#app.title footer{visibility:hidden}
+#app.title header,#app.title #bag,#app.title #hud-score,#app.title #bet,#app.title #say,#app.title footer{visibility:hidden}
 .plate{align-self:center;background:var(--white);border:3px solid var(--k);border-radius:14px;padding:12px 26px 14px;text-align:center;box-shadow:inset 0 0 0 4px var(--white),inset 0 0 0 6px var(--red);margin-bottom:4px}
 .plate h1{font-family:LG,HY,sans-serif;font-size:70px;line-height:1;color:var(--red)}.plate p{margin-top:6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -147,6 +154,7 @@ footer{padding:0 14px 14px;display:grid;gap:9px}
 .wide.on{background:#f7d9cf}
 #inv{display:flex;flex-wrap:wrap;gap:5px;flex:none}
 #inv button{border:2px solid var(--k);border-radius:9px;background:var(--white);padding:2px 8px 2px 3px;display:flex;gap:4px;align-items:center;font-size:15px;font-weight:700;min-height:36px}
+#inv button.new{background:var(--yel);animation:bump .45s}
 .burning #inv button{background:var(--red);color:#fff;animation:jit .16s infinite alternate}
 .lab{font-size:15px;font-weight:700;flex:none}
 .mods{display:flex;gap:6px;align-items:center;flex:none}.mods button,.mods i{width:40px;height:40px;border:2px solid var(--k);border-radius:9px;background:var(--white);display:grid;place-items:center}.mods i{border-style:dashed;background:none;opacity:.5}.mods .pick{background:var(--yel);animation:jit .16s infinite alternate}
@@ -172,10 +180,15 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-weight:600;backgro
  <canvas id="cv"></canvas>
  <header>
   <div class="row"><div id="dayno" class="hy"></div><div id="lives"></div><div id="money" class="hy"></div><div class="row"><button id="q" class="rnd" data-act="help" aria-label="玩法说明">?</button><button id="mute" class="rnd" aria-label="声音开关">♪</button></div></div>
-  <div><div id="goal"><span>今天要 <b id="gt" class="hy"></b> 分</span><span id="gl"></span></div><div id="bar"><i></i></div></div>
+  <div id="day-ev"></div>
  </header>
  <main><div id="jar"><div id="mods-hud"></div></div><div id="bag"></div></main>
- <section id="score" class="hy"><span id="fm"></span><span id="num">0</span><span>分</span></section>
+ <div id="hud-score">
+  <section id="score" class="hy"><span id="fm"></span><span id="num">🔥0</span><span id="htag">0度/10炸</span></section>
+  <div id="goal"><span>本炉要烧 <b id="gt" class="hy"></b></span><span id="gl"></span></div>
+  <div id="bar"><i></i></div>
+ </div>
+ <div id="bet"></div>
  <div id="say" role="status"></div>
  <footer>
   <button id="draw"><span class="t">丢一个</span><span id="odds"><span id="oB"></span><span id="oP"></span><span id="oS"></span></span></button>
@@ -183,5 +196,5 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-weight:600;backgro
  </footer>
  <div id="mid"></div><div id="ov"></div><div id="halo"></div><div id="tip"></div><div id="ach-toast"></div><canvas id="fx"></canvas>
 </div>
-<script src="core.js?v=4"></script><script src="art.js?v=4"></script><script src="game.js?v=4"></script>
+<script src="core.js?v=7"></script><script src="art.js?v=7"></script><script src="game.js?v=7"></script>
 </body></html>
