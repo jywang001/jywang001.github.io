@@ -98,6 +98,87 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'pkuhub',
+    title: 'PKUHub',
+    category: { en: 'Campus platform', zh: '校园平台' },
+    summary: {
+      en: 'A note-sharing platform for PKU students, run by the PLib AI student club, with more than 7,000 users.',
+      zh: 'PLib 社团的校内笔记共享平台，用户超过 7000 人。',
+    },
+    image: '/images/projects/pkuhub.jpg',
+    imageAlt: 'The PKUHub home page: course search, the current teaching week, and recently uploaded notes.',
+    visual: 'screenshot',
+    color: 'pink',
+    links: [{ label: 'e.pkuhub.cn', url: 'https://e.pkuhub.cn' }],
+    featured: true,
+    sections: [
+      {
+        h: { en: 'About', zh: '简介' },
+        p: [
+          {
+            en: 'PKUHub is where PKU students share course notes and study materials. It is run by PLib, the largest AI student club at Peking University, and has more than 7,000 users.',
+            zh: 'PKUHub 是北大同学分享课程笔记和学习资料的平台，由北大最大的 AI 学生社团 PLib 运营，用户超过 7000 人。',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'overload',
+    title: '炉心临界',
+    category: { en: 'Browser game', zh: '网页小游戏' },
+    period: { en: 'December 2026', zh: '2026 年 12 月' },
+    summary: {
+      en: 'A push-your-luck game about running the town boiler through ten snowy days. The hotter it burns, the more you score; one degree too many and it blows up.',
+      zh: '大雪天，替镇上烧十天锅炉。烧得越热分越高，烧过头就炸。',
+    },
+    stack: 'JavaScript · Canvas · SVG',
+    image: '/images/projects/overload-play.jpg',
+    image2: '/images/projects/overload-shop.jpg',
+    imageAlt: '炉心临界 during a round: the boiler, its thermometer, and the odds of the next draw.',
+    visual: 'phones',
+    color: 'sun',
+    featured: true,
+    links: [{ label: 'wjysite.com/overload', url: 'https://wjysite.com/overload/' }],
+    sections: [
+      {
+        h: { en: 'How to play', zh: '怎么玩' },
+        p: [
+          {
+            en: 'You draw coal at random from a bag of ten pieces, and each piece heats the boiler by 1 to 4 degrees. At 8, 9 and 10 degrees the score is multiplied by 2, 3 and 5. Past 10 degrees the boiler explodes, the round scores nothing, and you lose a life.',
+            zh: '袋子里有 10 个煤球，每次随机丢一个进炉子，炉温升 1 到 4 度。烧到 8、9、10 度，得分分别乘 2、3、5；超过 10 度就炸炉，这一炉白烧，还要丢一条命。',
+          },
+          {
+            en: 'After every draw you choose: bank the heat, or try one more. Each day has a target to meet. Last all ten days before your lives run out and you win.',
+            zh: '每丢完一个都要选：收工，还是再来一个？每天有一个目标分要烧够。在命丢光之前撑过十天，就赢了。',
+          },
+        ],
+      },
+      {
+        h: { en: 'Building the bag', zh: '越玩越不一样' },
+        p: [
+          {
+            en: 'Between days, your pay goes to the general store. There are 14 special items, such as ice that cools the boiler and a match that doubles the next draw, and 10 upgrades for the boiler itself. You can also pay to burn pieces you no longer want.',
+            zh: '每天挣的钱可以去杂货铺花：14 种道具，比如能降温的冰块、让下一个翻倍的火柴；还有 10 种给锅炉加装的配件。不想要的煤球，也能花钱烧掉。',
+          },
+          {
+            en: 'The days differ too: some start with a warm boiler, some sneak petrol cans into the bag, and some lower the point at which it explodes. Beyond the first run there are 6 stoves to unlock and 4 difficulty levels.',
+            zh: '每天的情况也不一样：有时开局炉子就是热的，有时袋里混进了汽油桶，有时炉壁裂了，更容易炸。另外还有 6 种炉子和 4 档难度。',
+          },
+        ],
+      },
+      {
+        h: { en: 'Implementation', zh: '实现' },
+        p: [
+          {
+            en: 'The game is plain JavaScript and Canvas with hand-written SVG art, and no framework. All the rules are pure functions kept apart from the visuals, so a script can play many games by itself to check the difficulty.',
+            zh: '原生 JavaScript 加 Canvas，图是手写的 SVG，没有用框架。规则全部写成纯函数，和画面分开，所以可以让脚本自己玩很多局，用来调难度。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     slug: 'readme',
     title: 'README',
     category: { en: 'Research tools', zh: '科研工具' },
@@ -128,32 +209,6 @@ export const projects: Project[] = [
           {
             en: 'I focused on figure interpretation and extended search. These features use the surrounding paper context to explain charts and technical concepts, and retrieve related papers and web resources to support further reading.',
             zh: '我主要负责图表解读和扩展检索：结合论文上下文解释图表和技术概念，并检索相关论文和网络资料，方便延伸阅读。',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'pkuhub',
-    title: 'PKUHub',
-    category: { en: 'Campus platform', zh: '校园平台' },
-    summary: {
-      en: 'A note-sharing platform for PKU students, run by the PLib AI student club, with more than 7,000 users.',
-      zh: 'PLib 社团的校内笔记共享平台，用户超过 7000 人。',
-    },
-    image: '/images/projects/pkuhub.jpg',
-    imageAlt: 'The PKUHub home page: course search, the current teaching week, and recently uploaded notes.',
-    visual: 'screenshot',
-    color: 'pink',
-    links: [{ label: 'e.pkuhub.cn', url: 'https://e.pkuhub.cn' }],
-    featured: true,
-    sections: [
-      {
-        h: { en: 'About', zh: '简介' },
-        p: [
-          {
-            en: 'PKUHub is where PKU students share course notes and study materials. It is run by PLib, the largest AI student club at Peking University, and has more than 7,000 users.',
-            zh: 'PKUHub 是北大同学分享课程笔记和学习资料的平台，由北大最大的 AI 学生社团 PLib 运营，用户超过 7000 人。',
           },
         ],
       },
