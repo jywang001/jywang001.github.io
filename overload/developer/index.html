@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>再烧一度 · 开发者数据后台</title>
+<title>别把炉子烧炸了 · 开发者数据后台</title>
 <style>
 :root{--k:#1d1a16;--bg:#efe6cf;--card:#fbf7ea;--green:#2f6b55;--red:#d8392b;--yel:#f0b429;--blue:#2a5d8c;--mut:#6d6353}
 *{box-sizing:border-box;margin:0}
@@ -70,7 +70,7 @@ const NAMES = {
   iron:'老式铁炉', copper:'稳压铜炉', steel:'高压钢炉', frost:'冰霜冷炉', gold_stv:'黄金金炉', slim:'极简精炉'
 };
 const EV_CN = {
-  app_open:'打开首页', game_start:'开始游戏', lesson_step:'第0天教学步', lesson_skip:'跳过教学', lesson_done:'完成第0天',
+  app_open:'打开首页', game_start:'开始游戏', lesson_step:'新手引导步', lesson_skip:'跳过教学', lesson_done:'完成新手引导',
   round_end:'单天结算', shop_action:'杂货铺操作', run_end:'整局结束', again_click:'点再来一次',
   share_card:'生成成绩图', meta_open:'看图鉴成就', ach_unlock:'解锁成就', stove_select:'切换锅炉', help_open:'看怎么玩', page_leave:'离开页面'
 };
@@ -106,7 +106,7 @@ function renderLogin(errMsg = '') {
       <div class="field"><label>PostHog Project ID</label><input id="pid" value="${cfg.projectId || '825532'}"></div>
       <div class="field"><label>PostHog Host</label><input id="host" value="${cfg.host || 'https://us.posthog.com'}"></div>
       <button class="btn blue" id="go" style="padding:11px;font-size:15px">登录数据大屏</button>
-      <p style="text-align:center"><a href="../">← 返回《再烧一度》游戏</a></p>
+      <p style="text-align:center"><a href="../">← 返回《别把炉子烧炸了》游戏</a></p>
     </div>`;
   document.getElementById('go').onclick = async () => {
     cfg.key = document.getElementById('k').value.trim();
@@ -219,9 +219,9 @@ async function loadDashboard() {
     const funnelItems = [
       ['1. 打开首页', f1, ''],
       ['2. 点击开始烧炉', f2, ''],
-      ['3. 第0天迈出第1抽', f3, 'gold'],
-      ['4. 完成第0天教学', f4, 'gold'],
-      ['5. 过关正式第1天', f5, 'green'],
+      ['3. 新手引导迈出第1抽', f3, 'gold'],
+      ['4. 完成新手引导', f4, 'gold'],
+      ['5. 过关第1天', f5, 'green'],
     ];
     const maxBoom = Math.max(1, ...dayBoomRes.map(r => r[1]));
     const maxEnd = Math.max(1, ...endDayRes.map(r => r[1]));
@@ -233,7 +233,7 @@ async function loadDashboard() {
 
     app.innerHTML = `
       <div class="top">
-        <h1>🔥 再烧一度 · 开发者后台 <span>Project #${cfg.projectId}</span></h1>
+        <h1>🔥 别把炉子烧炸了 · 开发者后台 <span>Project #${cfg.projectId}</span></h1>
         <div class="bar">
           ${[7, 14, 30, 0].map(d => `<button class="btn ${days===d?'on':''}" data-d="${d}">${d?`近 ${d} 天`:'全部'}</button>`).join('')}
           <button class="btn blue" id="refresh">刷新</button>
