@@ -442,6 +442,20 @@ function render() {
   const bb = $('bag-btn'); bb.className = c.bust && play ? 'hot' : ''; bb.textContent = c.bust && play ? `🎒 剩${c.n} · ${c.bust}炸` : `🎒 剩 ${c.n} 个`;
   const sb = $('slot-btn');
   if (S.slot && play) { sb.className = 'on'; sb.innerHTML = `${Art.svg(S.slot.id, 24)}<span>火钳：点我丢</span>`; } else { sb.className = ''; sb.innerHTML = ''; }
+  const pk = $('peek-tag');
+  if (S.peeked && play) {
+    const br = Core.branches(S, S.peeked), isB = br.some(r => r.bust), isP = !isB && br.some(r => r.perfect);
+    const tag = isB ? '会炸!' : isP ? `刚好${mh}度!` : '安全';
+    pk.className = 'on' + (isB ? ' bust' : isP ? ' perf' : '');
+    pk.innerHTML = `${Art.svg(S.peeked, 22)}<span>下一颗：${BALLS[S.peeked].n} (${tag})</span>`;
+  } else { pk.className = ''; pk.innerHTML = ''; }
+  const bp = $('btn-peek'), bs = $('btn-skip');
+  bp.disabled = !play || !o.n || !S.peeks || !!S.peeked;
+  bp.classList.toggle('on', play && !!S.peeks && !S.peeked && c.bust > 0);
+  bp.textContent = S.peeked ? '👁️ 已偷看' : `🔍 偷看下一颗 (${S.peeks || 0})`;
+  bs.disabled = !play || !o.n || !S.skips;
+  bs.classList.toggle('on', play && !!S.skips && (!!S.peeked || c.bust > 0));
+  bs.textContent = `💨 跳过这一颗 (${S.skips || 0})`;
   const left = Object.fromEntries(group(S.pile)), all = group(S.master.concat(S.pile.filter(b => b.temp))); all.sort((a, b) => !left[a[0]] - !left[b[0]]);
   $('bag-list').innerHTML = all.map(([id]) => {
     const n = left[id] || 0, br = Core.branches(S, id), cls = !n ? 'gone' : !play ? '' : br.some(r => r.bust) ? 'bust' : br.some(r => r.perfect) ? 'perf' : '', r = br[0];
@@ -471,7 +485,7 @@ async function doDraw(slot) {
   if (slot ? !S.slot : !S.pile.length) { snd.no(); return }
   busy = true; queued = false; spotHide(); $('draw').classList.add('hit'); setTimeout(() => $('draw').classList.remove('hit'), 80);
   const o = Core.odds(S), risk = slot ? 0 : o.bust, pz = Core.zone(S.heat, S.maxHeat), { s: N, ev } = Core.draw(S, slot), id = ev.ball.id, x0 = J.x + J.w * rnd(.48, .64);
-  const hold = risk > 0 ? 170 + Math.min(480, risk * 8) : 0;
+  const hold = (!S.peeked && risk > 0) ? 170 + Math.min(480, risk * 8) : 0;
   V.drop = { id, x: x0, x0, y: J.y - 46, y0: J.y - 46, k: 0, hid: hold > 0 };
   if (hold) { $('say').innerHTML = '<span>抽到的是……</span>'; snd.rise(hold); await wait(hold) }
   const big = ev.bust || ev.perfect || ev.saved;
@@ -726,7 +740,8 @@ function helpPage() {
   show(`<h2 style="margin-top:0">30 秒看懂怎么玩</h2>
   <p><b>1. 盲抽道具攒分：</b>点「往炉里丢」从袋里随机抽 1 个进炉，炉子升温、分数累加。</p>
   <p><b>2. 越热分数越翻倍：</b>烧到 8 度总分直接 ×2，9 度 ×3，正好 10 度 ×5！但超过红线就炸炉归零。</p>
-  <p><b>3. 攒够分过关领工钱：</b>攒够每关目标分就能收工过关，领底薪 + 高温奖金（8度多给 ¥20、9度多给 ¥40、10度多给 ¥80），去杂货铺买道具、装配件、花钱删球！撑过 10 天就赢。</p>
+  <p><b>3. 炉边战术技（每关各 1 次）：</b>点「🔍 偷看下一颗」可提前瞄一眼袋口是什么；点「💨 跳过这一颗」可直接把袋口那颗踢飞不进炉！关键时刻用好能保命翻盘。</p>
+  <p><b>4. 攒够分过关领工钱：</b>攒够每关目标分就能收工过关，领底薪 + 高温奖金（8度多给 ¥20、9度多给 ¥40、10度多给 ¥80），去杂货铺买道具、装配件、花钱精简！撑过 10 天就赢。</p>
   <h2>温度倍率表（平时 10 度到顶）</h2><table><tr><td></td><td>7 度及以下</td><td>分数 ×1（安全区）</td></tr><tr style="background:#f7dc9a"><td></td><td>8 度</td><td>本关总分 <b>×2</b>（过关多领 ¥20）</td></tr><tr style="background:#f6b98a"><td></td><td>9 度</td><td>本关总分 <b>×3</b>（过关多领 ¥40）</td></tr><tr style="background:#f7a08f"><td></td><td>正好 10 度</td><td>本关总分 <b>×5</b>（过关多领 ¥80）</td></tr><tr style="background:var(--red);color:#fff"><td></td><td>超过 10 度</td><td>炸炉！本关归零，生命值 −1</td></tr></table><p>注：炉壁裂了（9度到顶）或装了加厚炉壁（11度到顶）时，倍率区会跟着红线一起挪。</p>
   <h2>生命值怎么算</h2><p>整局初始 3 点生命值。炸炉或分不够强行收工，生命值 −1，本关重来（袋子和钱包都在）；生命值归零从第 1 天重来。</p>
   <h2>10 天目标与随机事件</h2><table>${Core.DAYS.map((d, i) => `<tr><td class="hy">${i + 1}</td><td>${d.n}<small>${d.d}</small></td><td style="white-space:nowrap">${cn(Core.TARGETS[i])} 分</td></tr>`).join('')}</table>
@@ -808,51 +823,88 @@ function drawQR(ctx, text, ox, oy, size) {
 }
 let shareDataUrl = '', shareText = '';
 function shareCard() {
-  const c = document.createElement('canvas'); c.width = 720; c.height = 1040; const x = c.getContext('2d'), F = (s, t, X, Y, col = INK, al = 'left', fam = '') => { x.font = `800 ${s}px ${fam}${HY}`; x.fillStyle = col; x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillText(t, X, Y) }, win = screen === 'win';
-  x.fillStyle = '#efe6cf'; x.fillRect(0, 0, 720, 1040); x.fillStyle = '#2f6b55'; x.fillRect(0, 730, 720, 310); x.fillStyle = INK; x.fillRect(0, 726, 720, 6);
-  // 顶部标题与锅炉/难度标签
-  box(x, 36, 32, 648, 106, 16, '#d8392b', 5); x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.roundRect(48, 44, 624, 82, 10); x.stroke();
-  F(46, '别把炉子烧炸了', 360, 99, '#fff', 'center');
+  const c = document.createElement('canvas'); c.width = 720; c.height = 1080; const x = c.getContext('2d'), F = (s, t, X, Y, col = INK, al = 'left', fam = '') => { x.font = `800 ${s}px ${fam}${HY}`; x.fillStyle = col; x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillText(t, X, Y) }, win = screen === 'win';
+  x.fillStyle = '#efe6cf'; x.fillRect(0, 0, 720, 1080); x.fillStyle = '#2f6b55'; x.fillRect(0, 750, 720, 330); x.fillStyle = INK; x.fillRect(0, 746, 720, 6);
+  // 顶部标题条
+  box(x, 36, 28, 648, 82, 14, '#d8392b', 4.5); x.strokeStyle = '#fff'; x.lineWidth = 2.5; x.beginPath(); x.roundRect(46, 38, 628, 62, 9); x.stroke();
+  F(36, '别把炉子烧炸了 · 赌性鉴定书', 360, 82, '#fff', 'center');
   const stv = STOVES[S.stove] || STOVES.iron, stk = STAKES[S.stake || 0] || STAKES[0];
-  const titleTag = win ? '🏆 暖冬英雄' : S.perfects >= 3 ? '🔥 精准控温大师' : (S.log || []).filter(l => l.boom).length >= 3 ? '💥 爆破艺术家' : S.best >= 1000 ? '⚡ 千分炉王' : '❄️ 铁血司炉工';
-  F(28, `${stv.n} · ${stk.b}${stk.n}  |  ${titleTag}`, 360, 182, '#6d6353', 'center');
-  // 主成绩
-  F(win ? 110 : 122, win ? '10天通关!' : `第 ${S.stage} 天`, 360, 300, '#d8392b', 'center');
+  F(24, `${stv.n} · ${stk.b}${stk.n}${S.daily ? ` · 今日挑战 ${S.day}` : ''}`, 360, 142, '#6d6353', 'center');
+
+  // 毒舌人格鉴定与参考百分位
+  const logs = S.log || [], booms = logs.filter(l => l.boom), lastRec = logs[logs.length - 1];
+  const basePcts = [0, 14, 29, 44, 58, 70, 79, 86, 91, 94, 96];
+  const beatPct = win ? Math.min(99, 95 + Math.min(4, Math.floor(S.perfects / 2))) : Math.min(98, (basePcts[Math.min(10, S.stage)] || 14) + Math.min(4, Math.floor(S.best / 600)));
+  let stamp = '稳健老六', quote = `绝不贪心、步步为营，稳稳苟到了第 ${S.stage} 天！`, accent = '#2a5d8c';
+  if (win) { stamp = '镇上唯一真神'; quote = '10 天暴雪硬扛通关，全镇暖气靠你续命！'; accent = '#c97a00'; }
+  else if (lastRec?.boom && lastRec.over === 1) { stamp = '天选非酋'; quote = `差 1 度就 ×5 封神！${lastRec.h} 度当场炸飞心态崩了！`; accent = '#d8392b'; }
+  else if (S.perfects >= 2) { stamp = '刀尖舞者'; quote = '贴着红线狂吃 ×5，你是真的不怕把炉子烧炸！'; accent = '#d8392b'; }
+  else if (booms.length >= 2) { stamp = '纯血赌狗'; quote = `明明够分就能跑，偏要再贪一颗，${S.topHeat || 11} 度当场炸飞！`; accent = '#d8392b'; }
+  else if (S.stage <= 2) { stamp = '速通炸炉王'; quote = `刚上岗第 ${S.stage} 天就把锅炉干废，全镇人都在抖！`; accent = '#d8392b'; }
+
+  // 核心鉴定大卡
+  box(x, 36, 162, 648, 224, 16, '#fbf7ea', 4);
+  F(22, '经鉴定，本局你是：', 66, 202, '#6d6353');
+  F(68, stamp, 64, 276, accent);
+  // 右上角倾斜印章
+  x.save(); x.translate(588, 232); x.rotate(-0.18);
+  box(x, -76, -34, 152, 68, 10, '#fde6df', 4);
+  x.strokeStyle = '#d8392b'; x.lineWidth = 2.5; x.strokeRect(-70, -28, 140, 56);
+  F(28, win ? '10天通关' : `止步第${S.stage}天`, 0, 10, '#d8392b', 'center');
+  x.restore();
+  // 毒舌评语
+  F(24, quote, 64, 322, INK);
+  // 击败全国百分比金条
+  box(x, 60, 338, 600, 36, 9, '#ffe9a6', 2);
+  F(21, `${win ? '🏆 10 天暴雪全通关' : `🔥 撑到第 ${S.stage} 天`} · 超过全国 ${beatPct}% 的司炉工`, 360, 363, INK, 'center');
+
   // 3 项核心战绩
-  box(x, 36, 332, 648, 108, 14, '#fbf7ea', 3.5);
-  F(40, cn(S.best), 148, 386, INK, 'center'); F(20, '单关最高分', 148, 420, '#6d6353', 'center');
-  F(40, `${S.perfects} 次`, 360, 386, '#d8392b', 'center'); F(20, '正好烧到顶(×5)', 360, 420, '#6d6353', 'center');
-  F(40, `${S.topHeat || 0} 度`, 572, 386, '#2a5d8c', 'center'); F(20, '本局最高炉温', 572, 420, '#6d6353', 'center');
-  // 每日温度 & 分数战绩条（最多展示 10 天，每行 5 天）
-  F(24, '每日烧炉记录（温度 / 分数）', 40, 480, INK);
-  const byDay = {}; for (const l of (S.log || [])) byDay[l.d] = l;
-  const maxDay = Math.min(10, Math.max(S.stage, ...(S.log || []).map(l => l.d)));
+  box(x, 36, 404, 648, 102, 14, '#fbf7ea', 3.5);
+  F(38, cn(S.best), 148, 456, INK, 'center'); F(19, '单关最高分', 148, 488, '#6d6353', 'center');
+  F(38, `${S.perfects} 次`, 360, 456, '#d8392b', 'center'); F(19, '正好到顶(×5)', 360, 488, '#6d6353', 'center');
+  F(38, `${S.topHeat || 0} 度`, 572, 456, '#2a5d8c', 'center'); F(19, '最高炉温', 572, 488, '#6d6353', 'center');
+
+  // 紧凑每日心跳轨迹（只画打过的天数，不留空盒子）
+  F(23, '每日心跳轨迹', 40, 542, INK);
+  const byDay = {}; for (const l of logs) byDay[l.d] = l;
+  const maxDay = Math.min(10, Math.max(S.stage, ...logs.map(l => l.d)));
   const emojiLog = [];
-  for (let d = 1; d <= 10; d++) {
-    const col = (d - 1) % 5, row = Math.floor((d - 1) / 5);
-    const bx = 36 + col * 131, by = 496 + row * 106, bw = 123, bh = 96;
+  const rows = maxDay > 5 ? 2 : 1;
+  for (let d = 1; d <= maxDay; d++) {
+    const row = Math.floor((d - 1) / 5), col = (d - 1) % 5;
+    const inRow = row === 0 ? Math.min(5, maxDay) : maxDay - 5;
+    const bw = 122, bh = rows === 1 ? 116 : 82, gap = 9;
+    const totalW = inRow * bw + (inRow - 1) * gap;
+    const bx = (720 - totalW) / 2 + col * (bw + gap);
+    const by = (rows === 1 ? 574 : 558) + row * (bh + 10);
     const rec = byDay[d];
-    const bg = !rec ? (d <= maxDay ? '#e8dfc9' : '#e4dcc8') : rec.boom ? '#f7c5bc' : rec.perf ? '#ffe9a6' : '#cbe6d4';
-    box(x, bx, by, bw, bh, 11, bg, rec ? 2.5 : 1.5);
-    F(18, `第${d}天`, bx + bw / 2, by + 24, '#6d6353', 'center');
+    const bg = !rec ? '#e4dcc8' : rec.boom ? '#f7c5bc' : rec.perf ? '#ffe9a6' : '#cbe6d4';
+    box(x, bx, by, bw, bh, 11, bg, 2.5);
+    F(17, `第${d}天`, bx + bw / 2, by + 23, '#6d6353', 'center');
     if (rec) {
       emojiLog.push(`D${d}${rec.boom ? '💥' : rec.perf ? '⭐' : '🟢'}`);
-      F(24, rec.boom ? `💥${rec.h}度` : `${rec.h}度${rec.perf ? '★' : ''}`, bx + bw / 2, by + 54, rec.boom ? '#b82014' : INK, 'center');
-      F(20, rec.boom ? '炸炉' : `${cn(rec.sc)}分`, bx + bw / 2, by + 82, rec.boom ? '#b82014' : '#2f6b55', 'center');
+      F(rows === 1 ? 26 : 22, rec.boom ? `💥${rec.h}度` : `${rec.h}度${rec.perf ? '★' : ''}`, bx + bw / 2, by + (rows === 1 ? 64 : 50), rec.boom ? '#b82014' : INK, 'center');
+      F(rows === 1 ? 21 : 18, rec.boom ? '炸炉' : `${cn(rec.sc)}分`, bx + bw / 2, by + (rows === 1 ? 98 : 73), rec.boom ? '#b82014' : '#2f6b55', 'center');
     } else {
-      F(20, d <= maxDay ? '未完成' : '-', bx + bw / 2, by + 62, '#9a907d', 'center');
+      F(19, '未过', bx + bw / 2, by + (rows === 1 ? 68 : 54), '#9a907d', 'center');
     }
   }
-  // 底部左：配件 + 最终袋子；底部右：直通游戏二维码
-  F(22, `最终袋子 (${S.master.length}个)${S.mods.length ? ` · ${S.mods.length}配件` : ''}`, 40, 774, '#fbf7ea');
-  S.mods.forEach((m, i) => { box(x, 344 + i * 48, 746, 40, 40, 8, '#fbf7ea', 2.5); drawItem(x, 364 + i * 48, 766, 15, m); });
-  const bag = S.master.slice().sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)), r = bag.length > 18 ? 20 : 24, per = Math.floor(455 / (r * 2.2));
-  bag.slice(0, per * 3).forEach((b, i) => drawItem(x, 44 + r + (i % per) * r * 2.2, 818 + Math.floor(i / per) * r * 2.2, r, b.id));
-  drawQR(x, 'https://biezha.fun/', 524, 776, 160);
-  F(20, '扫码来挑战', 604, 964, '#ffe9a6', 'center');
-  F(20, S.daily ? `今日挑战 ${S.day} · biezha.fun` : '来挑战我的记录：biezha.fun', 40, 1008, '#ffe9a6', 'left');
+
+  // 底部挑衅扫码区（左：挑衅钩子 + 最终袋子；右：大二维码）
+  F(30, '10 度翻 5 倍，11 度全归零', 40, 804, '#ffe9a6');
+  F(25, win ? '你能破我的 10 天通关纪录吗？' : `你能活过第 ${S.stage} 天吗？扫码来赌一把`, 40, 842, '#fff');
+  F(19, `最终袋子 (${S.master.length}个)${S.mods.length ? ` · ${S.mods.length}配件` : ''}`, 40, 886, 'rgba(251,247,234,.85)');
+  S.mods.forEach((m, i) => { box(x, 314 + i * 44, 862, 36, 36, 7, '#fbf7ea', 2); drawItem(x, 332 + i * 44, 880, 14, m); });
+  const bag = S.master.slice().sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)), r = bag.length > 16 ? 18 : 21, per = Math.floor(430 / (r * 2.2));
+  bag.slice(0, per * 2).forEach((b, i) => drawItem(x, 42 + r + (i % per) * r * 2.2, 922 + Math.floor(i / per) * r * 2.2, r, b.id));
+  F(22, 'https://biezha.fun', 40, 1042, '#ffe9a6');
+
+  drawQR(x, 'https://biezha.fun/', 496, 782, 188);
+  F(21, '长按识别 · 来赌一把', 590, 1002, '#ffe9a6', 'center');
+  F(16, '版权归作者所有 · 抄袭必究', 590, 1042, 'rgba(255,255,255,.55)', 'center');
+
   shareDataUrl = c.toDataURL('image/png');
-  shareText = `🔥《别把炉子烧炸了》${win ? '10天通关！' : `停在第${S.stage}天`}\n${emojiLog.join(' ')}\n最高 ${cn(S.best)}分｜${titleTag}\n你能撑到第几天？👇\nhttps://biezha.fun/`;
+  shareText = `🔥《别把炉子烧炸了》赌性鉴定：【${stamp}】\n${emojiLog.join(' ')}\n${win ? '10天通关' : `撑到第${S.stage}天`}，超过全国 ${beatPct}% 的司炉工！\n10度翻5倍，11度全归零，你敢赌吗？👇\nhttps://biezha.fun/`;
   screen = 'share';
   show(`<img alt="成绩图" src="${shareDataUrl}" style="max-height:64vh"><p style="text-align:center;font-size:13.5px;color:var(--mut)">点下方按钮保存，或直接长按图片保存分享</p><button class="go" data-act="saveShare">💾 保存成绩图</button><div class="two"><button class="go" data-act="again" style="min-height:48px;font-size:17px">再来一局</button><button class="alt" data-act="back">返回</button></div>`);
 }
@@ -861,6 +913,24 @@ function shareCard() {
 function act(a, el) {
   const i = +el?.dataset.i;
   if (a === 'slot') return doDraw(true);
+  if (a === 'peek') {
+    if (screen !== 'play' || S.phase !== 'PLAYING' || busy) return;
+    const N = Core.peek(S); if (!N) { snd.no(); return }
+    S = N; snd.buy(); buzz(12); render();
+    pop(J.x + J.w / 2, J.y + 18, `👁️ 下一颗：${BALLS[S.peeked].n}`, '#ffd76a', 24);
+    track('skill_use', { skill: 'peek', day: S.stage, heat: S.heat, ball_id: S.peeked });
+    return;
+  }
+  if (a === 'skipBall') {
+    if (screen !== 'play' || S.phase !== 'PLAYING' || busy) return;
+    const res = Core.skip(S); if (!res) { snd.no(); return }
+    S = res.s; const bid = res.dropped.id; snd.burn(); buzz(16); render();
+    burst(J.x + J.w / 2, J.y - 16, 26, 380, ['#fbf7ea', '#f0b429', BALLS[bid].c]);
+    pop(J.x + J.w / 2, J.y + 18, `💨 踢飞了「${BALLS[bid].n}」`, '#cfeaf2', 24);
+    track('skill_use', { skill: 'skip', day: S.stage, heat: S.heat, ball_id: bid });
+    checkDeadEnd();
+    return;
+  }
   if (a === 'bagOpen') { $('bag-pop').classList.add('on'); spotHide(); return }
   if (a === 'bagClose') { $('bag-pop').classList.remove('on'); if (lesson && S.stage === 1 && tutStep === 3) tutStep = 4; guide(); return }
   if (a === 'bagBg') { if (el === $('bag-pop')) { $('bag-pop').classList.remove('on'); if (lesson && S.stage === 1 && tutStep === 3) tutStep = 4; guide() } return }
