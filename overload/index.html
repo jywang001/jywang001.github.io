@@ -2,11 +2,15 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>别把炉子烧炸了</title>
 <meta name="description" content="大雪天替镇上烧锅炉：烧进高温区翻倍拿奖金，超过红线就炸炉！">
+<meta property="og:title" content="别把炉子烧炸了">
+<meta property="og:description" content="烧进高温区翻倍拿奖金，超过红线就炸炉！你能撑过第几天？">
+<meta property="og:url" content="https://biezha.fun/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
 <meta name="theme-color" content="#efe6cf">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
-@font-face{font-family:HY;src:url(font.woff2?v=1797851425) format("woff2");font-display:swap}
-@font-face{font-family:LG;src:url(logo.woff2?v=1797851425) format("woff2");font-display:swap}
+@font-face{font-family:HY;src:url(font.woff2?v=1797858533) format("woff2");font-display:swap}
+@font-face{font-family:LG;src:url(logo.woff2?v=1797858533) format("woff2");font-display:swap}
 :root{--k:#1d1a16;--wall:#efe6cf;--dado:#2f6b55;--white:#fbf7ea;--red:#d8392b;--yel:#f0b429;--mut:#6d6353;--blue:#2a5d8c}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#24483b;color:var(--k);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -42,6 +46,14 @@ main{flex:1;min-height:0;display:flex;position:relative}
 #slot-btn.on{display:flex}
 #bag-pop{position:absolute;inset:0;z-index:35;background:rgba(29,26,22,.55);display:none;align-items:flex-end;justify-content:center;padding:12px}
 #bag-pop.on{display:flex}
+#alert-pop{position:absolute;inset:0;z-index:44;background:rgba(29,26,22,.68);display:none;align-items:center;justify-content:center;padding:18px}
+#alert-pop.on{display:flex}
+#alert-box{width:100%;max-width:340px;background:var(--white);border:3.5px solid var(--k);border-radius:16px;padding:16px;display:grid;gap:11px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#alert-box h3{font-size:21px;font-weight:900;color:var(--red)}
+#alert-box p{font-size:14.5px;line-height:1.5;font-weight:600;text-align:left}
+#alert-box b{color:var(--red)}
+.copy-foot{text-align:center;font-size:11.5px;line-height:1.5;color:var(--mut);margin-top:4px;flex:none}
+.copy-foot a{color:var(--blue);font-weight:700}
 #bag-sheet{width:100%;max-height:68%;overflow-y:auto;background:var(--wall);border:3px solid var(--k);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
 #bag-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .br{display:flex;align-items:center;gap:6px;width:100%;border-radius:10px;padding:5px 8px 5px 5px;border:2px solid rgba(29,26,22,.25);text-align:left;background:var(--white)}
@@ -232,7 +244,8 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-weight:600;backgro
   <button id="cash">收工</button>
  </footer>
  <div id="bag-pop" data-act="bagBg"><div id="bag-sheet"><div class="row"><b>袋里还剩这些（随机抽）</b><button class="rnd" style="width:28px;height:28px;font-size:14px" data-act="bagClose">×</button></div><div id="bag-list"></div></div></div>
+ <div id="alert-pop"><div id="alert-box"><h3 id="al-h"></h3><p id="al-b"></p><button class="go" id="al-ok" style="min-height:48px;font-size:17px">知道了（结算）</button><button id="al-no" style="font-size:13px;font-weight:700;color:var(--mut);text-decoration:underline;padding:4px">以后不再提示</button></div></div>
  <div id="mid"></div><div id="ov"></div><div id="halo"></div><div id="spot"><div class="sb" id="sb-t"></div><div class="sb" id="sb-b"></div><div class="sb" id="sb-l"></div><div class="sb" id="sb-r"></div><div id="spot-cut"></div><div id="spot-card"><div id="spot-top"><span id="spot-h"></span><button id="spot-skip" data-act="skip">跳过教学</button></div><div id="spot-b"></div><div id="spot-next">点击任意处继续 ▸</div></div></div><div id="tip"></div><div id="ach-toast"></div><canvas id="fx"></canvas>
 </div>
-<script src="core.js?v=1797851425"></script><script src="art.js?v=1797851425"></script><script src="game.js?v=1797851425"></script>
+<script src="core.js?v=1797858533"></script><script src="art.js?v=1797858533"></script><script src="game.js?v=1797858533"></script>
 </body></html>
