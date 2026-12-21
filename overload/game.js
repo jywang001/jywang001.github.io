@@ -547,7 +547,11 @@ async function perfect() {
   await wait(230);
   for (let i = 0; i < 3; i++) ring(x, y, ['#fff', '#f7c948', '#f0812b'][i], 500 + i * 330);
   burst(x, y, 150, 900, ['#fff', '#f7c948', '#f0812b', '#d8392b'], { r: 7, g: 600 }); smoke(14); for (let i = 0; i < NS; i++) sv[i] += rnd(-300, 300);
-  mid('h good', `正好 ${S.maxHeat} 度！`); await wait(480); tally();
+  mid('h good', `正好 ${S.maxHeat} 度！`); await wait(480);
+  if (Core.scoreOf(S) < S.target) {
+    return showDeadAlert('noHintMax', '温度到顶啦！但分数还不够', `已经烧到 <b>${S.maxHeat} 度</b>红线（×5），但还差 <b>${cn(S.target - Core.scoreOf(S))} 分</b>没达标，生命值 <b>−1</b>。<br><br>💡 <b>小提示</b>：去杂货铺多买<b>降温道具</b>（冰块/雪球/湿毛巾——降温道具也计分哦！）或装上<b>火钳 / 加厚炉壁</b>，在到顶前把分叠更高！`);
+  }
+  tally();
 }
 async function doCash() {
   if (busy || screen !== 'play' || S.phase !== 'PLAYING') return;
