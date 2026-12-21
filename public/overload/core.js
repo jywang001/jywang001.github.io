@@ -1,38 +1,38 @@
 /* 炉心临界 规则：纯函数，无 DOM。所有随机由 (seed, 关卡, 尝试次数) 决定，可复现 */
 const Core = (() => {
-  // h 温度变化, y 产出的暖气热度(🔥), p 商店价格(¥), tag 简短标签, d 人话说明
+  // h 温度变化, y 基础分, p 商店价格(¥), tag 简短标签, d 人话说明
   const BALLS = {
     s1: { n: '小煤球', h: 1, y: 10, c: '#8fb7d9', tag: '基础', d: '升温少，好控制火候' },
-    s2: { n: '中煤球', h: 2, y: 20, c: '#86bd8c', tag: '基础', d: '稳稳升温，不温不火' },
-    s3: { n: '大煤球', h: 3, y: 35, c: '#f0b429', tag: '基础', d: '烧得快，暖气也多' },
+    s2: { n: '中煤球', h: 2, y: 20, c: '#86bd8c', tag: '基础', d: '稳稳升温，中规中矩' },
+    s3: { n: '大煤球', h: 3, y: 35, c: '#f0b429', tag: '基础', d: '烧得快，给的分也多' },
     s4: { n: '旺煤球', h: 4, y: 55, c: '#e2553f', tag: '高危', d: '一下升 4 度，很容易烧炸' },
     ice: { n: '冰块', h: -2, y: 30, c: '#cfeaf2', p: 55, tag: '降温', d: '降 2 度，快炸时救命' },
-    zero: { n: '慢煤球', h: 0, y: 25, c: '#cbbf9f', p: 50, tag: '白给', d: '完全不升温，白给 25 暖气' },
-    temper: { n: '湿毛巾', h: -1, y: 20, c: '#f3c9b5', p: 65, tag: '降温', d: '翻倍区(8度起)丢，多给 60 暖气' },
-    heavy: { n: '汽油桶', h: 5, y: 110, c: '#d8392b', p: 60, tag: '赌命', d: '暖气超高，但狂升 5 度极易炸' },
-    core: { n: '鼓风机', h: 2, y: 20, c: '#b7c4c9', p: 75, tag: '加倍', d: '丢完在翻倍区，本炉暖气 +0.5倍' },
-    twin: { n: '镜子', h: 0, y: 0, c: '#c9b6dd', p: 80, tag: '复制', d: '上个丢了啥，它就变啥' },
-    cata: { n: '火柴', h: 1, y: 10, c: '#f6d77a', p: 65, tag: '翻倍', d: '下个抽到的东西，暖气 ×2' },
-    reso: { n: '后劲煤', h: 0, y: 10, c: '#a9a08f', p: 70, tag: '后期', d: '第 5 个以后抽到，直接给 90 暖气' },
-    quantum: { n: '骰子', h: 1, y: 15, c: '#fbf7ea', p: 55, tag: '赌运', d: '一半升温一半降温，正好到顶多给 100 暖气' },
+    zero: { n: '慢煤球', h: 0, y: 25, c: '#cbbf9f', p: 50, tag: '白给', d: '完全不升温，白给 25 分' },
+    temper: { n: '湿毛巾', h: -1, y: 20, c: '#f3c9b5', p: 65, tag: '降温', d: '在 8 度以上丢，多给 60 分' },
+    heavy: { n: '汽油桶', h: 5, y: 110, c: '#d8392b', p: 60, tag: '高危', d: '分超高，但狂升 5 度极易炸' },
+    core: { n: '鼓风机', h: 2, y: 20, c: '#b7c4c9', p: 75, tag: '加倍', d: '丢完在 8 度以上，本关分数额外 +0.5 倍' },
+    twin: { n: '镜子', h: 0, y: 0, c: '#c9b6dd', p: 80, tag: '复制', d: '上一个丢了啥，它就变啥' },
+    cata: { n: '火柴', h: 1, y: 10, c: '#f6d77a', p: 65, tag: '翻倍', d: '下一个抽到的东西，基础分 ×2' },
+    reso: { n: '后劲煤', h: 0, y: 10, c: '#a9a08f', p: 70, tag: '后期', d: '第 5 个以后抽到，直接给 90 分' },
+    quantum: { n: '骰子', h: 1, y: 15, c: '#fbf7ea', p: 55, tag: '赌运', d: '一半升温一半降温，正好到顶多给 100 分' },
     insure: { n: '灭火器', h: 1, y: 10, c: '#e2553f', p: 85, tag: '保命', d: '丢进炉后挡 1 次炸(用完消失)' },
-    steam: { n: '蒸汽阀', h: 0, y: 15, c: '#d9e6eb', p: 75, tag: '加倍', d: '翻倍区(8度起)丢，本炉暖气 +0.4倍' },
+    steam: { n: '蒸汽阀', h: 0, y: 15, c: '#d9e6eb', p: 75, tag: '加倍', d: '在 8 度以上丢，本关分数额外 +0.4 倍' },
     gold: { n: '金矿石', h: 1, y: 15, c: '#f7c948', p: 60, tag: '发钱', d: '抽到立刻塞 ¥20 进钱包(炸了不丢)' },
-    snow: { n: '雪球', h: -1, y: 15, c: '#e3f4fa', p: 55, tag: '降温', d: '袋里每有 1 个降温的，多给 15 暖气' },
+    snow: { n: '雪球', h: -1, y: 15, c: '#e3f4fa', p: 55, tag: '降温', d: '袋里每有 1 个降温的，多给 15 分' },
     nitro: { n: '助燃剂', h: 3, y: 40, c: '#f0812b', p: 70, tag: '暴击', d: '正好烧到顶(×5)，再多加 1 倍' },
   };
   const COOL_IDS = new Set(['ice', 'temper', 'snow']);
   const MODS = {
     valve: { n: '加厚炉壁', p: 85, d: '更耐烧！多扛 1 度（11 度才炸）' },
-    salvage: { n: '废铁回收', p: 70, d: '炸炉时，按炉里暖气的 30% 折现发钱' },
-    cold: { n: '小风门', p: 80, d: '每天前 2 抽少升 1 度，更稳' },
+    salvage: { n: '废铁回收', p: 70, d: '炸炉时，按当前分数的 30% 折现发钱' },
+    cold: { n: '小风门', p: 80, d: '每关前 2 抽各少升 1 度，更稳' },
     perfect: { n: '急救包', p: 90, d: '正好烧到顶过关，补回 1 条命' },
     magnet: { n: '火钳', p: 85, d: '开局先夹出最凉的 1 个，想丢再丢' },
-    chain: { n: '连环扣', p: 95, d: '丢镜子/火柴/湿毛巾，本炉暖气 +0.2倍' },
-    thermo: { n: '稳压表', p: 90, d: '每天 1 次：只超 1 度不炸，直接变 ×5！' },
+    chain: { n: '连环扣', p: 95, d: '丢镜子/火柴/湿毛巾，本关分数 +0.2 倍' },
+    thermo: { n: '稳压表', p: 90, d: '每关 1 次：只超 1 度不炸，直接变 ×5！' },
     piggy: { n: '存钱罐', p: 75, d: '过关时，钱包每有 ¥100 白送 ¥20' },
-    combo: { n: '余热炉', p: 80, d: '昨天烧到顶过关，今天开局直接 +0.5倍' },
-    icebox: { n: '保温箱', p: 85, d: '每次丢降温道具，本炉暖气 +0.25倍' },
+    combo: { n: '余热炉', p: 80, d: '上一关烧到顶过关，这关开局直接 +0.5 倍' },
+    icebox: { n: '保温箱', p: 85, d: '每次丢降温道具，本关分数 +0.25 倍' },
   };
   const STOVES = {
     iron: { n: '老式铁炉', d: '经典均衡：10 度到顶，3 条命。', unlock: '默认解锁', fuses: 3, cap: 0, startMods: [], startBalls: [], startCredits: 0 },
@@ -44,22 +44,22 @@ const Core = (() => {
   };
   const STAKES = [
     { id: 0, n: '微雪', b: '⚪', d: '标准难度，10 天通关', targetMul: 1, cap: 0, fuses: 0 },
-    { id: 1, n: '大雪', b: '🔵', d: '进阶：每天目标暖气 +15%', targetMul: 1.15, cap: 0, fuses: 0 },
-    { id: 2, n: '暴雪', b: '🟣', d: '困难：目标 +20%，全剧少 1 条命', targetMul: 1.2, cap: 0, fuses: -1 },
+    { id: 1, n: '大雪', b: '🔵', d: '进阶：每关目标分 +15%', targetMul: 1.15, cap: 0, fuses: 0 },
+    { id: 2, n: '暴雪', b: '🟣', d: '困难：目标 +20%，少 1 条命', targetMul: 1.2, cap: 0, fuses: -1 },
     { id: 3, n: '极寒', b: '🟡', d: '噩梦：目标 +25%，炸炉线 −1 度', targetMul: 1.25, cap: -1, fuses: 0 },
   ];
   // 每天的情况：start 开局温度，cap 炸炉线变化，add 只有今天混进袋子的东西
   const DAYS = [
     { n: '头一天', d: '风平浪静，先烧一炉试试手！' },
-    { n: '平常日子', d: '规则不变，今天镇上要的暖气更多了。' },
+    { n: '平常日子', d: '规则不变，今天需要的分数更高了。' },
     { n: '炉子没凉透', d: '一开局炉温就有 2 度，留神别烧过头。', start: 2 },
-    { n: '平常日子', d: '今天没意外，抓紧多赚钱去杂货铺强化袋子。' },
+    { n: '平常日子', d: '今天没意外，抓紧多赚工钱去杂货铺强化袋子。' },
     { n: '混进旺煤', d: '今天袋里临时多塞了 2 个旺煤球（+4度），打完就撤。', add: ['s4', 's4'] },
-    { n: '炉壁裂缝', d: '今天炸炉线 −1 度！高热区和红线整体下移 1 度。', cap: -1 },
-    { n: '余温滚烫', d: '一开局就有 3 度！很容易翻倍赚钱，也更容易炸。', start: 3 },
+    { n: '炉壁裂缝', d: '今天炸炉线 −1 度！高倍区和红线整体下移 1 度。', cap: -1 },
+    { n: '余温滚烫', d: '一开局就有 3 度！很容易翻倍，也更容易炸。', start: 3 },
     { n: '误装汽油', d: '今天袋里临时多了 2 个汽油桶（+5度），极其危险！', add: ['heavy', 'heavy'] },
     { n: '炉壁又裂了', d: '今天炸炉线 −1 度！每一步都得精打细算。', cap: -1 },
-    { n: '极寒暴雪', d: '最后一天！烧够最后这炉暖气就赢了！' },
+    { n: '极寒暴雪', d: '最后一关！攒够目标分数就赢了！' },
   ];
   const SHOP_BALLS = Object.keys(BALLS).filter(k => BALLS[k].p);
   const TARGETS = [60, 110, 185, 280, 400, 560, 780, 1100, 1600, 2400], LAST = TARGETS.length;
@@ -73,8 +73,8 @@ const Core = (() => {
   function hash(...xs) { let h = 2166136261; for (const x of xs) for (const ch of String(x) + '|') { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
   function shuffle(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-  const targetOf = st => st === 0 ? 60 : st <= LAST ? TARGETS[st - 1] : Math.round(TARGETS[LAST - 1] * Math.pow(1.55, st - LAST) / 10) * 10;
-  const dayOf = st => st === 0 ? { n: '新手试炉', d: '第 0 天教学局：1 分钟摸透锅炉、道具与杂货铺！' } : st <= LAST ? DAYS[st - 1] : DAYS[1 + (st - 2) % (LAST - 1)];
+  const targetOf = st => st <= LAST ? TARGETS[st - 1] : Math.round(TARGETS[LAST - 1] * Math.pow(1.55, st - LAST) / 10) * 10;
+  const dayOf = st => st <= LAST ? DAYS[st - 1] : DAYS[1 + (st - 2) % (LAST - 1)];
   const zone = (heat, max) => heat > max ? 0 : heat === max ? 5 : heat === max - 1 ? 3 : heat === max - 2 ? 2 : 1;
   const scoreOf = s => Math.floor(s.base * zone(s.heat, s.maxHeat) * s.gm + 1e-6);
 
@@ -98,9 +98,9 @@ const Core = (() => {
     const maxFuses = Math.max(1, stv.fuses + (stk.fuses || 0));
     const s = {
       seed, daily: !!daily, lesson: !!lesson, endless: false, stove: stoveId, stake: stk.id,
-      stage: lesson ? 0 : 1, attempt: 0, fuses: maxFuses, maxFuses, credits: stv.startCredits || 0, uid: 0,
+      stage: 1, attempt: 0, fuses: maxFuses, maxFuses, credits: stv.startCredits || 0, uid: 0,
       master: bagIds.map(id => ({ u: ++uid, id })), mods: (stv.startMods || []).slice(),
-      purges: 0, rerolls: 0, best: 0, bestMult: 0, topHeat: 0, perfects: 0, perfectStreak: 0, prevPerfect: false,
+      purges: 0, rerolls: 0, best: 0, bestMult: 0, topHeat: 0, perfects: 0, perfectStreak: 0, prevPerfect: false, log: [],
     };
     s.uid = uid;
     return startRound(s);
@@ -117,7 +117,7 @@ const Core = (() => {
     s.thermoUsed = false;
     s.nextMult = 1; s.lastEff = null; s.drawn = []; s.shields = []; s.slot = null;
     s.pile = shuffle(s.master.concat((day.add || []).map((id, i) => ({ u: -1 - i, id, temp: true }))), rng(hash(s.seed, s.stage, s.attempt)));
-    if (s.lesson && s.stage === 0 && s.attempt === 1) { const m = s.master.slice(); s.pile = LESSON.map(id => m.splice(m.findIndex(b => b.id === id), 1)[0]); }
+    if (s.lesson && s.stage === 1 && s.attempt === 1) { const m = s.master.slice(); s.pile = LESSON.map(id => m.splice(m.findIndex(b => b.id === id), 1)[0]); }
     if (s.mods.includes('magnet')) {
       let bi = 0; s.pile.forEach((b, i) => { if (coldness(b.id) < coldness(s.pile[bi].id)) bi = i; });
       s.slot = s.pile.splice(bi, 1)[0];
@@ -186,6 +186,7 @@ const Core = (() => {
     s.heat = r.heat; s.topHeat = Math.max(s.topHeat, r.heat);
     if (r.bust) {
       s.phase = 'MELTDOWN'; s.fuses--; ev.over = r.heat - s.maxHeat;
+      s.log = (s.log || []).concat({ d: s.stage, h: r.heat, max: s.maxHeat, sc: 0, tg: s.target, boom: true, over: ev.over });
       ev.salvage = s.mods.includes('salvage') ? Math.floor(ev.before * 0.3) : 0;
       if (ev.salvage) ev.mods.push('salvage');
       s.credits += ev.salvage;
@@ -204,7 +205,8 @@ const Core = (() => {
     s.best = Math.max(s.best, score); s.bestMult = Math.max(s.bestMult, Math.round(z * s.gm * 10) / 10);
     if (perfect && ev.pass && s.mods.includes('perfect') && s.fuses < (s.maxFuses || 3)) { s.fuses++; ev.fuse = true; }
     if (ev.pass) {
-      ev.pay = s.stage === 0 ? { base: 60, zBonus: 80, over: 40, total: 180 } : payDetail(score, s.target, s.stage, z);
+      s.log = (s.log || []).concat({ d: s.stage, h: s.heat, max: s.maxHeat, sc: score, tg: s.target, perf: perfect, boom: false });
+      ev.pay = payDetail(score, s.target, s.stage, z);
       ev.gain = ev.pay.total;
       if (perfect) {
         s.perfectStreak = (s.perfectStreak || 0) + 1;
@@ -225,7 +227,7 @@ const Core = (() => {
     return { s, ev };
   }
   function rollOffers(s) {
-    if (s.stage === 0) return { balls: ['ice', 'cata', 'gold'], mod: 'valve' };
+    if (s.lesson && s.stage === 1 && s.rerolls === 0) return { balls: ['ice', 'cata', 'gold'], mod: 'valve' };
     const r = rng(hash(s.seed, 'shop', s.stage, s.rerolls));
     return { balls: shuffle(SHOP_BALLS, r).slice(0, 3), mod: shuffle(Object.keys(MODS), r).find(m => !s.mods.includes(m)) || null };
   }

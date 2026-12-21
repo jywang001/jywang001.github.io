@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>炉心临界 · 开发者数据后台</title>
+<title>再烧一度 · 开发者数据后台</title>
 <style>
 :root{--k:#1d1a16;--bg:#efe6cf;--card:#fbf7ea;--green:#2f6b55;--red:#d8392b;--yel:#f0b429;--blue:#2a5d8c;--mut:#6d6353}
 *{box-sizing:border-box;margin:0}
@@ -98,7 +98,7 @@ async function hogql(query) {
 function renderLogin(errMsg = '') {
   document.getElementById('app').innerHTML = `
     <div class="card login">
-      <h1>🔥 炉心临界 · 开发者后台</h1>
+      <h1>🔥 再烧一度 · 开发者后台</h1>
       <p>输入你的 PostHog <b>Personal API Key</b>（仅保存在你本地浏览器，绝不上传）。<br>
       获取方式：打开 <a href="https://us.posthog.com/settings/user-api-keys" target="_blank" rel="noreferrer">PostHog Personal API Keys</a> → Create personal API key → 勾选 <code>query:read</code> 即可。</p>
       <div id="err" class="err ${errMsg ? 'on' : ''}">${errMsg}</div>
@@ -106,7 +106,7 @@ function renderLogin(errMsg = '') {
       <div class="field"><label>PostHog Project ID</label><input id="pid" value="${cfg.projectId || '825532'}"></div>
       <div class="field"><label>PostHog Host</label><input id="host" value="${cfg.host || 'https://us.posthog.com'}"></div>
       <button class="btn blue" id="go" style="padding:11px;font-size:15px">登录数据大屏</button>
-      <p style="text-align:center"><a href="../">← 返回《炉心临界》游戏</a></p>
+      <p style="text-align:center"><a href="../">← 返回《再烧一度》游戏</a></p>
     </div>`;
   document.getElementById('go').onclick = async () => {
     cfg.key = document.getElementById('k').value.trim();
@@ -145,7 +145,7 @@ async function loadDashboard() {
   if (loading) return;
   loading = true;
   const app = document.getElementById('app');
-  app.innerHTML = `<div class="top"><h1>🔥 炉心临界 · 开发者后台 <span>加载中...</span></h1></div><div class="card"><div class="muted">正在从 PostHog 拉取实时数据...</div></div>`;
+  app.innerHTML = `<div class="top"><h1>🔥 再烧一度 · 开发者后台 <span>加载中...</span></h1></div><div class="card"><div class="muted">正在从 PostHog 拉取实时数据...</div></div>`;
   const where = days > 0 ? `timestamp >= now() - INTERVAL ${days} DAY` : `timestamp >= '2025-01-01'`;
   try {
     const [kpiRes, trendRes, retRes, funnelRes, dayBoomRes, shopRes, recentRes, srcRes, endDayRes] = await Promise.all([
@@ -233,7 +233,7 @@ async function loadDashboard() {
 
     app.innerHTML = `
       <div class="top">
-        <h1>🔥 炉心临界 · 开发者后台 <span>Project #${cfg.projectId}</span></h1>
+        <h1>🔥 再烧一度 · 开发者后台 <span>Project #${cfg.projectId}</span></h1>
         <div class="bar">
           ${[7, 14, 30, 0].map(d => `<button class="btn ${days===d?'on':''}" data-d="${d}">${d?`近 ${d} 天`:'全部'}</button>`).join('')}
           <button class="btn blue" id="refresh">刷新</button>
