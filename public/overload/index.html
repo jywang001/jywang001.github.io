@@ -44,6 +44,10 @@ main{flex:1;min-height:0;display:flex;position:relative}
 #bag-btn.hot{background:var(--red);color:#fff}
 #slot-btn{position:absolute;bottom:10px;right:10px;z-index:6;border:2.5px solid var(--k);border-radius:12px;background:#cfeaf2;padding:5px 10px;font-size:12.5px;font-weight:800;box-shadow:0 2px 0 rgba(29,26,22,.2);display:none;align-items:center;gap:6px}
 #slot-btn.on{display:flex}
+#peek-tag{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:7;border:2.5px solid var(--k);border-radius:99px;background:var(--white);padding:3px 10px 3px 6px;font-size:12.5px;font-weight:800;box-shadow:0 3px 0 rgba(29,26,22,.22);display:none;align-items:center;gap:5px;white-space:nowrap}
+#peek-tag.on{display:flex}
+#peek-tag.bust{background:var(--red);color:#fff}
+#peek-tag.perf{background:var(--yel);color:var(--k)}
 #bag-pop{position:absolute;inset:0;z-index:35;background:rgba(29,26,22,.55);display:none;align-items:flex-end;justify-content:center;padding:12px}
 #bag-pop.on{display:flex}
 #alert-pop{position:absolute;inset:0;z-index:44;background:rgba(29,26,22,.68);display:none;align-items:center;justify-content:center;padding:18px}
@@ -84,8 +88,13 @@ main{flex:1;min-height:0;display:flex;position:relative}
 #say.teach b{color:var(--red)}
 #say.teach .t-h{display:block;font-size:12px;font-weight:800;color:var(--blue);margin-bottom:1px}
 #say button{flex:none;margin-left:8px;font-size:12px;color:var(--mut);text-decoration:underline;min-height:32px;padding:0 4px}
-footer{padding:0 14px 14px;display:grid;gap:9px}
-#draw{position:relative;height:88px;border-radius:14px;border:3px solid var(--k);background:var(--blue);color:#fff;overflow:hidden}
+footer{padding:0 14px 12px;display:grid;gap:7px}
+#skills{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sk{height:38px;border-radius:11px;border:2.5px solid var(--k);background:var(--white);color:var(--k);font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 2px 0 rgba(29,26,22,.2)}
+.sk:active{transform:translateY(2px)}
+.sk.on{background:#ffe9a6}
+.sk:disabled{opacity:.42;background:#b9c7bf;box-shadow:none}
+#draw{position:relative;height:82px;border-radius:14px;border:3px solid var(--k);background:var(--blue);color:#fff;overflow:hidden}
 #draw:before,.go:before{content:"";position:absolute;inset:4px;border:2px solid rgba(255,255,255,.75);border-radius:9px;pointer-events:none;z-index:1}
 #draw:before{bottom:32px}
 #draw .t{font-size:28px;line-height:1;display:block;margin-top:-26px;letter-spacing:2px}
@@ -230,6 +239,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-weight:600;backgro
  <main>
   <div id="jar">
    <div id="mods-hud"></div>
+   <div id="peek-tag"></div>
    <button id="bag-btn" data-act="bagOpen"></button>
    <button id="slot-btn" data-act="slot"></button>
   </div>
@@ -240,6 +250,10 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-weight:600;backgro
  </div>
  <div id="say" role="status"></div>
  <footer>
+  <div id="skills">
+   <button class="sk" id="btn-peek" data-act="peek">🔍 偷看下一颗 (1)</button>
+   <button class="sk" id="btn-skip" data-act="skipBall">💨 跳过这一颗 (1)</button>
+  </div>
   <button id="draw"><span class="t">往炉里丢</span><span id="odds"><span id="oB"></span><span id="oP"></span><span id="oS"></span></span></button>
   <button id="cash">收工</button>
  </footer>
