@@ -26,7 +26,7 @@ const Core = (() => {
     valve: { n: '加厚炉壁', p: 85, d: '炸炉上限 +1 度（11 度才到顶，更难炸）' },
     salvage: { n: '废铁回收', p: 70, d: '万一炸炉，按炸前分数的 30% 折现发钱' },
     cold: { n: '小风门', p: 80, d: '每关前 2 次丢球各少升 1 度，更好控温' },
-    perfect: { n: '急救包', p: 90, d: '正好烧满红线（×5）过关，补回 1 条命' },
+    perfect: { n: '急救包', p: 90, d: '正好烧满红线（×5）过关，恢复 1 点生命值' },
     magnet: { n: '火钳', p: 85, d: '开局夹出 1 个最凉的球放炉边，随时点它救急' },
     chain: { n: '连环扣', p: 95, d: '每丢镜子/火柴/湿毛巾，本关总分 +20%（可叠加）' },
     thermo: { n: '稳压表', p: 90, d: '每关 1 次救命：只超红线 1 度时不炸，直接算 ×5！' },
@@ -35,9 +35,9 @@ const Core = (() => {
     icebox: { n: '保温箱', p: 85, d: '每丢 1 个降温球（冰块/雪球/湿毛巾），总分 +25%' },
   };
   const STOVES = {
-    iron: { n: '老式铁炉', d: '经典均衡：10 度到顶，3 条命。', unlock: '默认解锁', fuses: 3, cap: 0, startMods: [], startBalls: [], startCredits: 0 },
+    iron: { n: '老式铁炉', d: '经典均衡：10 度到顶，3 点生命值。', unlock: '默认解锁', fuses: 3, cap: 0, startMods: [], startBalls: [], startCredits: 0 },
     copper: { n: '稳压铜炉', d: '开局自带「小风门」，每天前 2 抽少升 1 度。', unlock: '撑到第 5 天解锁', fuses: 3, cap: 0, startMods: ['cold'], startBalls: [], startCredits: 0 },
-    steel: { n: '高压钢炉', d: '11 度才炸，送「骰子」和 ¥60，但只有 2 条命！', unlock: '累计 3 次到顶解锁', fuses: 2, cap: 1, startMods: [], startBalls: ['quantum'], startCredits: 60 },
+    steel: { n: '高压钢炉', d: '11 度才炸，送「骰子」和 ¥60，但只有 2 点生命值！', unlock: '累计 3 次到顶解锁', fuses: 2, cap: 1, startMods: [], startBalls: ['quantum'], startCredits: 60 },
     frost: { n: '冰霜冷炉', d: '自带「保温箱」+「冰块」，天生控温降温流！', unlock: '买过 3 种降温道具解锁', fuses: 3, cap: 0, startMods: ['icebox'], startBalls: ['ice'], startCredits: 0 },
     gold_stv: { n: '黄金金炉', d: '自带「存钱罐」+「金矿石」，天生滚钱经济流！', unlock: '单局钱包达 ¥250 解锁', fuses: 3, cap: 0, startMods: ['piggy'], startBalls: ['gold'], startCredits: 40 },
     slim: { n: '极简精炉', d: '开局直接删掉 2 个旺煤球 + 送「火柴」，暴击流！', unlock: '任意难度通关 1 次解锁', fuses: 3, cap: 0, startMods: [], startBalls: ['cata'], dropBalls: ['s4', 's4'], startCredits: 0 },
@@ -45,7 +45,7 @@ const Core = (() => {
   const STAKES = [
     { id: 0, n: '微雪', b: '⚪', d: '标准难度，10 天通关', targetMul: 1, cap: 0, fuses: 0 },
     { id: 1, n: '大雪', b: '🔵', d: '进阶：每关目标分 +15%', targetMul: 1.15, cap: 0, fuses: 0 },
-    { id: 2, n: '暴雪', b: '🟣', d: '困难：目标 +20%，少 1 条命', targetMul: 1.2, cap: 0, fuses: -1 },
+    { id: 2, n: '暴雪', b: '🟣', d: '困难：目标 +20%，生命值 −1', targetMul: 1.2, cap: 0, fuses: -1 },
     { id: 3, n: '极寒', b: '🟡', d: '噩梦：目标 +25%，炸炉线 −1 度', targetMul: 1.25, cap: -1, fuses: 0 },
   ];
   // 每天的情况：start 开局温度，cap 炸炉线变化，add 只有今天混进袋子的东西
