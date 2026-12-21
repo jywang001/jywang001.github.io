@@ -5,8 +5,8 @@
 <meta name="theme-color" content="#efe6cf">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
-@font-face{font-family:HY;src:url(font.woff2?v=1797842819) format("woff2");font-display:swap}
-@font-face{font-family:LG;src:url(logo.woff2?v=1797842819) format("woff2");font-display:swap}
+@font-face{font-family:HY;src:url(font.woff2?v=1797843406) format("woff2");font-display:swap}
+@font-face{font-family:LG;src:url(logo.woff2?v=1797843406) format("woff2");font-display:swap}
 :root{--k:#1d1a16;--wall:#efe6cf;--dado:#2f6b55;--white:#fbf7ea;--red:#d8392b;--yel:#f0b429;--mut:#6d6353;--blue:#2a5d8c}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#24483b;color:var(--k);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -145,9 +145,18 @@ footer{padding:0 14px 14px;display:grid;gap:9px}
 .strip{display:grid;gap:10px;flex:1;min-height:0;grid-auto-rows:1fr}
 .strip>div{border:3px solid var(--k);border-radius:12px;overflow:hidden;background:var(--white);display:grid;grid-template-rows:1fr auto;min-height:0}
 .strip svg{width:100%;height:100%;min-height:0;display:block}.strip p{padding:8px 12px;border-top:3px solid var(--k);font-weight:700;font-size:17px!important;line-height:1.35!important}
-.cal{align-self:center;width:min(290px,84%);background:var(--white);border:3px solid var(--k);border-radius:6px 6px 14px 14px;text-align:center;overflow:hidden;flex:none;transform-origin:20% 0}
-.cal .top{background:var(--red);color:#fff;font-size:16px;padding:6px;border-bottom:3px solid var(--k)}
-.cal .d{font-size:64px;line-height:1.1;padding-top:6px}.cal .t{font-size:22px}.cal p{padding:3px 16px 14px}
+.cal{align-self:center;width:min(310px,88%);background:var(--white);border:3px solid var(--k);border-radius:10px 10px 16px 16px;text-align:center;overflow:hidden;flex:none;transform-origin:20% 0;box-shadow:0 4px 0 rgba(29,26,22,.16)}
+.cal .top{background:var(--red);color:#fff;font-size:15px;padding:6px;border-bottom:3px solid var(--k)}
+.cal .d{font-size:58px;line-height:1.1;padding:10px 0 8px}
+.ev-card{align-self:center;width:min(340px,92%);background:var(--white);border:3px solid var(--k);border-radius:14px;padding:14px 16px;text-align:center;display:grid;gap:7px;justify-items:center;flex:none;box-shadow:0 4px 0 rgba(29,26,22,.15)}
+.ev-card.hot{background:#fde6df;border-color:var(--red)}
+.ev-tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:800;background:#efe6cf;border:2px solid var(--k)}
+.ev-card.hot .ev-tag{background:var(--red);color:#fff;border-color:var(--k)}
+.ev-card h3{font-size:23px;font-weight:900;line-height:1.2}
+.ev-card p{font-size:15px!important;line-height:1.45!important;font-weight:700!important}
+.ev-icons{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:2px}
+.tap-go{text-align:center;font-size:16px;font-weight:800;color:var(--blue);padding:10px 0 4px;animation:beat 1.4s infinite;flex:none}
+#ov.day-tap{cursor:pointer;justify-content:center;gap:14px}
 .cal.tear{animation:tear .3s ease-in both}
 .need{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:none}.need div{border:2.5px solid var(--k);border-radius:12px;background:var(--white);padding:8px 10px;text-align:center;font-size:14px;font-weight:600;line-height:1.35}.need b{display:block;font-size:27px;line-height:1.1}
 .need .hot{background:#f7d9cf}
@@ -225,5 +234,5 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-weight:600;backgro
  <div id="bag-pop" data-act="bagBg"><div id="bag-sheet"><div class="row"><b>袋里剩下的球（随机抽）</b><button class="rnd" style="width:28px;height:28px;font-size:14px" data-act="bagClose">×</button></div><div id="bag-list"></div></div></div>
  <div id="mid"></div><div id="ov"></div><div id="halo"></div><div id="spot"><div class="sb" id="sb-t"></div><div class="sb" id="sb-b"></div><div class="sb" id="sb-l"></div><div class="sb" id="sb-r"></div><div id="spot-cut"></div><div id="spot-card"><div id="spot-top"><span id="spot-h"></span><button id="spot-skip" data-act="skip">跳过教学</button></div><div id="spot-b"></div><div id="spot-next">点击任意处继续 ▸</div></div></div><div id="tip"></div><div id="ach-toast"></div><canvas id="fx"></canvas>
 </div>
-<script src="core.js?v=1797842819"></script><script src="art.js?v=1797842819"></script><script src="game.js?v=1797842819"></script>
+<script src="core.js?v=1797843406"></script><script src="art.js?v=1797843406"></script><script src="game.js?v=1797843406"></script>
 </body></html>
