@@ -62,7 +62,7 @@ const Core = (() => {
     { n: '极寒暴雪', d: '最后一关！攒够目标分数就赢了！' },
   ];
   const SHOP_BALLS = Object.keys(BALLS).filter(k => BALLS[k].p);
-  const TARGETS = [60, 115, 200, 310, 450, 630, 880, 1250, 1800, 2650], LAST = TARGETS.length;
+  const TARGETS = [60, 110, 185, 280, 400, 560, 780, 1100, 1600, 2400], LAST = TARGETS.length;
   const START = ['s1', 's1', 's1', 's2', 's2', 's2', 's3', 's3', 's4', 's4'];
   const setTargets = a => a.forEach((x, i) => TARGETS[i] = x); // 调数值用
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -115,7 +115,6 @@ const Core = (() => {
     s.heat = day.start || 0; s.base = 0;
     s.gm = (s.mods.includes('combo') && s.prevPerfect) ? 1.5 : 1;
     s.thermoUsed = false;
-    s.peeks = 1; s.skips = 1; s.peeked = null;
     s.nextMult = 1; s.lastEff = null; s.drawn = []; s.shields = []; s.slot = null;
     s.pile = shuffle(s.master.concat((day.add || []).map((id, i) => ({ u: -1 - i, id, temp: true }))), rng(hash(s.seed, s.stage, s.attempt)));
     if (s.lesson && s.stage === 1 && s.attempt === 1) { const m = s.master.slice(); s.pile = LESSON.map(id => m.splice(m.findIndex(b => b.id === id), 1)[0]); }
@@ -172,7 +171,7 @@ const Core = (() => {
 
   function draw(s0, fromSlot) {
     const s = clone(s0), ball = fromSlot ? s.slot : s.pile.shift();
-    if (fromSlot) s.slot = null; else s.peeked = null;
+    if (fromSlot) s.slot = null;
     const bustCountBefore = s0.pile.filter(b => branches(s0, b.id).some(r => r.bust)).length;
     const r = resolve(s, ball.id, coinFor(s)), ev = { ball, ...r, before: scoreOf(s), onlyBust: !fromSlot && r.bust && bustCountBefore === 1 && s0.pile.length >= 3 };
     s.drawn.push(ball);
@@ -238,10 +237,8 @@ const Core = (() => {
   function buyMod(s0, replace) { const m = s0.offers.mod; if (!m || s0.credits < MODS[m].p) return null; if (s0.mods.length >= 3 && replace == null) return null; const s = clone(s0); s.credits -= MODS[m].p; if (s.mods.length >= 3) s.mods[replace] = m; else s.mods.push(m); s.offers.mod = null; return s; }
   function purge(s0, id) { if (s0.credits < purgeCost(s0) || s0.master.length <= MIN_BAG) return null; const i = s0.master.findIndex(b => b.id === id); if (i < 0) return null; const s = clone(s0); s.credits -= purgeCost(s); s.purges++; s.master.splice(i, 1); return s; }
   function reroll(s0) { if (s0.credits < rerollCost(s0)) return null; const s = clone(s0); s.credits -= rerollCost(s); s.rerolls++; s.offers = rollOffers(s); return s; }
-  function peek(s0) { if (s0.peeks <= 0 || !s0.pile.length || s0.peeked) return null; const s = clone(s0); s.peeks--; s.peeked = s.pile[0].id; return s; }
-  function skip(s0) { if (s0.skips <= 0 || !s0.pile.length) return null; const s = clone(s0); s.skips--; const dropped = s.pile.shift(); s.peeked = null; return { s, dropped }; }
   function nextStage(s0) { const s = clone(s0); s.stage++; s.attempt = 0; if (s.stage > LAST) s.endless = true; return startRound(s); }
 
-  return { DAYS, LAST, TARGETS, STOVES, STAKES, dayOf, PAY, payDetail, gainOf, setTargets, BALLS, MODS, MIN_BAG, hash, zone, scoreOf, targetOf, newGame, startRound, branches, odds, draw, peek, skip, settle, purgeCost, rerollCost, buyBall, buyMod, purge, reroll, nextStage };
+  return { DAYS, LAST, TARGETS, STOVES, STAKES, dayOf, PAY, payDetail, gainOf, setTargets, BALLS, MODS, MIN_BAG, hash, zone, scoreOf, targetOf, newGame, startRound, branches, odds, draw, settle, purgeCost, rerollCost, buyBall, buyMod, purge, reroll, nextStage };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
