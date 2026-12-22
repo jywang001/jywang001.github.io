@@ -442,20 +442,6 @@ function render() {
   const bb = $('bag-btn'); bb.className = c.bust && play ? 'hot' : ''; bb.textContent = c.bust && play ? `🎒 剩${c.n} · ${c.bust}炸` : `🎒 剩 ${c.n} 个`;
   const sb = $('slot-btn');
   if (S.slot && play) { sb.className = 'on'; sb.innerHTML = `${Art.svg(S.slot.id, 24)}<span>火钳：点我丢</span>`; } else { sb.className = ''; sb.innerHTML = ''; }
-  const pk = $('peek-tag');
-  if (S.peeked && play) {
-    const br = Core.branches(S, S.peeked), isB = br.some(r => r.bust), isP = !isB && br.some(r => r.perfect);
-    const tag = isB ? '会炸!' : isP ? `刚好${mh}度!` : '安全';
-    pk.className = 'on' + (isB ? ' bust' : isP ? ' perf' : '');
-    pk.innerHTML = `${Art.svg(S.peeked, 22)}<span>下一颗：${BALLS[S.peeked].n} (${tag})</span>`;
-  } else { pk.className = ''; pk.innerHTML = ''; }
-  const bp = $('btn-peek'), bs = $('btn-skip');
-  bp.disabled = !play || !o.n || !S.peeks || !!S.peeked;
-  bp.classList.toggle('on', play && !!S.peeks && !S.peeked && c.bust > 0);
-  bp.textContent = S.peeked ? '👁️ 已偷看' : `🔍 偷看下一颗 (${S.peeks || 0})`;
-  bs.disabled = !play || !o.n || !S.skips;
-  bs.classList.toggle('on', play && !!S.skips && (!!S.peeked || c.bust > 0));
-  bs.textContent = `💨 跳过这一颗 (${S.skips || 0})`;
   const left = Object.fromEntries(group(S.pile)), all = group(S.master.concat(S.pile.filter(b => b.temp))); all.sort((a, b) => !left[a[0]] - !left[b[0]]);
   $('bag-list').innerHTML = all.map(([id]) => {
     const n = left[id] || 0, br = Core.branches(S, id), cls = !n ? 'gone' : !play ? '' : br.some(r => r.bust) ? 'bust' : br.some(r => r.perfect) ? 'perf' : '', r = br[0];
@@ -485,7 +471,7 @@ async function doDraw(slot) {
   if (slot ? !S.slot : !S.pile.length) { snd.no(); return }
   busy = true; queued = false; spotHide(); $('draw').classList.add('hit'); setTimeout(() => $('draw').classList.remove('hit'), 80);
   const o = Core.odds(S), risk = slot ? 0 : o.bust, pz = Core.zone(S.heat, S.maxHeat), { s: N, ev } = Core.draw(S, slot), id = ev.ball.id, x0 = J.x + J.w * rnd(.48, .64);
-  const hold = (!S.peeked && risk > 0) ? 170 + Math.min(480, risk * 8) : 0;
+  const hold = risk > 0 ? 170 + Math.min(480, risk * 8) : 0;
   V.drop = { id, x: x0, x0, y: J.y - 46, y0: J.y - 46, k: 0, hid: hold > 0 };
   if (hold) { $('say').innerHTML = '<span>抽到的是……</span>'; snd.rise(hold); await wait(hold) }
   const big = ev.bust || ev.perfect || ev.saved;
@@ -740,8 +726,7 @@ function helpPage() {
   show(`<h2 style="margin-top:0">30 秒看懂怎么玩</h2>
   <p><b>1. 盲抽道具攒分：</b>点「往炉里丢」从袋里随机抽 1 个进炉，炉子升温、分数累加。</p>
   <p><b>2. 越热分数越翻倍：</b>烧到 8 度总分直接 ×2，9 度 ×3，正好 10 度 ×5！但超过红线就炸炉归零。</p>
-  <p><b>3. 炉边战术技（每关各 1 次）：</b>点「🔍 偷看下一颗」可提前瞄一眼袋口是什么；点「💨 跳过这一颗」可直接把袋口那颗踢飞不进炉！关键时刻用好能保命翻盘。</p>
-  <p><b>4. 攒够分过关领工钱：</b>攒够每关目标分就能收工过关，领底薪 + 高温奖金（8度多给 ¥20、9度多给 ¥40、10度多给 ¥80），去杂货铺买道具、装配件、花钱精简！撑过 10 天就赢。</p>
+  <p><b>3. 攒够分过关领工钱：</b>攒够每关目标分就能收工过关，领底薪 + 高温奖金（8度多给 ¥20、9度多给 ¥40、10度多给 ¥80），去杂货铺买道具、装配件、花钱精简！撑过 10 天就赢。</p>
   <h2>温度倍率表（平时 10 度到顶）</h2><table><tr><td></td><td>7 度及以下</td><td>分数 ×1（安全区）</td></tr><tr style="background:#f7dc9a"><td></td><td>8 度</td><td>本关总分 <b>×2</b>（过关多领 ¥20）</td></tr><tr style="background:#f6b98a"><td></td><td>9 度</td><td>本关总分 <b>×3</b>（过关多领 ¥40）</td></tr><tr style="background:#f7a08f"><td></td><td>正好 10 度</td><td>本关总分 <b>×5</b>（过关多领 ¥80）</td></tr><tr style="background:var(--red);color:#fff"><td></td><td>超过 10 度</td><td>炸炉！本关归零，生命值 −1</td></tr></table><p>注：炉壁裂了（9度到顶）或装了加厚炉壁（11度到顶）时，倍率区会跟着红线一起挪。</p>
   <h2>生命值怎么算</h2><p>整局初始 3 点生命值。炸炉或分不够强行收工，生命值 −1，本关重来（袋子和钱包都在）；生命值归零从第 1 天重来。</p>
   <h2>10 天目标与随机事件</h2><table>${Core.DAYS.map((d, i) => `<tr><td class="hy">${i + 1}</td><td>${d.n}<small>${d.d}</small></td><td style="white-space:nowrap">${cn(Core.TARGETS[i])} 分</td></tr>`).join('')}</table>
@@ -913,24 +898,6 @@ function shareCard() {
 function act(a, el) {
   const i = +el?.dataset.i;
   if (a === 'slot') return doDraw(true);
-  if (a === 'peek') {
-    if (screen !== 'play' || S.phase !== 'PLAYING' || busy) return;
-    const N = Core.peek(S); if (!N) { snd.no(); return }
-    S = N; snd.buy(); buzz(12); render();
-    pop(J.x + J.w / 2, J.y + 18, `👁️ 下一颗：${BALLS[S.peeked].n}`, '#ffd76a', 24);
-    track('skill_use', { skill: 'peek', day: S.stage, heat: S.heat, ball_id: S.peeked });
-    return;
-  }
-  if (a === 'skipBall') {
-    if (screen !== 'play' || S.phase !== 'PLAYING' || busy) return;
-    const res = Core.skip(S); if (!res) { snd.no(); return }
-    S = res.s; const bid = res.dropped.id; snd.burn(); buzz(16); render();
-    burst(J.x + J.w / 2, J.y - 16, 26, 380, ['#fbf7ea', '#f0b429', BALLS[bid].c]);
-    pop(J.x + J.w / 2, J.y + 18, `💨 踢飞了「${BALLS[bid].n}」`, '#cfeaf2', 24);
-    track('skill_use', { skill: 'skip', day: S.stage, heat: S.heat, ball_id: bid });
-    checkDeadEnd();
-    return;
-  }
   if (a === 'bagOpen') { $('bag-pop').classList.add('on'); spotHide(); return }
   if (a === 'bagClose') { $('bag-pop').classList.remove('on'); if (lesson && S.stage === 1 && tutStep === 3) tutStep = 4; guide(); return }
   if (a === 'bagBg') { if (el === $('bag-pop')) { $('bag-pop').classList.remove('on'); if (lesson && S.stage === 1 && tutStep === 3) tutStep = 4; guide() } return }
