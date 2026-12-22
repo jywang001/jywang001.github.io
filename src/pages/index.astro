@@ -201,6 +201,7 @@ const avatarLines = [
 
   /* ---------------- projects */
   .proj-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; }
+  @media (min-width: 621px) { .proj-grid > :global(:last-child:nth-child(odd)) { grid-column: 1 / -1; width: calc(50% - 15px); justify-self: center; } }
 
   /* ---------------- music band */
   .music-band { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; padding: clamp(28px, 5vw, 52px); background: #241d4a; color: #fff6e6; border-color: var(--edge); overflow: hidden; }

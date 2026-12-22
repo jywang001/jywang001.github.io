@@ -179,6 +179,52 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'yangmao',
+    title: '薅羊毛',
+    category: { en: 'Browser game', zh: '网页小游戏' },
+    period: { en: 'December 2026', zh: '2026 年 12 月' },
+    summary: {
+      en: 'Draw a loop around the sheep and shear them all at once. The more you catch in one loop, the more each is worth, as long as there is no wolf inside.',
+      zh: '手指画个圈，圈住的羊当场薅秃。一圈里羊越多越值钱，别把狼圈进去。',
+    },
+    stack: 'JavaScript · Canvas',
+    image: '/images/projects/yangmao-play.jpg',
+    image2: '/images/projects/yangmao-home.jpg',
+    imageAlt: '薅羊毛 during a round on the snowy pasture: a red rope drawn around a group of sheep.',
+    visual: 'phones',
+    color: 'mint',
+    featured: true,
+    links: [{ label: 'wjysite.com/yangmao', url: 'https://wjysite.com/yangmao/' }],
+    sections: [
+      {
+        h: { en: 'How to play', zh: '怎么玩' },
+        p: [
+          {
+            en: 'Draw a loop with one finger. Every sheep inside is shorn on the spot, and each one is worth more when the loop holds more of them. Catch a wolf and the loop is wasted. Each day has a quota of wool to hand in.',
+            zh: '用一根手指画圈，圈住的羊当场薅秃，一圈里羊越多，每只越值钱。圈进一只狼，这圈就白干。每天有一个要交的斤数。',
+          },
+          {
+            en: 'After each day you pick a coupon that changes how the rest of the run scores. Coupons are gone when the run ends.',
+            zh: '每天收工挑一张优惠券，后面几天的算法就跟着变。一局打完，券就清空。',
+          },
+        ],
+      },
+      {
+        h: { en: 'Pastures and difficulty', zh: '牧场和难度' },
+        p: [
+          {
+            en: 'There are five pastures, each with its own rule: a river that snaps the rope, snow the sheep slide on, a night lit only around your finger, and wind that blows the flock to one side. Each has four difficulty levels. A run is won after 8 or 10 days, and you can stop there or keep going.',
+            zh: '一共五个牧场，各有各的规矩：河滩的水会弄断绳子，雪坡上羊停不住脚，半夜只有手指边上有光，风口的风会把羊吹到一边。每个牧场有四档难度。撑过 8 天或 10 天就算过关，可以收工，也可以接着薅。',
+          },
+          {
+            en: 'The length of a run and the daily quotas were set by letting scripted players of different skill play many runs and comparing how often they won.',
+            zh: '一局打几天、每天要交多少，是让几种水平的脚本自己玩很多局，对比通关率以后定的。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     slug: 'readme',
     title: 'README',
     category: { en: 'Research tools', zh: '科研工具' },
